@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import { Inter, Space_Grotesk, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { defaultMetadata } from "@/lib/metadata";
 import { OrganizationSchema, WebSiteSchema } from "@/components/seo";
@@ -41,6 +42,9 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-31H8VTE6QM";
+const GA_ENABLED = process.env.NODE_ENV === "production" && GA_ID !== "";
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -79,6 +83,17 @@ export default function RootLayout({
           {/* Vercel Analytics & Speed Insights (AC1: Lighthouse Scores) */}
           <Analytics />
           <SpeedInsights />
+          {GA_ENABLED && (
+            <>
+              <Script
+                src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+                strategy="afterInteractive"
+              />
+              <Script id="ga4-init" strategy="afterInteractive">
+                {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
+              </Script>
+            </>
+          )}
         </ThemeProvider>
       </body>
     </html>
