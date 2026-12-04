@@ -10,6 +10,7 @@ import { referralSources } from '@/lib/constants';
 import { getBudgetBands } from '@/lib/pricing';
 import { useCurrency } from '@/components/providers/currency-provider';
 import { submitQuoteRequest } from '@/lib/actions/contact';
+import { trackLead } from '@/lib/analytics';
 import { TurnstileWidget, type TurnstileHandle } from '@/components/forms/turnstile-widget';
 
 /**
@@ -113,6 +114,8 @@ export function QuoteForm() {
     try {
       const result = await submitQuoteRequest(formData);
       if (result.success) {
+        // 'ignored' = the server silently dropped it as spam; not a lead.
+        if (result.data?.id !== 'ignored') trackLead('quote');
         setIsSuccess(true);
       } else {
         setErrors({ form: result.error || 'Something went wrong. Please try again.' });

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { timelineOptions } from '@/lib/scope-catalog';
 import { contactInfo } from '@/lib/constants';
 import { submitScopeRequest } from '@/lib/actions/scope';
+import { trackLead } from '@/lib/analytics';
 
 interface ScopeFormProps {
   selectedTracks: string[];
@@ -60,6 +61,8 @@ export function ScopeForm({
     try {
       const result = await submitScopeRequest(formData);
       if (result.success) {
+        // 'ignored' = the server silently dropped it as spam; not a lead.
+        if (result.data?.id !== 'ignored') trackLead('project_scope');
         onSuccess();
       } else {
         setErrors({
