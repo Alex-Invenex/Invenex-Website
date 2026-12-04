@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ContactLinkTracker } from "@/components/analytics/contact-link-tracker";
 import { defaultMetadata } from "@/lib/metadata";
 import { OrganizationSchema, WebSiteSchema } from "@/components/seo";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -92,6 +93,7 @@ export default function RootLayout({
               <Script id="ga4-init" strategy="afterInteractive">
                 {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
               </Script>
+              <ContactLinkTracker />
             </>
           )}
         </ThemeProvider>

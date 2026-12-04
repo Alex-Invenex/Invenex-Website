@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { FileUpload } from '@/components/ui/file-upload';
 import { Card } from '@/components/ui/card';
 import { submitJobApplication } from '@/lib/actions/application';
+import { trackLead } from '@/lib/analytics';
 
 interface ApplicationFormProps {
   jobSlug: string;
@@ -71,6 +72,7 @@ export function ApplicationForm({ jobSlug, jobTitle }: ApplicationFormProps) {
     try {
       const result = await submitJobApplication(formData);
       if (result.success) {
+        trackLead('careers');
         setIsSuccess(true);
       } else {
         setErrors({ form: result.error });
