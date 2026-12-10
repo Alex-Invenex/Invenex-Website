@@ -72,6 +72,48 @@ test.describe('v2 /portfolio', () => {
   })
 })
 
+test.describe('v2 /portfolio scroll motion', () => {
+  const mirage = (page: Page) => page.locator('.wgrid > .pan', { hasText: 'La Mirage' })
+  const ground = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector('.v2-work')!).backgroundColor)
+
+  test('the page takes a panel colour while it holds the middle, and panels open', async ({ page }) => {
+    await open(page, '/portfolio')
+    await mirage(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => ground(page), { timeout: 6000 }).not.toBe('rgb(255, 255, 255)')
+    await expect.poll(() => mirage(page).evaluate((el) => getComputedStyle(el).clipPath), { timeout: 6000 }).toContain('-6px')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(() => ground(page), { timeout: 6000 }).toBe('rgb(255, 255, 255)')
+  })
+
+  test('the right column trails while scrolling and lines up at rest', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'one column on phones')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, '/portfolio')
+    const gap = () =>
+      page.evaluate(() => {
+        const r = document.querySelector('.wgrid .wc.r')!
+        return Math.abs(r.getBoundingClientRect().top - r.previousElementSibling!.getBoundingClientRect().top)
+      })
+    await page.mouse.move(700, 450)
+    let most = 0
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.wheel(0, 240)
+      most = Math.max(most, await gap())
+    }
+    expect(most).toBeGreaterThan(2)
+    await expect.poll(gap, { timeout: 4000 }).toBeLessThan(0.5)
+  })
+
+  test('reduced motion: no scroll effects', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, '/portfolio')
+    await mirage(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(600)
+    expect(await ground(page)).toBe('rgb(255, 255, 255)')
+    expect(await mirage(page).evaluate((el) => getComputedStyle(el).clipPath)).toBe('none')
+  })
+})
+
 test.describe('v2 case study', () => {
   test('full page: grabtogo', async ({ page }) => {
     await open(page, '/portfolio/grabtogo')

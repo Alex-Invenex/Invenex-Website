@@ -39,7 +39,7 @@ export function WorkPage({ children, id }: { children: React.ReactNode; id: stri
         ScrollTrigger.batch('.rv', {
           start: 'top 88%',
           once: true,
-          onEnter: (b) => gsap.fromTo(b, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: 0.08, overwrite: true }),
+          onEnter: (b) => gsap.fromTo(b, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: 0.08, overwrite: 'auto' }),
         })
       })
       const refresh = () => ScrollTrigger.refresh()
