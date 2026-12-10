@@ -5,40 +5,32 @@ import { cn } from '@/lib/utils'
 
 interface TransitionOverlayProps {
   className?: string
-  blur?: boolean
 }
 
 /**
- * TransitionOverlay - Visual overlay during page transitions
+ * TransitionOverlay - the white wipe between pages
  *
- * Renders a semi-transparent backdrop with optional blur effect
- * that fades in during exit and fades out during enter transitions.
- *
- * @param blur - Enable backdrop blur effect (default: true)
+ * On exit a white sheet rises from the bottom and covers the page (0.3 s,
+ * matching exitDuration); once the next page is in, it lifts off the top
+ * (0.4 s, matching enterDuration). Keyframes live in (site)/v2-site.css.
+ * Not rendered under reduced motion: the provider then navigates instantly.
  */
-export function TransitionOverlay({
-  className,
-  blur = true,
-}: TransitionOverlayProps) {
+export function TransitionOverlay({ className }: TransitionOverlayProps) {
   const { state, isTransitioning } = usePageTransition()
 
-  // Don't render if not transitioning
   if (!isTransitioning) return null
 
   return (
     <div
       data-transition-overlay
-      className={cn(
-        'fixed inset-0 z-[9998] pointer-events-none',
-        'bg-background/90',
-        blur && 'backdrop-blur-sm',
-        // Transition setup with explicit duration matching PageTransitionProvider defaults
-        // Exit: 300ms (matches exitDuration), Enter: 400ms (matches enterDuration)
-        'transition-opacity ease-out',
-        state === 'exiting' && 'opacity-100 duration-300',
-        state === 'entering' && 'opacity-0 duration-[400ms]',
-        className
-      )}
+      data-state={state}
+      className={cn('fixed inset-0 z-[9998] pointer-events-none bg-white', className)}
+      style={{
+        animation:
+          state === 'exiting'
+            ? 'v2-wipe-in 0.3s cubic-bezier(0.7, 0, 0.3, 1) both'
+            : 'v2-wipe-out 0.4s cubic-bezier(0.7, 0, 0.3, 1) both',
+      }}
       aria-hidden="true"
     />
   )

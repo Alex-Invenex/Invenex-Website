@@ -61,55 +61,40 @@ test.describe('T10: CTA sweep', () => {
     })
   }
 
-  test('navbar CTA reads "See Pricing" and points at /pricing', async ({ page }) => {
+  // Redesign project 1: the nav's call to action is "Start a project"; pricing
+  // moved into the Services menu, the homepage's ongoing row and the contact band.
+  test('nav CTA reads "Start a project" and points at the contact band on the homepage', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
-    const cta = page.getByRole('link', { name: /see pricing/i }).first()
+    const cta = page.locator('#pin header.nav').getByRole('link', { name: 'Start a project' })
     await expect(cta).toBeVisible()
-    await expect(cta).toHaveAttribute('href', '/pricing')
+    await expect(cta).toHaveAttribute('href', '#contact')
   })
 
-  test('mobile menu CTA reads "See Pricing" and points at /pricing', async ({ page }) => {
+  test('phone menu offers "Start a project"', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
     await page.goto('/')
-    await page.getByTestId('mobile-menu-button').click()
-    const cta = page.getByRole('link', { name: /see pricing/i }).first()
+    await page.locator('#pin .menu').click()
+    const cta = page.locator('#mm').getByRole('link', { name: 'Start a project' })
     await expect(cta).toBeVisible()
-    await expect(cta).toHaveAttribute('href', '/pricing')
+    await expect(cta).toHaveAttribute('href', '#contact')
   })
 
-  test('homepage bottom CTA offers "See Pricing" and "Book a 15-min fit call"', async ({
-    page,
-  }) => {
+  test('homepage contact band offers "Start a project" and "See pricing"', async ({ page }) => {
     await page.goto('/')
-    const ctaSection = page.getByTestId('cta-section')
-    await expect(ctaSection.getByRole('link', { name: /see pricing/i })).toHaveAttribute(
-      'href',
-      '/pricing'
-    )
-    await expect(
-      ctaSection.getByRole('link', { name: /book a 15-min fit call/i })
-    ).toHaveAttribute('href', '/contact')
+    const sky = page.locator('#contact')
+    await expect(sky.getByRole('link', { name: 'Start a project' })).toHaveAttribute('href', '/contact')
+    await expect(sky.getByRole('link', { name: 'See pricing' })).toHaveAttribute('href', '/pricing')
   })
 
-  test('mainNav includes Work, Pricing and (per binding decision) Careers', async ({
-    page,
-  }) => {
+  test('nav includes Work and Careers, and the Services menu links to pricing', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
-    const nav = page.getByRole('navigation', { name: /main navigation/i })
-    await expect(nav.getByRole('link', { name: /^work$/i })).toHaveAttribute(
-      'href',
-      '/portfolio'
-    )
-    await expect(nav.getByRole('link', { name: /^pricing$/i })).toHaveAttribute(
-      'href',
-      '/pricing'
-    )
-    await expect(nav.getByRole('link', { name: /^careers$/i })).toHaveAttribute(
-      'href',
-      '/careers'
-    )
+    const nav = page.locator('#pin header.nav')
+    await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '#work')
+    await expect(nav.getByRole('link', { name: 'Careers', exact: true })).toHaveAttribute('href', '/careers')
+    await expect(nav.locator('a[href="/pricing"]')).toHaveCount(1)
   })
 
   test('repo-level guard: no quote-request string in src/', async () => {

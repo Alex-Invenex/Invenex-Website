@@ -1,0 +1,166 @@
+import { test, expect } from '@playwright/test'
+
+// Redesign project 1: the new navbar and footer on every page.
+test.describe('v2 site frame', () => {
+  test.beforeEach(async ({ page }) => {
+    // skip the first-visit loader so the frame is testable straight away
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+    await page.goto('/about')
+  })
+
+  test('shows the compact nav with the main links', async ({ page, isMobile }) => {
+    const nav = page.locator('#fx')
+    await expect(nav).toBeVisible()
+    if (!isMobile) {
+      for (const name of ['Work', 'Services', 'Products', 'Process', 'Careers']) {
+        await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
+      }
+    }
+    await expect(nav.getByRole('link', { name: 'Start a project' })).toHaveAttribute('href', '/contact')
+  })
+
+  test('opens and closes the phone menu from the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const btn = page.locator('#fx .menu')
+    await btn.click()
+    await expect(btn).toHaveAttribute('aria-expanded', 'true')
+    const sheet = page.locator('#mm')
+    await expect(sheet).toHaveAttribute('aria-hidden', 'false')
+    await expect(sheet.getByRole('link', { name: 'Work' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveAttribute('aria-hidden', 'true')
+    await expect(btn).toBeFocused()
+  })
+
+  test('has the black footer with contact details and two clocks', async ({ page }) => {
+    const footer = page.locator('footer.v2-foot')
+    await expect(footer).toHaveCSS('background-color', 'rgb(14, 14, 14)')
+    await expect(footer.getByRole('link', { name: 'info@invenex.in' })).toHaveAttribute('href', 'mailto:info@invenex.in')
+    await expect(footer.locator('.clk')).toHaveCount(2)
+    await expect(footer.locator('.clk').first()).toContainText('Kochi')
+    await expect(footer.locator('.clk').nth(1)).toContainText('Dubai')
+  })
+})
+
+test.describe('v2 transitions and floating button', () => {
+  test('wipes the page with white between routes', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'same overlay on every width')
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+    await page.goto('/about')
+    // the loader clears only after hydration; before that a click is a plain page load
+    await expect(page.locator('#pre')).toBeHidden()
+    // record the overlay's look the moment it appears
+    await page.evaluate(() => {
+      const w = window as unknown as { __ov: string[] }
+      w.__ov = []
+      new MutationObserver(() => {
+        const o = document.querySelector('[data-transition-overlay]')
+        if (o) {
+          const cs = getComputedStyle(o)
+          w.__ov.push(cs.backgroundColor + '|' + cs.backdropFilter)
+        }
+      }).observe(document.body, { childList: true, subtree: true })
+    })
+    await page.locator('#fx a[href="/careers"]').click()
+    await expect(page).toHaveURL(/\/careers$/)
+    const seen = await page.evaluate(() => (window as unknown as { __ov: string[] }).__ov)
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen[0]).toBe('rgb(255, 255, 255)|none')
+  })
+
+  test('shows the WhatsApp button in black with a white icon', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+    await page.goto('/about')
+    const b = page.getByTestId('whatsapp-button')
+    await expect(b).toHaveCSS('background-color', 'rgb(14, 14, 14)')
+    await expect(b.locator('svg')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  })
+})
+
+test.describe('v2 services menu', () => {
+  test('opens from the keyboard and closes with Escape', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the services menu is a wide-screen control')
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+    await page.goto('/')
+    const trigger = page.locator('#pin .has-mega > a')
+    await trigger.focus()
+    const first = page.locator('#pin .mega a').first()
+    await expect(first).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(first).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+test.describe('v2 frame across client-side navigation', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+  })
+
+  test('the compact nav shows on an inner page reached from a scrolled homepage', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
+    await page.locator('#services').scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    await page.locator('#services .sc').first().click()
+    await expect(page).toHaveURL(/\/services\/platform-development$/)
+    await page.waitForTimeout(800)
+    await expect(page.locator('#fx')).toHaveClass(/\bshow\b/)
+    const box = await page.locator('#fx').boundingBox()
+    expect(box!.y).toBeGreaterThanOrEqual(-1)
+  })
+
+  test('ctrl-click on a site link opens a new tab and leaves this page alone', async ({ page, context, isMobile }) => {
+    test.skip(isMobile, 'modifier clicks are a desktop interaction')
+    await page.goto('/about')
+    await expect(page.locator('#pre')).toBeHidden()
+    const link = page.locator('footer.v2-foot a[href="/careers"]')
+    const [popup] = await Promise.all([context.waitForEvent('page'), link.click({ modifiers: ['Control'] })])
+    await popup.waitForURL(/\/careers$/)
+    await page.waitForTimeout(600)
+    expect(page.url()).toMatch(/\/about$/)
+  })
+
+  test('the footer wordmark shows on an inner page reached by client-side navigation', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
+    await page.locator('footer.v2-foot a[href="/about"]').click()
+    await expect(page).toHaveURL(/\/about$/)
+    await page.waitForTimeout(800)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(1500)
+    const ty = await page.locator('footer.v2-foot .giant span').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)
+    expect(Math.abs(ty)).toBeLessThan(5)
+  })
+
+  test('a section link from an inner page lands at that section on the homepage', async ({ page, isMobile }) => {
+    await page.goto('/about')
+    await expect(page.locator('#pre')).toBeHidden()
+    if (isMobile) {
+      await page.locator('#fx .menu').click()
+      await page.locator('#mm a[href="/#process"]').click()
+    } else {
+      await page.locator('#fx a[href="/#process"]').click()
+    }
+    await expect(page).toHaveURL(/\/#process$/)
+    await page.waitForTimeout(3500)
+    // Process pins centred on screen, so its top sits in the upper part of the view, not at the very top
+    const [top, vh] = await page.locator('#process').evaluate((el) => [el.getBoundingClientRect().top, window.innerHeight])
+    expect(top).toBeGreaterThan(-10)
+    expect(top).toBeLessThan(vh * 0.4)
+  })
+})
+
+test('the hero menu button reports the menu closed again after Escape', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the hero menu button shows on phones')
+  await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+  await page.goto('/')
+  await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
+  const btn = page.locator('#pin .menu')
+  await btn.click()
+  await expect(btn).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#mm')).toBeHidden()
+  await expect(btn).toHaveAttribute('aria-expanded', 'false')
+})

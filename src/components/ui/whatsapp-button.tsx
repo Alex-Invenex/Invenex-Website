@@ -16,13 +16,13 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="whatsapp-button"
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2 focus:ring-offset-background"
+      className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#0E0E0E] rounded-full flex items-center justify-center shadow-[0_10px_30px_-10px_rgba(0,0,0,.45)] hover:scale-110 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E0E0E] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
       aria-label="Contact us on WhatsApp"
     >
       {/* Pulse animation */}
       <span
         data-testid="whatsapp-pulse"
-        className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-25"
+        className="absolute inset-0 rounded-full bg-[#0E0E0E] animate-ping opacity-20 motion-reduce:hidden"
       />
 
       {/* WhatsApp Icon */}

@@ -193,11 +193,9 @@ test.describe("History Navigation (AC4)", () => {
     await page.goBack();
     await page.waitForLoadState("domcontentloaded");
 
-    // Should be back on homepage
-    const url = page.url();
-    expect(
-      url.endsWith("/") || url.includes("localhost:3000") && !url.includes("/portfolio")
-    ).toBe(true);
+    // Should be back on homepage (goBack can resolve on the previous step's
+    // history echo, so wait for the URL rather than reading it once)
+    await expect(page).toHaveURL(/:\d+\/$/);
   });
 });
 
@@ -288,7 +286,9 @@ test.describe("Link Types", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Find an external link (e.g., social media)
-    const externalLink = page.locator('a[target="_blank"]').first();
+    // a client name on the wall: the hero caption's link changes with scroll,
+    // so it can change under the pointer between finding it and clicking it
+    const externalLink = page.locator('#names a[target="_blank"]').first();
     const linkCount = await externalLink.count();
 
     if (linkCount > 0) {
@@ -315,7 +315,8 @@ test.describe("Link Types", () => {
     // times out waiting for it to be "in viewport": that's correct a11y
     // behavior, not a same-page-anchor bug this test is meant to catch.
     const anchorLink = page
-      .locator('a[href^="#"]:not([data-testid="skip-link"])')
+      // the hero's own links: the compact nav above is parked off-screen at the top
+      .locator('#pin a[href^="#"]:visible')
       .first();
     const linkCount = await anchorLink.count();
 

@@ -12,11 +12,13 @@ import { test, expect } from '@playwright/test'
  */
 
 test.describe('Bug fixes — CaterFlow credibility (B1, B2, B6)', () => {
-  test('homepage and /products agree on the CaterFlow figure (50+ catering businesses)', async ({ page }) => {
+  // Redesign: the homepage CaterFlow card states no count at all, so it cannot
+  // disagree with /products; /products keeps the verified figure.
+  test('homepage CaterFlow card states no count; /products keeps 50+ catering businesses', async ({ page }) => {
     await page.goto('/')
-    const homeSection = page.getByTestId('products-preview-section')
-    await expect(homeSection.getByText('50+')).toBeVisible()
-    await expect(homeSection.getByText(/catering business/i).first()).toBeVisible()
+    const homeSection = page.locator('#products .cf')
+    await expect(homeSection).toContainText('CaterFlow')
+    await expect(homeSection).not.toContainText(/\d+\+|\d{1,3}(,\d{3})+|\d+K/)
 
     await page.goto('/products')
     const productsSection = page.getByTestId('caterflow-section')
@@ -31,7 +33,7 @@ test.describe('Bug fixes — CaterFlow credibility (B1, B2, B6)', () => {
   // nothing to do with CaterFlow's user count.
   test('neither homepage nor /products mentions "500+ Active Users"', async ({ page }) => {
     await page.goto('/')
-    const homeSection = page.getByTestId('products-preview-section')
+    const homeSection = page.locator('#products .cf')
     await expect(homeSection.getByText('500+')).toHaveCount(0)
     await expect(page.getByText(/active users/i)).toHaveCount(0)
 
@@ -54,7 +56,7 @@ test.describe('Bug fixes — CaterFlow credibility (B1, B2, B6)', () => {
   // Uptime" mockup stat unrelated to CaterFlow; that is a separate cleanup.
   test('CaterFlow sections claim no uptime percentage', async ({ page }) => {
     await page.goto('/')
-    const homeSection = page.getByTestId('products-preview-section')
+    const homeSection = page.locator('#products .cf')
     await expect(homeSection.getByText(/99\.?9?%\s*uptime/i)).toHaveCount(0)
 
     await page.goto('/products')
@@ -122,75 +124,25 @@ test.describe('Bug fixes — no decorative fake metrics remain (B3)', () => {
 })
 
 /**
- * Homepage restructure (05-PAGE-BY-PAGE-CHANGES.md, PAGE 1): the hero states
- * that prices are published, seven named clients sit directly beneath it, and
- * a pricing teaser carries the three tiers out to `/pricing`.
+ * Homepage, redesign (project 1). The old restructure (prices in the hero, a
+ * pricing teaser, a seven-name trust bar) was replaced by the approved mockup:
+ * no prices on the homepage, and a wall of twelve real client names directly
+ * under the hero.
  */
-test.describe('Homepage restructure — hero, trust bar, pricing teaser', () => {
-  test('hero promises published prices and links to /pricing', async ({ page }) => {
+test.describe('Homepage — redesign', () => {
+  test('names real clients directly under the hero', async ({ page }) => {
     await page.goto('/')
-
-    const hero = page.getByTestId('hero-section')
-    await expect(hero.getByText(/Prices published/i)).toBeVisible()
-    await expect(hero.getByText(/12,000 catering orders/i)).toBeVisible()
-
-    await expect(page.getByTestId('hero-cta-primary')).toHaveAttribute(
-      'href',
-      '/pricing'
-    )
-    await expect(page.getByTestId('hero-cta-secondary')).toHaveAttribute(
-      'href',
-      '/contact'
-    )
+    const next = page.locator('#pin + section, #pin ~ section').first()
+    await expect(next).toHaveClass(/clients/)
+    for (const name of ['Belljem', 'Rootmade', 'Al Shahama Marine']) {
+      await expect(next.locator('#names')).toContainText(name)
+    }
   })
 
-  test('trust bar names real clients directly under the hero', async ({ page }) => {
+  test('carries no prices, in the browser or the server HTML', async ({ page }) => {
+    const html = await (await page.request.get('/')).text()
+    expect(html).not.toMatch(/Most chosen|3,85,000|28,400|12,900/)
     await page.goto('/')
-
-    const trustBar = page.getByTestId('trust-bar')
-    await expect(trustBar).toBeVisible()
-    await expect(trustBar.getByText('Al Shahama')).toBeVisible()
-    await expect(trustBar.getByText('CoolTech')).toBeVisible()
-    await expect(trustBar.getByText('Ahazz Designs')).toBeVisible()
-  })
-
-  test('pricing teaser shows the Growth default and links to the full sheet', async ({
-    page,
-  }) => {
-    await page.goto('/')
-
-    const teaser = page.getByTestId('pricing-teaser-section')
-    await expect(teaser.getByText('Most chosen')).toBeVisible()
-    await expect(teaser.locator('[data-tier="growth"][data-default="true"]')).toHaveCount(1)
-
-    const link = page.getByTestId('pricing-teaser-link')
-    await expect(link).toBeVisible()
-    await expect(link).toHaveAttribute('href', '/pricing')
-    await expect(link).toContainText('See all pricing')
-  })
-
-  test('teaser prices are in the server HTML, not painted in by an effect', async ({
-    page,
-  }) => {
-    // JavaScript disabled: the currency comes from the request, so the price
-    // must already be there. A Gulf visitor must never see the India sheet.
-    const response = await page.request.get('/')
-    const html = await response.text()
-    expect(html).toMatch(/Most chosen/)
-    expect(html).toMatch(/3,85,000|28,400|12,900/)
-  })
-
-  test('featured work leads with GrabToGo and attributes every result', async ({
-    page,
-  }) => {
-    await page.goto('/')
-
-    const cards = page
-      .getByTestId('portfolio-preview-section')
-      .locator('[data-portfolio-card]')
-    await expect(cards.first()).toContainText('GrabToGo')
-
-    await expect(cards.nth(3)).toContainText('Ziera Inc')
-    await expect(cards.nth(3)).toContainText('+127%')
+    await expect(page.locator('.v2-page')).not.toContainText(/₹\s?\d|AED\s?\d|\$\d/)
   })
 })

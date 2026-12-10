@@ -40,6 +40,10 @@ export function TransitionLink({
     // Skip transition if explicitly requested
     if (skipTransition) return
 
+    // Ctrl/Cmd/Shift/Alt-click or a middle click: let the browser open a new
+    // tab or window as it normally would
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+
     // Get the href as string
     const hrefString = typeof href === 'string' ? href : href.pathname || '/'
 

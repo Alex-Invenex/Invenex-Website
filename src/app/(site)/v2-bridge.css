@@ -1,0 +1,6 @@
+/* Temporary: rules that let the new frame sit on the old dark inner pages.
+   Delete each one as projects 2-6 move those pages to the white design. */
+
+/* the compact nav's black button would vanish on a dark page */
+.v2 .nav.fx.pg-dark .btn-pri{background:#fff;color:var(--ink)}
+.v2 .nav.fx.pg-dark .btn-pri:hover{background:#E9EBEE}

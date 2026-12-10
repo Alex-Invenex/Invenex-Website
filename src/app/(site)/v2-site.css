@@ -1,0 +1,26 @@
+/* Hand-written additions to the generated v2.css that the mockup did not need. */
+
+/* if the page's script never runs, the loader must not cover it for good */
+.v2 .pre{animation:v2-preoff 0s linear 10s forwards}
+@keyframes v2-preoff{to{visibility:hidden}}
+
+/* page transition: a white sheet rises over the page, then lifts off the top */
+@keyframes v2-wipe-in{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes v2-wipe-out{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+
+/* Services menu dismissed with Escape: stays shut until pointer/focus leave */
+.v2 .has-mega.shut .mega{opacity:0;visibility:hidden}
+.v2 .has-mega.shut>a svg{transform:none}
+
+/* loader: tile is a full-screen layer cut down by clip-path; mark and label
+   are moved by transform (no layout shift). Values match the old centred tile
+   so the frame before hydration looks the same. */
+.v2 .pre .tile{left:0;top:0;width:100%;height:100%;border-radius:0;will-change:clip-path;
+  clip-path:inset(calc(50% - 76px) calc(50% - 100px) calc(50% - 50px) calc(50% - 100px) round 16px)}
+.v2 .pre .pm{left:0;top:0;width:88px;height:46px;transform:translate(calc(50vw - 30px),calc(50vh - 30px)) scale(.68)}
+.v2 .pre .pl{left:0;top:0;transform:translate(calc(50vw - 100px),calc(50vh + 66px));width:200px}
+
+/* reveal blocks start hidden once html.js is set; if the app script never
+   takes over (.gs), show them anyway after a few seconds */
+@keyframes v2-rv-safe{to{opacity:1;transform:none}}
+html.js:not(.gs) .v2 .rv{animation:v2-rv-safe .6s ease 4s forwards}

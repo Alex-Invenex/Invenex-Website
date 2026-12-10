@@ -1,13 +1,15 @@
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
+import { SiteNav } from "@/components/v2/shell/site-nav";
+import { SiteFooter } from "@/components/v2/shell/site-footer";
+import "./v2.css";
+import "./v2-bridge.css";
+import "./v2-site.css";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
-import { CustomCursor } from "@/components/ui/custom-cursor";
 import { SkipLink } from "@/components/accessibility";
 import {
   PageTransitionProvider,
   TransitionOverlay,
 } from "@/components/transitions";
-import { EpicPreloader } from "@/components/transitions/epic-preloader";
+import { Loader } from "@/components/v2/shell/loader";
 import { ToastProvider } from "@/components/ui/toast";
 import { LenisProvider } from "@/components/providers/lenis-provider";
 import { RouteScrollCleanup } from "@/components/providers/route-scroll-cleanup";
@@ -19,18 +21,15 @@ export default function SiteLayout({
 }) {
   return (
     <ToastProvider>
-      <EpicPreloader />
+      <Loader />
 
       <PageTransitionProvider exitDuration={300} enterDuration={400}>
-        <TransitionOverlay blur />
-
-        {/* Custom Cursor - Premium UI enhancement (Story 9.2) */}
-        <CustomCursor />
+        <TransitionOverlay />
 
         {/* Skip Link for Accessibility - WCAG 2.1 AA SC 2.4.1 */}
         <SkipLink />
 
-        <Navbar />
+        <SiteNav variant="bar" />
 
         <LenisProvider>
           <main id="main-content" tabIndex={-1} className="outline-none">
@@ -38,7 +37,7 @@ export default function SiteLayout({
           </main>
         </LenisProvider>
 
-        <Footer />
+        <SiteFooter />
 
         {/* Floating WhatsApp Button - visible on all pages */}
         <WhatsAppButton />
