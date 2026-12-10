@@ -71,3 +71,67 @@ test.describe('v2 /portfolio', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 })
+
+test.describe('v2 case study', () => {
+  test('full page: grabtogo', async ({ page }) => {
+    await open(page, '/portfolio/grabtogo')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('GrabToGo')
+    const h2s = await page.getByRole('heading', { level: 2 }).allTextContents()
+    expect(h2s.slice(0, 4)).toEqual(['The brief', 'What we built', 'What changed for GrabToGo.', 'The live site, page by page.'])
+    await expect(page.locator('.cres .facts > *')).toHaveCount(3)
+    await expect(page.locator('blockquote')).toContainText('go-to app for deals')
+    const visit = page.getByRole('link', { name: 'Visit the live site' })
+    await expect(visit).toHaveAttribute('target', '_blank')
+    expect(await visit.getAttribute('href')).toMatch(/^https?:\/\//)
+    await expect(page.getByRole('link', { name: 'Start a project like this' })).toHaveAttribute('href', '#contact')
+  })
+
+  test('short page: onmyway', async ({ page }) => {
+    await open(page, '/portfolio/onmyway-ai')
+    await expect(page.getByRole('heading', { name: 'The brief' })).toHaveCount(0)
+    await expect(page.locator('.cres')).toHaveCount(0)
+    await expect(page.locator('blockquote')).toHaveCount(0)
+    await expect(page.getByText("We designed and built OnMyWay's app.")).toBeVisible()
+    expect(await page.locator('main, .v2-work').first().innerText()).not.toMatch(/logistics/i)
+  })
+
+  test('short page with approved quote: la-mirage', async ({ page }) => {
+    await open(page, '/portfolio/la-mirage')
+    await expect(page.locator('blockquote')).toHaveText(
+      '“Our online bookings have skyrocketed since launching the new website. Invenex delivered exactly what we needed.”',
+    )
+  })
+
+  test('next project wraps and re-runs the hero', async ({ page }) => {
+    await open(page, '/portfolio/q-by-rayeesa')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Q by Rayeesa')
+    await page.locator('.next .pan > a').click()
+    await expect(page).toHaveURL(/\/portfolio\/belljem-homes$/)
+    const h1 = page.getByRole('heading', { level: 1 })
+    await expect(h1).not.toContainText('Q by Rayeesa')
+    await expect(h1).toHaveText('Belljem Homes')
+    await page.waitForTimeout(2000)
+    expect(Number(await h1.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
+  })
+
+  test('unknown slug 404s', async ({ page }) => {
+    const res = await page.goto('/portfolio/nope')
+    expect(res?.status()).toBe(404)
+  })
+
+  test('reduced motion shows everything', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, '/portfolio/grabtogo')
+    const n = await page.locator('.rv').count()
+    expect(n).toBeGreaterThan(0)
+    for (let i = 0; i < n; i++) {
+      await expect.poll(() => page.locator('.rv').nth(i).evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    }
+  })
+
+  test('no sideways scroll at 390px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page, '/portfolio/grabtogo')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  })
+})
