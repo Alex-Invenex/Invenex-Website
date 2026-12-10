@@ -1,0 +1,33 @@
+import { test, expect } from 'vitest'
+import { existsSync } from 'node:fs'
+import { WORK_CASES, caseBySlug, nextCase, heroShot } from './work-data'
+import { WORK, VOICES } from './home-data'
+
+const SHORT = ['belljem','rootmade','sebans','lamirage','cooltech','onmyway','babbage']
+const QUOTED = ['grabtogo','lamirage','cooltech','ginger','qbyrayeesa']
+
+test('16 cases in homepage order, unique slugs, no EaseMyFly', () => {
+  expect(WORK_CASES.map(c => c.key)).toEqual(WORK.map(w => w.key))
+  expect(new Set(WORK_CASES.map(c => c.slug)).size).toBe(16)
+  expect(caseBySlug('easemyfly')).toBeUndefined()
+})
+test('the seven short pages carry no old case text', () => {
+  for (const c of WORK_CASES) {
+    expect(c.full).toBe(!SHORT.includes(c.key))
+    if (!c.full) expect([c.challenge, c.solution, c.results, c.tech]).toEqual([undefined, undefined, undefined, undefined])
+    else expect(c.results).toHaveLength(3)
+  }
+  const text = JSON.stringify(WORK_CASES)
+  for (const bad of ['AA Rent A Car', 'logistics', 'fine dining', 'consulting firm', 'TensorFlow']) expect(text).not.toContain(bad)
+})
+test('quotes only where approved, word for word with the homepage', () => {
+  expect(WORK_CASES.filter(c => c.quote).map(c => c.key).sort()).toEqual([...QUOTED].sort())
+  for (const v of VOICES) {                         // VOICES: { key, quote, name, company }
+    const c = WORK_CASES.find(c => c.key === v.key)
+    if (c?.quote) expect(c.quote.quote).toBe(v.quote)
+  }
+})
+test('next wraps, and every picture exists on disk', () => {
+  expect(nextCase('q-by-rayeesa').key).toBe('belljem')
+  for (const c of WORK_CASES) for (const p of [heroShot(c), `/home/work/${c.key}-s.jpg`, ...c.gallery]) expect(existsSync('public' + p)).toBe(true)
+})
