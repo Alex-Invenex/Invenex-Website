@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: url, languages: { "en-IN": url, "x-default": url } },
-    openGraph: { title, description, url, type: "article", images: [{ url: ogImage, width: 1200, height: 630, alt: c.name }] },
+    openGraph: { title, description, url, type: "article", images: [{ url: ogImage, width: 1600, height: c.feat ? 895 : 1000, alt: c.name }] },
     twitter: { title, description, images: [ogImage] },
   };
 }

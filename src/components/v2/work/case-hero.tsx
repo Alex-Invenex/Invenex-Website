@@ -66,7 +66,7 @@ export function CaseHero({ c }: { c: WorkCase }) {
           </div>
         </div>
         {c.tech && (
-          <div className="meta" aria-label="Built with">
+          <div className="meta" role="group" aria-label="Built with">
             {c.tech.map((t) => (
               <span key={t}>{t}</span>
             ))}

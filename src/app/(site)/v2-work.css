@@ -44,6 +44,8 @@
 .v2 .wgrid [hidden]{display:none}
 
 /* ---------- case study ---------- */
+/* contain the hero's top margin so it does not collapse out and expose the dark body */
+.v2-work{display:flow-root}
 .v2 .chero{position:relative;margin:76px 14px 0;border-radius:28px;background:var(--pb);color:var(--pf);overflow:hidden;min-height:min(86svh,820px);display:grid;grid-template-columns:.85fr 1.15fr}
 .v2 .chero .vis{position:absolute;inset:0;z-index:0}
 .v2 .chero .vis img{width:100%;height:100%;object-fit:cover;object-position:100% 50%}

@@ -192,6 +192,18 @@ test.describe('v2 Work links and light nav', () => {
       await expect(nav).not.toHaveClass(/pg-dark/)
       const bg = await nav.getByRole('link', { name: 'Start a project' }).evaluate((e) => getComputedStyle(e).backgroundColor)
       expect(bg).not.toBe('rgb(255, 255, 255)')
+      // the colour behind the nav must not be the old dark body
+      const behind = await page.evaluate(() => {
+        window.scrollTo(0, 0)
+        let el: Element | null = document.elementFromPoint(20, 40)
+        while (el) {
+          const c = getComputedStyle(el).backgroundColor
+          if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c
+          el = el.parentElement
+        }
+        return 'rgba(0, 0, 0, 0)'
+      })
+      expect(behind).not.toBe('rgb(10, 10, 10)')
     })
   }
 

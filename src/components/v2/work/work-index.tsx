@@ -50,7 +50,7 @@ function Card({ c, shown }: { c: WorkCase; shown: boolean }) {
   return (
     <article className={'wc rv' + (shown ? ' in' : '')} data-type={c.type} style={{ '--pb': c.bg } as CSSProperties}>
       <div className="pic">
-        <Image src={`/home/work/${c.key}-s.jpg`} alt={`${c.name} on a device in a studio shot`} width={1600} height={1000} sizes="(max-width: 900px) 100vw, 50vw" />
+        <Image src={`/home/work/${c.key}.jpg`} alt={`${c.name} on a device in a studio shot`} width={1600} height={1000} sizes="(max-width: 900px) 100vw, 50vw" />
       </div>
       <div className="body">
         <div>

@@ -110,9 +110,44 @@ test.describe('v2 case study', () => {
     const h1 = page.getByRole('heading', { level: 1 })
     await expect(h1).not.toContainText('Q by Rayeesa')
     await expect(h1).toHaveText('Belljem Homes')
-    await page.waitForTimeout(2000)
-    expect(Number(await h1.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
+    // every SplitText line must settle at its natural position (the lines animate by yPercent behind a mask)
+    await expect
+      .poll(
+        () =>
+          page.locator('.chero h1').evaluate((el) => {
+            const lines = Array.from(el.querySelectorAll('div, span')).filter((n) => n.children.length === 0 || getComputedStyle(n).overflow === 'hidden' || n.hasAttribute('style'))
+            const leaves = lines.length ? lines : [el]
+            return leaves.every((n) => {
+              const t = getComputedStyle(n).transform
+              return t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)'
+            })
+          }),
+        { timeout: 8000 },
+      )
+      .toBe(true)
   })
+
+  for (const width of [1440, 1024]) {
+    test(`no dark band above the hero at ${width}px`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'desktop and tablet widths only')
+      await page.setViewportSize({ width, height: 900 })
+      await open(page, '/portfolio/grabtogo')
+      await page.evaluate(() => window.scrollTo(0, 0))
+      const r = await page.evaluate(() => {
+        const top = document.querySelector('.v2-work')!.getBoundingClientRect().top
+        let el: Element | null = document.elementFromPoint(20, 40)
+        let bg = 'rgba(0, 0, 0, 0)'
+        while (el) {
+          const c = getComputedStyle(el).backgroundColor
+          if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') { bg = c; break }
+          el = el.parentElement
+        }
+        return { top, bg }
+      })
+      expect(r.top).toBe(0)
+      expect(r.bg).not.toBe('rgb(10, 10, 10)')
+    })
+  }
 
   test('unknown slug 404s', async ({ page }) => {
     const res = await page.goto('/portfolio/nope')
