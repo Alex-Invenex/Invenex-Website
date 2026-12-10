@@ -66,7 +66,8 @@ test.describe("Page Transitions (AC1, AC2)", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Navigate to portfolio
-    const portfolioLink = page.locator('a[href="/portfolio"]').first();
+    const portfolioLink = page.locator('footer a[href="/portfolio"]').first(); // the hero pill sits off-screen until scroll
+    await portfolioLink.scrollIntoViewIfNeeded();
     if ((await portfolioLink.count()) > 0) {
       await portfolioLink.click();
       await page.waitForURL("**/portfolio", { timeout: 5000 });
@@ -175,7 +176,8 @@ test.describe("History Navigation (AC4)", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Navigate through multiple pages
-    const portfolioLink = page.locator('a[href="/portfolio"]').first();
+    const portfolioLink = page.locator('footer a[href="/portfolio"]').first(); // the hero pill sits off-screen until scroll
+    await portfolioLink.scrollIntoViewIfNeeded();
     if ((await portfolioLink.count()) > 0) {
       await portfolioLink.click();
       await page.waitForURL("**/portfolio", { timeout: 5000 });
