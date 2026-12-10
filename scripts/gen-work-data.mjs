@@ -5,11 +5,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const src = readFileSync('design/site-mockup/work-data.js', 'utf8')
 const raw = JSON.parse(src.replace(/^\s*window\.WORKS\s*=/, '').replace(/;\s*$/, ''))
 
+// Owner-approved line for the one case whose mockup excerpt is null (key 'sebans' only).
+const SEBANS_EXCERPT = 'The website for Sebans, an MEP contractor in Abu Dhabi.'
 const empty = (v) => v == null || v === '' || (Array.isArray(v) && v.length === 0)
 const cases = raw.map((c) => {
+  if (c.excerpt == null && c.key !== 'sebans') throw new Error(`No excerpt for ${c.key}`)
   const out = {}
   for (const [k, v] of Object.entries(c)) {
-    if (k === 'excerpt') { out[k] = v ?? ''; continue } // required string; a few short pages have none
+    if (k === 'excerpt') { out[k] = v ?? SEBANS_EXCERPT; continue } // required string; only Sebans lacks one
     if (empty(v)) continue
     out[k] = k === 'gallery' ? v.map((g) => g.replace(/^assets\/gallery\//, '/portfolio/')) : v
   }

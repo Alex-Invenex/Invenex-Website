@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import { existsSync } from 'node:fs'
-import { WORK_CASES, caseBySlug, nextCase, heroShot } from './work-data'
+import { WORK_CASES, caseByKey, caseBySlug, nextCase, heroShot } from './work-data'
 import { WORK, VOICES } from './home-data'
 
 const SHORT = ['belljem','rootmade','sebans','lamirage','cooltech','onmyway','babbage']
@@ -30,4 +30,8 @@ test('quotes only where approved, word for word with the homepage', () => {
 test('next wraps, and every picture exists on disk', () => {
   expect(nextCase('q-by-rayeesa').key).toBe('belljem')
   for (const c of WORK_CASES) for (const p of [heroShot(c), `/home/work/${c.key}-s.jpg`, ...c.gallery]) expect(existsSync('public' + p)).toBe(true)
+})
+test('every case has an excerpt, Sebans exactly as approved', () => {
+  for (const c of WORK_CASES) expect(c.excerpt.length).toBeGreaterThan(0)
+  expect(caseByKey('sebans').excerpt).toBe('The website for Sebans, an MEP contractor in Abu Dhabi.')
 })

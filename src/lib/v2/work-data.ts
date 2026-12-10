@@ -59,7 +59,7 @@ export const WORK_CASES: WorkCase[] = [
     "bg": "#BBBEC3",
     "dark": false,
     "full": false,
-    "excerpt": "",
+    "excerpt": "The website for Sebans, an MEP contractor in Abu Dhabi.",
     "feat": false,
     "gallery": [
       "/portfolio/sebans-live-1.jpg",
