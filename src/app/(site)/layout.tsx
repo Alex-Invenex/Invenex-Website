@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/v2/shell/site-footer";
 import "./v2.css";
 import "./v2-bridge.css";
 import "./v2-site.css";
+import "./v2-work.css";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { SkipLink } from "@/components/accessibility";
 import {
