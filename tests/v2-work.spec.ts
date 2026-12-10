@@ -135,3 +135,11 @@ test.describe('v2 case study', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 })
+
+test.describe('v2 /portfolio redirects', () => {
+  test('easemyfly redirects to the Work page', async ({ request }) => {
+    const res = await request.get('/portfolio/easemyfly', { maxRedirects: 0 })
+    expect(res.status()).toBe(308)
+    expect(res.headers()['location']).toBe('/portfolio')
+  })
+})

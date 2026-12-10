@@ -103,8 +103,11 @@ test.describe("Sitemap (AC1, AC2)", () => {
     test("includes portfolio detail pages", async ({ page }) => {
       await page.goto("/sitemap.xml");
       const content = await page.content();
-      // Check for portfolio paths - these are static from lib/projects.ts
-      expect(content).toContain("/portfolio/");
+      // Portfolio paths are built from WORK_CASES (src/lib/v2/work-data.ts)
+      const locs = content.match(/<loc>[^<]*\/portfolio\/[a-z0-9-]+<\/loc>/g) ?? [];
+      expect(locs).toHaveLength(16);
+      expect(content).toContain("/portfolio/belljem-homes");
+      expect(content.toLowerCase()).not.toContain("easemyfly");
     });
 
     test("includes career detail pages", async ({ page }) => {
