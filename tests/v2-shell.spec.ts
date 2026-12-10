@@ -164,3 +164,39 @@ test('the hero menu button reports the menu closed again after Escape', async ({
   await expect(page.locator('#mm')).toBeHidden()
   await expect(btn).toHaveAttribute('aria-expanded', 'false')
 })
+
+test.describe('v2 Work links and light nav', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+  })
+
+  for (const path of ['/', '/about']) {
+    test(`nav Work link goes to /portfolio on ${path}`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'the desktop pill is hidden on phones')
+      await page.goto(path)
+      if (path === '/') await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
+      await expect(page.locator('header .pill').getByRole('link', { name: 'Work', exact: true }).first()).toHaveAttribute('href', '/portfolio')
+    })
+  }
+
+  test('nav Work link is current on a case page, and the footer links to /portfolio', async ({ page, isMobile }) => {
+    await page.goto('/portfolio/grabtogo')
+    if (!isMobile) await expect(page.locator('#fx .pill').getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('footer.v2-foot').getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/portfolio')
+  })
+
+  for (const path of ['/portfolio', '/portfolio/grabtogo']) {
+    test(`nav is light on ${path}`, async ({ page }) => {
+      await page.goto(path)
+      const nav = page.locator('#fx')
+      await expect(nav).not.toHaveClass(/pg-dark/)
+      const bg = await nav.getByRole('link', { name: 'Start a project' }).evaluate((e) => getComputedStyle(e).backgroundColor)
+      expect(bg).not.toBe('rgb(255, 255, 255)')
+    })
+  }
+
+  test('nav stays dark-page on /about', async ({ page }) => {
+    await page.goto('/about')
+    await expect(page.locator('#fx')).toHaveClass(/pg-dark/)
+  })
+})

@@ -7,6 +7,7 @@ import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { WORK, type WorkItem } from '@/lib/v2/home-data'
 import { getLenis } from '@/lib/v2/scroll'
+import { caseByKey } from '@/lib/v2/work-data'
 import { ArrowIcon } from '../icons'
 
 /*
@@ -16,7 +17,7 @@ import { ArrowIcon } from '../icons'
  */
 function Card({ w, hidden }: { w: WorkItem; hidden?: boolean }) {
   return (
-    <a className="c" href={w.url} target="_blank" rel="noopener noreferrer" aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}>
+    <SmartLink className="c" href={`/portfolio/${caseByKey(w.key).slug}`} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}>
       <div className="im">
         <Image src={`/home/work/${w.key}-s.jpg`} alt={hidden ? '' : `${w.name} website shown on a device`} width={800} height={500} sizes="(max-width: 900px) 300px, 30vw" />
       </div>
@@ -24,7 +25,7 @@ function Card({ w, hidden }: { w: WorkItem; hidden?: boolean }) {
         <b>{w.name}</b>
         <span>{w.label}</span>
       </div>
-    </a>
+    </SmartLink>
   )
 }
 

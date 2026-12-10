@@ -8,7 +8,9 @@ import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 import { wantsSmoothScroll } from '@/lib/v2/scroll'
 import { FEATURED, workByKey } from '@/lib/v2/home-data'
-import { OutIcon } from '../icons'
+import { caseByKey } from '@/lib/v2/work-data'
+import { ArrowIcon } from '../icons'
+import { SmartLink } from '../smart-link'
 
 /*
  * Featured projects. On wide screens the section pins and the panels travel
@@ -99,9 +101,9 @@ export function Featured() {
                   </div>
                   <div>
                     <p>{f.blurb}</p>
-                    <a href={w.url} target="_blank" rel="noopener noreferrer">
-                      Visit the live site <OutIcon />
-                    </a>
+                    <SmartLink href={`/portfolio/${caseByKey(f.key).slug}`}>
+                      See the project <ArrowIcon />
+                    </SmartLink>
                   </div>
                 </div>
                 <div className="vis">

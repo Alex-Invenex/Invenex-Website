@@ -16,16 +16,25 @@ test.describe('v2 homepage, first half', () => {
     await expect(page.locator('#names a')).toHaveCount(12)
   })
 
-  test('shows four featured projects, each linking to its live site', async ({ page }) => {
+  test('shows four featured projects, each linking to its project page', async ({ page }) => {
     await open(page)
     const pans = page.locator('.pan')
     await expect(pans).toHaveCount(4)
-    const urls = ['https://belljem.com/', 'https://rootmade.in/', 'https://www.ahazzdesigns.com/', 'https://aa-rentacar.com']
+    const urls = ['/portfolio/belljem-homes', '/portfolio/rootmade', '/portfolio/ahazz-designs', '/portfolio/aa-rentacar']
     for (let i = 0; i < 4; i++) {
       // the link stays hidden until its panel travels in, so find it by place, not by role
       await expect(pans.nth(i).locator('.tx a')).toHaveAttribute('href', urls[i])
-      await expect(pans.nth(i).locator('.tx a')).toContainText('Visit the live site')
+      await expect(pans.nth(i).locator('.tx a')).toContainText('See the project')
+      await expect(pans.nth(i).locator('.tx a')).not.toHaveAttribute('target', /.*/)
     }
+  })
+
+  test('work cards open the project pages while the client wall stays on live sites', async ({ page }) => {
+    await open(page)
+    expect(await page.locator('.rows .c').first().getAttribute('href')).toMatch(/^\/portfolio\//)
+    const hrefs = await page.locator('#names a').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.length).toBeGreaterThan(0)
+    for (const h of hrefs) expect(h).toMatch(/^https:\/\//)
   })
 
   test('gives service pictures evenly rounded corners and real service links', async ({ page }) => {

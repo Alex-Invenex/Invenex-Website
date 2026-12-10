@@ -105,7 +105,7 @@ function HeroNav() {
     <header className="nav">
       <Logo withWhite />
       <nav className="pill" aria-label="Main">
-        <SmartLink href={href('#work')}>Work</SmartLink>
+        <SmartLink href="/portfolio">Work</SmartLink>
         <ServicesMenu trigger={href('#services')}>
             {MEGA_SERVICES.map((s) => (
               <SmartLink className="t" href={s.href} key={s.title}>
@@ -145,7 +145,21 @@ function HeroNav() {
 
 function BarNav() {
   const href = useHref()
-  const home = usePathname() === '/'
+  const pathname = usePathname()
+  const home = pathname === '/'
+  // the redesigned pages (home and Work) are light; every other page keeps the dark-page nav
+  const light = home || pathname.startsWith('/portfolio')
+  const inWork = pathname.startsWith('/portfolio')
+  const navLink = (l: { title: string; href: string }, onClick?: () => void) =>
+    l.title === 'Work' ? (
+      <SmartLink href="/portfolio" key={l.title} aria-current={inWork ? 'page' : undefined} onClick={onClick}>
+        {l.title}
+      </SmartLink>
+    ) : (
+      <SmartLink href={href(l.href)} key={l.title} onClick={onClick}>
+        {l.title}
+      </SmartLink>
+    )
   const [open, setOpen] = useState(false)
   const [shown, setShown] = useState(!home)
   const sheet = useRef<HTMLDivElement>(null)
@@ -232,16 +246,12 @@ function BarNav() {
 
   return (
     <>
-      <header className={'nav fx' + (!home || shown ? ' show' : '') + (home ? '' : ' pg-dark')} id="fx">
+      <header className={'nav fx' + (!home || shown ? ' show' : '') + (light ? '' : ' pg-dark')} id="fx">
         <SmartLink className="logo" href="/" aria-label="Invenex Solutions home">
           <Image src="/home/brand/logo-ink.png" alt="" width={88} height={46} />
         </SmartLink>
         <nav className="pill" aria-label="Quick links">
-          {NAV_LINKS.map((l) => (
-            <SmartLink href={href(l.href)} key={l.title}>
-              {l.title}
-            </SmartLink>
-          ))}
+          {NAV_LINKS.map((l) => navLink(l))}
         </nav>
         <div className="nr">
           <SmartLink className="btn btn-pri" href={contact}>
@@ -268,11 +278,7 @@ function BarNav() {
           </button>
         </div>
         <nav aria-label="Menu links">
-          {[...NAV_LINKS, { title: 'Contact', href: '#contact' }].map((l) => (
-            <SmartLink href={href(l.href)} key={l.title} onClick={close}>
-              {l.title}
-            </SmartLink>
-          ))}
+          {[...NAV_LINKS, { title: 'Contact', href: '#contact' }].map((l) => navLink(l, close))}
         </nav>
         <div className="mc">
           <SmartLink className="btn btn-pri" href={contact} onClick={close}>

@@ -72,7 +72,7 @@ export function SiteFooter() {
   const anchor = (h: string) => (home ? h : '/' + h)
   const company = [
     link('About', '/about'),
-    link('Work', anchor('#work')),
+    link('Work', '/portfolio'),
     link('Products', anchor('#products')),
     link('Careers', '/careers'),
     link('Pricing', '/pricing'),
