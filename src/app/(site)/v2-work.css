@@ -120,9 +120,8 @@
   .v2 .wgrid .pan{height:auto}
 }
 
-/* scroll motion (work-index useWorkScroll): .dr is the drifting layer under each studio shot,
-   taller than its frame so the drift never shows an edge; .r cards are the right column, which
+/* scroll motion (work-index useWorkScroll): .dr is the layer under each studio shot that zooms and
+   settles (its zoom always covers its shift, so no edge shows); .r cards are the right column, which
    trails by --lag while scrolling (two columns only) */
-.v2 .wc .pic .dr,.v2 .pan .vis .dr{position:absolute;inset:-6% 0;will-change:transform}
+.v2 .wc .pic .dr,.v2 .pan .vis .dr{position:absolute;inset:0;will-change:transform}
 @media (min-width:901px){ .v2 .wgrid .wc.r{translate:0 var(--lag,0px)} }
-.v2 .wgrid .pan.op{clip-path:inset(var(--ct,-6px) var(--cx,-6px) var(--ct,-6px) var(--cx,-6px) round var(--cr,38px))}

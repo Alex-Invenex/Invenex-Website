@@ -76,11 +76,12 @@ test.describe('v2 /portfolio scroll motion', () => {
   const mirage = (page: Page) => page.locator('.wgrid > .pan', { hasText: 'La Mirage' })
   const ground = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector('.v2-work')!).backgroundColor)
 
-  test('the page takes a panel colour while it holds the middle, and panels open', async ({ page }) => {
+  test('the page takes a panel colour while it holds the middle, and panels grow to full size', async ({ page }) => {
     await open(page, '/portfolio')
     await mirage(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await expect.poll(() => ground(page), { timeout: 6000 }).not.toBe('rgb(255, 255, 255)')
-    await expect.poll(() => mirage(page).evaluate((el) => getComputedStyle(el).clipPath), { timeout: 6000 }).toContain('-6px')
+    // grown to full size: no scale left in its transform
+    await expect.poll(() => mirage(page).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a), { timeout: 6000 }).toBeCloseTo(1, 2)
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect.poll(() => ground(page), { timeout: 6000 }).toBe('rgb(255, 255, 255)')
   })
@@ -110,7 +111,7 @@ test.describe('v2 /portfolio scroll motion', () => {
     await mirage(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(600)
     expect(await ground(page)).toBe('rgb(255, 255, 255)')
-    expect(await mirage(page).evaluate((el) => getComputedStyle(el).clipPath)).toBe('none')
+    expect(await mirage(page).evaluate((el) => getComputedStyle(el).transform)).toBe('none')
   })
 })
 
