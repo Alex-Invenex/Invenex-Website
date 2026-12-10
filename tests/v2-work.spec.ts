@@ -8,22 +8,25 @@ async function open(page: Page, path: string) {
 }
 
 test.describe('v2 /portfolio', () => {
-  test('shows the head and all 16 projects in homepage order', async ({ page }) => {
+  test('shows the head, the four featured projects and the other twelve', async ({ page }) => {
     await open(page, '/portfolio')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work we designed and built.')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work')
+    await expect(page.locator('.wk-n')).toContainText('16')
+    const slides = page.locator('.wreel .sl')
+    await expect(slides).toHaveCount(4)
+    await expect(slides.locator('h2')).toHaveText(['Belljem Homes', 'La Mirage', 'Auto Assist', 'Q by Rayeesa'])
+    await expect(slides.first().locator('.sl-link')).toHaveAttribute('href', '/portfolio/belljem-homes')
+    await expect(slides.nth(3).locator('.sl-n')).toHaveText('04 / 04')
+    for (let i = 0; i < 4; i++) expect(await slides.nth(i).getAttribute('style')).toContain('--pb')
     const items = page.locator('.wgrid > *')
-    await expect(items).toHaveCount(16)
-    await expect(items.first().locator('a')).toHaveAttribute('href', '/portfolio/belljem-homes')
+    await expect(items).toHaveCount(12)
+    await expect(items.first().locator('a')).toHaveAttribute('href', '/portfolio/rootmade')
   })
 
-  test('colour panels fall on every fifth item', async ({ page }) => {
+  test('"All projects" on a slide jumps to the cards', async ({ page }) => {
     await open(page, '/portfolio')
-    const pans = page.locator('.wgrid > .pan')
-    await expect(pans).toHaveCount(4)
-    for (const i of [0, 5, 10, 15]) {
-      await expect(page.locator('.wgrid > *').nth(i)).toHaveClass(/\bpan\b/)
-    }
-    for (let i = 0; i < 4; i++) expect(await pans.nth(i).getAttribute('style')).toContain('--pb')
+    await expect(page.locator('.sl-all').first()).toHaveAttribute('href', '#all')
+    await expect(page.locator('#all')).toHaveCount(1)
   })
 
   test('filters by keyboard and announces the count', async ({ page }) => {
@@ -38,13 +41,14 @@ test.describe('v2 /portfolio', () => {
     }
     const stores = await press('Online stores')
     await expect(stores).toHaveAttribute('aria-pressed', 'true')
-    await expect(items).toHaveCount(4)
-    await expect(live).toHaveText('4 projects')
-    await expect(items.first()).toHaveClass(/\bpan\b/)
+    await expect(items).toHaveCount(3)
+    await expect(live).toHaveText('3 projects')
     await press('Apps')
     await expect(items).toHaveCount(2)
+    await press('Websites')
+    await expect(items).toHaveCount(7)
     await press('All')
-    await expect(items).toHaveCount(16)
+    await expect(items).toHaveCount(12)
   })
 
   test('cards are visible without scripts', async ({ browser }, testInfo) => {
@@ -73,17 +77,17 @@ test.describe('v2 /portfolio', () => {
 })
 
 test.describe('v2 /portfolio scroll motion', () => {
-  const mirage = (page: Page) => page.locator('.wgrid > .pan', { hasText: 'La Mirage' })
-  const ground = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector('.v2-work')!).backgroundColor)
+  const slide = (page: Page, i: number) => page.locator('.wreel .sl').nth(i)
 
-  test('the page takes a panel colour while it holds the middle, and panels grow to full size', async ({ page }) => {
+  test('each featured slide holds the screen and the next one covers it', async ({ page }) => {
     await open(page, '/portfolio')
-    await mirage(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    await expect.poll(() => ground(page), { timeout: 6000 }).not.toBe('rgb(255, 255, 255)')
-    // grown to full size: no scale left in its transform
-    await expect.poll(() => mirage(page).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a), { timeout: 6000 }).toBeCloseTo(1, 2)
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await expect.poll(() => ground(page), { timeout: 6000 }).toBe('rgb(255, 255, 255)')
+    // scroll so the second slide has fully arrived: the first sits under it, sunk back and dimmed
+    await slide(page, 1).evaluate((el) => window.scrollTo(0, (el.parentElement as HTMLElement).offsetTop + window.innerHeight))
+    await expect.poll(() => slide(page, 1).evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 6000 }).toBe(0)
+    await expect.poll(() => slide(page, 0).evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 6000 }).toBe(0)
+    await expect
+      .poll(() => slide(page, 0).locator('.sl-dim').evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 6000 })
+      .toBeGreaterThan(0.3)
   })
 
   test('the right column trails while scrolling and lines up at rest', async ({ page, isMobile }) => {
@@ -95,6 +99,9 @@ test.describe('v2 /portfolio scroll motion', () => {
         const r = document.querySelector('.wgrid .wc.r')!
         return Math.abs(r.getBoundingClientRect().top - r.previousElementSibling!.getBoundingClientRect().top)
       })
+    // the grid sits below the featured slides: start with it on screen
+    await page.locator('.wgrid').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY))
+    await page.waitForTimeout(800)
     await page.mouse.move(700, 450)
     let most = 0
     for (let i = 0; i < 8; i++) {
@@ -105,13 +112,13 @@ test.describe('v2 /portfolio scroll motion', () => {
     await expect.poll(gap, { timeout: 4000 }).toBeLessThan(0.5)
   })
 
-  test('reduced motion: no scroll effects', async ({ page }) => {
+  test('reduced motion: nothing dims or moves', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await open(page, '/portfolio')
-    await mirage(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await slide(page, 1).evaluate((el) => window.scrollTo(0, (el.parentElement as HTMLElement).offsetTop + window.innerHeight))
     await page.waitForTimeout(600)
-    expect(await ground(page)).toBe('rgb(255, 255, 255)')
-    expect(await mirage(page).evaluate((el) => getComputedStyle(el).transform)).toBe('none')
+    expect(await slide(page, 0).locator('.sl-dim').evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
+    expect(await slide(page, 0).locator('.sl-in').evaluate((el) => getComputedStyle(el).transform)).toBe('none')
   })
 })
 

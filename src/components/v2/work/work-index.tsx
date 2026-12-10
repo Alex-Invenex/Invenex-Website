@@ -5,47 +5,63 @@ import { useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 import { SmartLink } from '../smart-link'
 import { ArrowIcon } from '../icons'
-import { TYPE_FILTER, WORK_CASES, heroShot, type WorkCase, type WorkType } from '@/lib/v2/work-data'
+import { TYPE_FILTER, WORK_CASES, type WorkCase, type WorkType } from '@/lib/v2/work-data'
+
+/*
+ * The /portfolio index, after two references the owner picked (Dec 2026):
+ *   head   Lusion: "Work" across the full width with the project count beside it
+ *   reel   Exo Ape: four featured projects, each filling the screen in its client colour;
+ *          each one slides up over the last (CSS sticky, no scroll-jacking)
+ *   cards  Lusion: the other twelve as big rounded cards, with the type filters
+ */
+
+const REEL_KEYS = ['belljem', 'lamirage', 'aarentacar', 'qbyrayeesa']
+const REEL = REEL_KEYS.map((k) => WORK_CASES.find((c) => c.key === k)!)
+const REST = WORK_CASES.filter((c) => !REEL_KEYS.includes(c.key))
 
 type Filter = 'all' | WorkType
 const TYPES: [Filter, string][] = [['all', 'All'], ...(Object.entries(TYPE_FILTER) as [WorkType, string][])]
-const count = (t: Filter) => (t === 'all' ? WORK_CASES.length : WORK_CASES.filter((c) => c.type === t).length)
+const count = (t: Filter) => (t === 'all' ? REST.length : REST.filter((c) => c.type === t).length)
+const two = (n: number) => String(n).padStart(2, '0')
 
-/*
- * The /portfolio index: head, filter chips and the project grid. Every fifth
- * project of the shown list takes a full-width colour panel, the rest are cards.
- */
-function Panel({ c, priority, shown }: { c: WorkCase; priority: boolean; shown: boolean }) {
+function Slide({ c, i }: { c: WorkCase; i: number }) {
   const style = { '--pb': c.bg, '--pf': c.dark ? '#FFFFFF' : '#0E0E0E' } as CSSProperties
   return (
-    <article className={'pan rv' + (c.feat ? '' : ' side') + (shown ? ' in' : '')} data-type={c.type} style={style}>
-      <div className="tx">
-        <div>
-          <small>{c.what}</small>
-          <h3>{c.name}</h3>
+    <article className={'sl' + (c.dark ? ' dk' : '')} style={style} aria-labelledby={`sl-${c.key}`}>
+      <div className="sl-in">
+        <div className="sl-bg">
+          <Image src={`/home/stage/${c.key}.jpg`} alt={`${c.name} on a device in a studio shot`} fill sizes="100vw" priority={i === 0} />
         </div>
-        <div>
+        {/* phones: the whole 16:10 card shot under the words, instead of a crop of the wide stage */}
+        <div className="sl-m">
+          <Image src={`/home/work/${c.key}.jpg`} alt={`${c.name} on a device in a studio shot`} width={1600} height={1000} sizes="100vw" />
+        </div>
+        <div className="sl-dim" aria-hidden="true" />
+        <div className="sl-tx">
+          <small>{c.what}</small>
+          <h2 id={`sl-${c.key}`}>{c.name}</h2>
           <p>{c.excerpt}</p>
-          <span className="more">
+          <span className="sl-go">
             See the project <ArrowIcon />
           </span>
         </div>
+        <a className="sl-all" href="#all">
+          All projects
+        </a>
+        <span className="sl-n" aria-hidden="true">
+          {two(i + 1)} / {two(REEL.length)}
+        </span>
+        <span className="sl-view" aria-hidden="true">
+          View
+        </span>
+        <SmartLink className="sl-link" href={`/portfolio/${c.slug}`} aria-label={`${c.name}: see the project`}>
+          {null}
+        </SmartLink>
       </div>
-      <div className="vis">
-        <div className="dr">
-          <Image
-            src={heroShot(c)}
-            alt={`${c.name} on a device in a studio shot`}
-            fill
-            sizes="(max-width: 900px) 100vw, 1200px"
-            priority={priority}
-          />
-        </div>
-      </div>
-      <SmartLink href={`/portfolio/${c.slug}`} aria-label={`${c.name}: see the project`}>{null}</SmartLink>
     </article>
   )
 }
@@ -60,8 +76,8 @@ function Card({ c, shown, right }: { c: WorkCase; shown: boolean; right: boolean
       </div>
       <div className="body">
         <div>
-          <small>{c.what}</small>
           <h3>{c.name}</h3>
+          <small>{c.what}</small>
         </div>
         <span className="go" aria-hidden="true">
           <ArrowIcon />
@@ -73,28 +89,108 @@ function Card({ c, shown, right }: { c: WorkCase; shown: boolean; right: boolean
 }
 
 /*
- * Scroll-linked motion for the grid (brief: docs/superpowers/specs/2026-12-10-work-scroll-motion.md).
- * Photo settle: each studio shot comes in zoomed and low, and settles to its framing mid-screen.
- * Panels grow: a colour panel starts smaller and grows to full width as it comes up.
- * Colour wash: the white page warms into a panel's client colour while it holds the middle.
- * Column lag: on two columns, the right column trails the left while scrolling, and lines up at rest.
- * All of it is off under reduced motion; phones get smaller movement. Rebuilt when the filter changes.
+ * Motion. Head: the letters of "Work" rise once, then the word eases smaller and up as you scroll.
+ * Reel: each shot settles from a slow zoom as its slide comes up; the slide it covers sinks back and
+ * dims; a slide's name rises letter by letter when it arrives; a "View" disc follows the pointer.
+ * Cards: each studio shot settles as its card crosses the screen; the right column trails the left
+ * while scrolling and lines up at rest. Off under reduced motion; phones get the lighter set.
  */
-function useWorkScroll(grid: React.RefObject<HTMLDivElement | null>, type: Filter) {
+function useWorkMotion(root: React.RefObject<HTMLDivElement | null>, type: Filter) {
+  // head + reel: built once
   useGSAP(
     () => {
-      const g = grid.current
+      const el = root.current
+      if (!el) return
+      gsap.registerPlugin(ScrollTrigger, SplitText)
+      const q = gsap.utils.selector(el)
+      const mm = gsap.matchMedia()
+      mm.add({ wide: '(min-width: 901px)', motion: '(prefers-reduced-motion: no-preference)', fine: '(hover: hover) and (pointer: fine)' }, (ctx) => {
+        const { wide, motion, fine } = ctx.conditions as { wide: boolean; motion: boolean; fine: boolean }
+        if (!motion) return
+
+        const big = q('.wk-big')[0]
+        SplitText.create(big, {
+          type: 'chars',
+          mask: 'chars',
+          onSplit: (sp) => gsap.from(sp.chars, { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.06, delay: 0.15 }),
+        })
+        gsap.from(q('.wk-n, .wk-lede'), { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.5 })
+        gsap.to(big, {
+          scale: wide ? 0.82 : 0.9,
+          yPercent: -12,
+          transformOrigin: '0% 0%',
+          ease: 'none',
+          scrollTrigger: { trigger: q('.wk-head')[0], start: 'top top', end: 'bottom top', scrub: true },
+        })
+
+        const slides = q('.sl')
+        slides.forEach((s, i) => {
+          const bg = s.querySelector('.sl-bg')
+          gsap.fromTo(bg, { scale: wide ? 1.16 : 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'top top', scrub: true } })
+          const h = s.querySelector('h2')
+          if (h)
+            SplitText.create(h, {
+              type: 'words,chars',
+              mask: 'words',
+              onSplit: (sp) => {
+                sp.masks.forEach((m) => Object.assign((m as HTMLElement).style, { paddingBottom: '0.14em', marginBottom: '-0.14em' }))
+                return gsap.from(sp.chars, { yPercent: 120, duration: 1.2, ease: 'expo.out', stagger: 0.025, scrollTrigger: { trigger: s, start: 'top 55%', once: true } })
+              },
+            })
+          gsap.from(s.querySelectorAll('.sl-tx small, .sl-tx p, .sl-go'), {
+            y: 26,
+            opacity: 0,
+            duration: 1,
+            ease: 'expo.out',
+            stagger: 0.08,
+            delay: 0.2,
+            scrollTrigger: { trigger: s, start: 'top 55%', once: true },
+          })
+          // the slide underneath sinks back and dims while the next one covers it
+          const next = slides[i + 1]
+          if (next)
+            gsap
+              .timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
+              .to(s.querySelector('.sl-in'), { scale: wide ? 0.9 : 0.94, ease: 'none' }, 0)
+              .to(s.querySelector('.sl-dim'), { opacity: 0.55, ease: 'none' }, 0)
+
+          if (!fine) return
+          const disc = s.querySelector<HTMLElement>('.sl-view')!
+          const inner = s.querySelector<HTMLElement>('.sl-in')!
+          const x = gsap.quickTo(disc, 'x', { duration: 0.5, ease: 'power3.out' })
+          const y = gsap.quickTo(disc, 'y', { duration: 0.5, ease: 'power3.out' })
+          const move = (e: PointerEvent) => {
+            const r = inner.getBoundingClientRect()
+            x(e.clientX - r.left)
+            y(e.clientY - r.top)
+          }
+          const on = () => gsap.to(disc, { scale: 1, duration: 0.45, ease: 'expo.out' })
+          const off = () => gsap.to(disc, { scale: 0, duration: 0.3, ease: 'power2.in' })
+          inner.addEventListener('pointermove', move)
+          inner.addEventListener('pointerenter', on)
+          inner.addEventListener('pointerleave', off)
+          ctx.add(() => () => {
+            inner.removeEventListener('pointermove', move)
+            inner.removeEventListener('pointerenter', on)
+            inner.removeEventListener('pointerleave', off)
+          })
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
+  // cards: rebuilt when the filter changes
+  useGSAP(
+    () => {
+      const g = root.current?.querySelector<HTMLElement>('.wgrid')
       if (!g) return
-      gsap.registerPlugin(ScrollTrigger)
-      const ground = g.closest<HTMLElement>('.v2-work')
       const mm = gsap.matchMedia()
       mm.add({ wide: '(min-width: 901px)', motion: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
         const { wide, motion } = ctx.conditions as { wide: boolean; motion: boolean }
         if (!motion) return
-
-        // Photo settle: the shot comes in zoomed and low, sits at its exact framing when the card is
-        // mid-screen, then lifts a little as it leaves. The zoom always covers the shift (y <= (scale-1)/2),
-        // so no edge ever shows and the devices are never cropped at rest.
+        // the zoom always covers the shift (y <= (scale-1)/2), so no edge shows and the devices are never cropped at rest
         const [zIn, yIn, zOut, yOut] = wide ? [1.22, 10, 1.1, -5] : [1.12, 6, 1.06, -3]
         g.querySelectorAll<HTMLElement>('.dr').forEach((d) => {
           gsap
@@ -102,27 +198,6 @@ function useWorkScroll(grid: React.RefObject<HTMLDivElement | null>, type: Filte
             .fromTo(d, { scale: zIn, yPercent: yIn }, { scale: 1, yPercent: 0, ease: 'none', duration: 1 })
             .to(d, { scale: zOut, yPercent: yOut, ease: 'none', duration: 1 })
         })
-
-        const grow = wide ? 0.8 : 0.9
-        g.querySelectorAll<HTMLElement>('.pan').forEach((p, i) => {
-          // The first panel is on screen at load and stays as it is; the rest grow from smaller to
-          // full width as they arrive. Scale, not a clip, so the panel's words are never cut off.
-          // Only `scale` is tweened, so the .rv reveal (y, opacity) on the same element is untouched.
-          if (i > 0)
-            gsap.fromTo(
-              p,
-              { scale: grow, transformOrigin: '50% 0%' },
-              { scale: 1, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 35%', scrub: true } },
-            )
-          // clamp: a panel already past its start at load still leaves the page white at the top
-          const bg = p.style.getPropertyValue('--pb')
-          if (ground && bg)
-            gsap
-              .timeline({ scrollTrigger: { trigger: p, start: 'clamp(top 75%)', end: 'bottom 25%', scrub: true } })
-              .fromTo(ground, { backgroundColor: '#ffffff' }, { backgroundColor: gsap.utils.interpolate('#ffffff', bg, 0.45), ease: 'none', duration: 1 })
-              .to(ground, { backgroundColor: '#ffffff', ease: 'none', duration: 1 }, 2)
-        })
-
         if (!wide) return
         let rest: gsap.core.Tween | undefined
         const lag = (v: number) => gsap.to(g, { '--lag': v + 'px', duration: 0.6, ease: 'power3.out', overwrite: true })
@@ -144,17 +219,17 @@ function useWorkScroll(grid: React.RefObject<HTMLDivElement | null>, type: Filte
       })
       return () => mm.revert()
     },
-    { dependencies: [type], revertOnUpdate: true },
+    { scope: root, dependencies: [type], revertOnUpdate: true },
   )
 }
 
 export function WorkIndex() {
   const [type, setType] = useState<Filter>('all')
-  // after the first filter change, new items skip the scroll reveal and show at once
+  // after the first filter change, new cards skip the scroll reveal and show at once
   const [touched, setTouched] = useState(false)
-  const list = type === 'all' ? WORK_CASES : WORK_CASES.filter((c) => c.type === type)
-  const grid = useRef<HTMLDivElement>(null)
-  useWorkScroll(grid, type)
+  const list = type === 'all' ? REST : REST.filter((c) => c.type === type)
+  const root = useRef<HTMLDivElement>(null)
+  useWorkMotion(root, type)
 
   const pick = (t: Filter) => {
     setType(t)
@@ -163,45 +238,52 @@ export function WorkIndex() {
   }
 
   return (
-    <>
-      <section className="whead" aria-labelledby="w-h">
+    <div ref={root}>
+      <section className="wk-head" aria-labelledby="w-h">
         <div className="wrap">
-          <div className="ph">
-            <div>
-              <p className="eyebrow">Our work</p>
-              <h1 className="disp" id="w-h">
-                Work we designed and built.
-              </h1>
+          <div className="wk-top">
+            <h1 id="w-h" className="wk-big">
+              Work
+            </h1>
+            <div className="wk-n" aria-hidden="true">
+              <span>{WORK_CASES.length}</span>
+              <ArrowIcon />
             </div>
-            <p className="lede">Sixteen websites, online stores and apps for businesses in India and the UAE, made by our team in Kochi. Open any of them to see what we built.</p>
+          </div>
+          <p className="wk-lede">Sixteen websites, online stores and apps for businesses in India and the UAE, made by our team in Kochi. Open any of them to see what we built.</p>
+        </div>
+      </section>
+
+      <section className="wreel" aria-label="Featured projects">
+        {REEL.map((c, i) => (
+          <Slide key={c.key} c={c} i={i} />
+        ))}
+      </section>
+
+      <section className="wk-more" id="all" aria-labelledby="all-h">
+        <div className="wrap">
+          <div className="wk-more-top">
+            <h2 id="all-h">More projects</h2>
+            <div className="filters">
+              <div className="chips" role="group" aria-label="Show projects">
+                {TYPES.map(([t, label]) => (
+                  <button key={t} type="button" aria-pressed={type === t} onClick={() => pick(t)}>
+                    {label} <span>{count(t)}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="count" aria-live="polite">
+                {list.length} project{list.length === 1 ? '' : 's'}
+              </p>
+            </div>
+          </div>
+          <div className="wgrid">
+            {list.map((c, i) => (
+              <Card key={c.key} c={c} shown={touched} right={i % 2 === 1} />
+            ))}
           </div>
         </div>
       </section>
-      <section aria-label="Projects">
-        <div className="wrap">
-          <div className="filters">
-            <div className="chips" role="group" aria-label="Show projects">
-              {TYPES.map(([t, label]) => (
-                <button key={t} type="button" aria-pressed={type === t} onClick={() => pick(t)}>
-                  {label} <span>{count(t)}</span>
-                </button>
-              ))}
-            </div>
-            <p className="count" aria-live="polite">
-              {list.length} project{list.length === 1 ? '' : 's'}
-            </p>
-          </div>
-          <div className="wgrid" ref={grid}>
-            {list.map((c, i) =>
-              i % 5 === 0 ? (
-                <Panel key={c.key} c={c} priority={i === 0} shown={touched} />
-              ) : (
-                <Card key={c.key} c={c} shown={touched} right={i % 5 === 2 || i % 5 === 4} />
-              ),
-            )}
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   )
 }

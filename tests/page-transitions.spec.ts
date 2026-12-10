@@ -85,7 +85,7 @@ test.describe("Page Transitions (AC1, AC2)", () => {
     await expect(workLink).toBeVisible();
     await workLink.click();
     await page.waitForURL("**/portfolio", { timeout: 10000 });
-    await expect(page.getByRole("heading", { level: 1, name: "Work we designed and built." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Work", exact: true })).toBeVisible();
   });
 
   test("transition takes approximately 500-700ms", async ({ page }) => {
