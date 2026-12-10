@@ -47,15 +47,22 @@ test.describe('v2 /portfolio', () => {
     await expect(items).toHaveCount(16)
   })
 
-  test('cards are visible without scripts', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:3000' })
+  test('cards are visible without scripts', async ({ browser }, testInfo) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: testInfo.project.use.baseURL })
     const page = await ctx.newPage()
     await page.goto('/portfolio')
+    // smoke check: without scripts nothing hides the cards (the .js hide rule never applies)
     const last = page.locator('.wgrid > *').last()
-    // no scrollIntoView: in dev the streamed content sits in a hidden template until scripts swap it in
-    await page.waitForTimeout(5000)
     expect(Number(await last.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
     await ctx.close()
+  })
+
+  test('reduced motion shows every card', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, '/portfolio')
+    const last = page.locator('.wgrid > *').last()
+    await last.scrollIntoViewIfNeeded()
+    await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
   })
 
   test('no sideways scroll at 390px', async ({ page }) => {
