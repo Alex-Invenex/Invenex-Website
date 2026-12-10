@@ -66,16 +66,26 @@ test.describe("Page Transitions (AC1, AC2)", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Navigate to portfolio
-    const portfolioLink = page.locator('footer a[href="/portfolio"]').first(); // the hero pill sits off-screen until scroll
+    // The footer link is always rendered; the hero pill sits off-screen until scroll
+    const portfolioLink = page.locator('footer a[href="/portfolio"]').first();
     await portfolioLink.scrollIntoViewIfNeeded();
-    if ((await portfolioLink.count()) > 0) {
-      await portfolioLink.click();
-      await page.waitForURL("**/portfolio", { timeout: 5000 });
+    await portfolioLink.click();
+    await page.waitForURL("**/portfolio", { timeout: 5000 });
 
-      // Main content should be visible
-      const mainContent = page.locator("main, #main-content");
-      await expect(mainContent.first()).toBeVisible();
-    }
+    // Main content should be visible
+    const mainContent = page.locator("main, #main-content");
+    await expect(mainContent.first()).toBeVisible();
+  });
+
+  test("the bar nav Work link opens the Work page", async ({ page }) => {
+    await page.goto("/about");
+    await page.waitForLoadState("domcontentloaded");
+
+    const workLink = page.locator('header.nav.fx a[href="/portfolio"]').first();
+    await expect(workLink).toBeVisible();
+    await workLink.click();
+    await page.waitForURL("**/portfolio", { timeout: 10000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Work we designed and built." })).toBeVisible();
   });
 
   test("transition takes approximately 500-700ms", async ({ page }) => {
@@ -176,12 +186,10 @@ test.describe("History Navigation (AC4)", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Navigate through multiple pages
-    const portfolioLink = page.locator('footer a[href="/portfolio"]').first(); // the hero pill sits off-screen until scroll
+    const portfolioLink = page.locator('footer a[href="/portfolio"]').first();
     await portfolioLink.scrollIntoViewIfNeeded();
-    if ((await portfolioLink.count()) > 0) {
-      await portfolioLink.click();
-      await page.waitForURL("**/portfolio", { timeout: 5000 });
-    }
+    await portfolioLink.click();
+    await page.waitForURL("**/portfolio", { timeout: 5000 });
 
     const contactLink = page.locator('a[href="/contact"]').first();
     if ((await contactLink.count()) > 0) {
