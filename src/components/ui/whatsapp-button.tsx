@@ -1,8 +1,25 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { contactInfo } from '@/lib/constants';
 
 export function WhatsAppButton() {
+  const path = usePathname();
+  // step aside where WhatsApp is already offered in the page: the footer and the homepage contact section
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      setAway(seen.size > 0);
+    });
+    document.querySelectorAll('footer.v2-foot, #contact').forEach((el) => io.observe(el));
+    return () => {
+      io.disconnect();
+      setAway(false);
+    };
+  }, [path]);
   const message = encodeURIComponent(
     "Hi! I'm interested in learning more about your services."
   );
@@ -16,7 +33,9 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="whatsapp-button"
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#0E0E0E] rounded-full flex items-center justify-center shadow-[0_10px_30px_-10px_rgba(0,0,0,.45)] hover:scale-110 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E0E0E] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+      aria-hidden={away || undefined}
+      tabIndex={away ? -1 : undefined}
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 transition-[transform,opacity] duration-500 ${away ? 'translate-y-6 opacity-0 pointer-events-none' : ''} bg-[#0E0E0E] rounded-full flex items-center justify-center shadow-[0_10px_30px_-10px_rgba(0,0,0,.45)] hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E0E0E] focus-visible:ring-offset-2 focus-visible:ring-offset-white`}
       aria-label="Contact us on WhatsApp"
     >
       {/* Pulse animation */}
@@ -27,7 +46,7 @@ export function WhatsAppButton() {
 
       {/* WhatsApp Icon */}
       <svg
-        className="w-7 h-7 text-white relative z-10"
+        className="w-6 h-6 sm:w-7 sm:h-7 text-white relative z-10"
         fill="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"

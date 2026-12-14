@@ -30,10 +30,14 @@ export function Featured() {
         const { motion, wide, narrow } = ctx.conditions as { motion: boolean; wide: boolean; narrow: boolean }
         if (wide) {
           const bar = feat.querySelector<HTMLElement>('.bar')!
+          const count = feat.querySelector<HTMLElement>('.fc b')
+          const n = pans.length
           const dist = () => track.scrollWidth - window.innerWidth
-          const travel = gsap.to(track, {
-            x: () => -dist(),
-            ease: 'none',
+          const step = () => (n > 1 ? pans[1].offsetLeft - pans[0].offsetLeft : 0)
+          // each panel comes to rest lined up with the heading, holds, then the next slides in
+          const HOLD = 0.5
+          const tl = gsap.timeline({
+            defaults: { ease: 'none' },
             scrollTrigger: {
               trigger: feat,
               pin: '.feat .stk',
@@ -41,32 +45,37 @@ export function Featured() {
               // no layout shift (CLS); with native scrolling, fixed pinning avoids jitter
               pinType: wantsSmoothScroll() ? 'transform' : 'fixed',
               start: 'top top',
-              end: () => '+=' + dist(),
+              end: () => '+=' + dist() * 1.4,
               scrub: motion ? 0.7 : true,
               invalidateOnRefresh: true,
-              onUpdate: (s) => bar.style.setProperty('--fp', String(s.progress)),
+              onUpdate: (s) => {
+                bar.style.setProperty('--fp', String(s.progress))
+                if (count) count.textContent = String(Math.min(n, Math.round(s.progress * (n - 1)) + 1)).padStart(2, '0')
+              },
             },
           })
-          if (motion)
-            pans.forEach((p, i) => {
-              const img = p.querySelector('.vis img')
-              const tx = p.querySelector('.tx')!
-              // the studio shot drifts against the travel, so the laptop seems to sit deeper than the panel
-              gsap.fromTo(img, { xPercent: 2.2, scale: 1.06 }, { xPercent: -2.2, scale: 1.06, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: travel, start: 'left right', end: 'right left', scrub: true } })
-              if (i)
-                gsap.fromTo(p, { scale: 0.9, transformOrigin: '0% 50%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: travel, start: 'left right', end: 'left 35%', scrub: true } })
-              const words = SplitText.create(p.querySelector('h3'), { type: 'words', mask: 'words' })
-              gsap.from([...words.words, ...tx.querySelectorAll('small,p,a')], {
-                yPercent: 110,
-                opacity: 0,
-                duration: 1.1,
-                ease: E,
-                stagger: 0.06,
-                scrollTrigger: i
-                  ? { trigger: p, containerAnimation: travel, start: 'left 72%', toggleActions: 'play none none reverse' }
-                  : { trigger: feat, start: 'top 55%', toggleActions: 'play none none reverse' },
-              })
+          tl.to({}, { duration: HOLD })
+          const words = pans.map((p) => SplitText.create(p.querySelector('h3'), { type: 'words', mask: 'words' }).words)
+          for (let i = 1; i < n; i++) {
+            tl.to(track, { x: () => -Math.min(i * step(), dist()), duration: 1, ease: motion ? 'power2.inOut' : 'none' })
+            if (motion) {
+              tl.fromTo(pans[i], { scale: 0.9, transformOrigin: '0% 50%' }, { scale: 1, duration: 1, ease: 'power2.out' }, '<')
+              tl.from([...words[i], ...pans[i].querySelectorAll('.tx small, .tx p, .tx a')], { yPercent: 110, opacity: 0, duration: 0.55, ease: 'power3.out', stagger: 0.035 }, '<0.4')
+            }
+            tl.to({}, { duration: HOLD })
+          }
+          if (motion) {
+            // the studio shots drift against the travel, so the laptops seem to sit deeper than the panels
+            tl.fromTo(feat.querySelectorAll('.pan .vis img'), { xPercent: 2.2, scale: 1.06 }, { xPercent: -2.2, scale: 1.06, duration: tl.duration() }, 0)
+            gsap.from([...words[0], ...pans[0].querySelectorAll('.tx small, .tx p, .tx a')], {
+              yPercent: 110,
+              opacity: 0,
+              duration: 1.1,
+              ease: E,
+              stagger: 0.06,
+              scrollTrigger: { trigger: feat, start: 'top 55%', toggleActions: 'play none none reverse' },
             })
+          }
         }
         if (narrow && motion)
           pans.forEach((p) => {
@@ -85,8 +94,13 @@ export function Featured() {
           <h2 className="disp" id="f-t">
             Featured projects
           </h2>
-          <div className="bar" aria-hidden="true">
-            <i />
+          <div className="fprog" aria-hidden="true">
+            <span className="fc">
+              <b>01</b> / {String(FEATURED.length).padStart(2, '0')}
+            </span>
+            <div className="bar">
+              <i />
+            </div>
           </div>
         </div>
         <div className="track">

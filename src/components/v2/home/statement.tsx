@@ -38,7 +38,7 @@ export function Statement() {
         // the band opens out from a narrow card to the full width as it rises
         gsap.fromTo(
           ref.current,
-          { clipPath: 'inset(7% 7% 0% 7% round 72px)' },
+          { clipPath: 'inset(6% 2.5% 0% 2.5% round 64px)' },
           { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'top 20%', scrub: true } },
         )
         const n16 = ref.current!.querySelector('.facts b')!

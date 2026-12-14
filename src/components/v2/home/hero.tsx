@@ -161,7 +161,17 @@ export function Hero() {
       <div className="stick">
         <div ref={frame} className="frame" id="frame">
           <SiteNav variant="hero" />
-          {noGL && <div className="nojs" style={{ background: 'var(--bg)', transition: 'background .6s ease' }} />}
+          {noGL && (
+            <div className="nojs" style={{ background: 'var(--bg)', transition: 'background .6s ease' }}>
+              {/* still renders of the 3D phones, one per client, for browsers without WebGL */}
+              {HERO_SETS.map((s, j) => (
+                <picture key={s.key} className={j === client ? 'on' : undefined}>
+                  <source media="(max-width: 900px)" srcSet={`/home/hero3d/still-${s.key}-m.jpg`} />
+                  <img src={`/home/hero3d/still-${s.key}-d.jpg`} alt="" decoding="async" loading={j === 0 ? 'eager' : 'lazy'} />
+                </picture>
+              ))}
+            </div>
+          )}
           <canvas ref={canvas} id="gl" aria-hidden="true" />
           <div className="copy">
             <h1>Websites, online stores and apps, designed and built in Kochi.</h1>
