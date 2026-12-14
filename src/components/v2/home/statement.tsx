@@ -11,8 +11,24 @@ import { useGSAP } from '@gsap/react'
  */
 const TEXT =
   'We design, build and look after websites, online stores and apps for businesses across India and the UAE, from the first sketch to years after launch.'
+const FACTS = [
+  { b: '16', span: 'Client projects live, from villa stays to marine stores' },
+  { b: 'India + UAE', span: 'Kerala base, clients from Thrissur to Dubai and Sharjah' },
+  { b: 'One team', span: 'Design, code and support under one roof, start to finish' },
+]
 
-export function Statement() {
+/** The homepage band by default; inner pages pass their own words, highlights and facts. */
+export function Statement({
+  text = TEXT,
+  highlight = ['India', 'UAE'],
+  facts = FACTS,
+  title = 'What we do',
+}: {
+  text?: string
+  highlight?: string[]
+  facts?: { b: string; span: string }[]
+  title?: string
+}) {
   const ref = useRef<HTMLElement>(null)
   useGSAP(
     () => {
@@ -41,11 +57,15 @@ export function Statement() {
           { clipPath: 'inset(6% 2.5% 0% 2.5% round 64px)' },
           { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'top 20%', scrub: true } },
         )
-        const n16 = ref.current!.querySelector('.facts b')!
-        const o = { v: 0 }
-        gsap.to(o, { v: 16, duration: 1.6, ease: 'power3.out', onUpdate: () => {
-            n16.textContent = String(Math.round(o.v))
-          }, scrollTrigger: { trigger: '.facts', start: 'top 88%', once: true } })
+        // plain numbers count up as the facts arrive
+        ref.current!.querySelectorAll<HTMLElement>('.facts b').forEach((b) => {
+          const to = Number(b.textContent)
+          if (!Number.isFinite(to) || to <= 0) return
+          const o = { v: 0 }
+          gsap.to(o, { v: to, duration: 1.6, ease: 'power3.out', onUpdate: () => {
+              b.textContent = String(Math.round(o.v))
+            }, scrollTrigger: { trigger: '.facts', start: 'top 88%', once: true } })
+        })
       })
       return () => mm.revert()
     },
@@ -55,29 +75,25 @@ export function Statement() {
     <section ref={ref} className="say" aria-labelledby="say-t" style={{ marginTop: 'clamp(90px,9vw,140px)' }}>
       <div className="wrap">
         <h2 className="disp" id="say-t" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-          What we do
+          {title}
         </h2>
         <p className="big" id="big">
-          {TEXT.split(' ').map((w, i) => (
-            <span key={i} className={/India|UAE/.test(w) ? 'hl' : undefined}>
+          {text.split(' ').map((w, i) => (
+            <span key={i} className={highlight.some((h) => w.replace(/[^\w]/g, '') === h) ? 'hl' : undefined}>
               {w}{' '}
             </span>
           ))}
         </p>
-        <div className="facts">
-          <div className="rv">
-            <b>16</b>
-            <span>Client projects live, from villa stays to marine stores</span>
+        {facts.length > 0 && (
+          <div className="facts">
+            {facts.map((f) => (
+              <div className="rv" key={f.b}>
+                <b>{f.b}</b>
+                <span>{f.span}</span>
+              </div>
+            ))}
           </div>
-          <div className="rv">
-            <b>India + UAE</b>
-            <span>Kerala base, clients from Thrissur to Dubai and Sharjah</span>
-          </div>
-          <div className="rv">
-            <b>One team</b>
-            <span>Design, code and support under one roof, start to finish</span>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   )

@@ -4,6 +4,11 @@ import "./v2.css";
 import "./v2-bridge.css";
 import "./v2-site.css";
 import "./v2-work.css";
+import "./v2-inner.css";
+import "./v2-services.css";
+import "./v2-products.css";
+import "./v2-contact.css";
+import "./v2-careers.css";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { SkipLink } from "@/components/accessibility";
 import {

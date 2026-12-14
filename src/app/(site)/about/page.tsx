@@ -1,5 +1,6 @@
 import { generatePageMetadata } from "@/lib/metadata";
 import { AboutClient } from "./about-client";
+import { WorkPage } from "@/components/v2/work/work-page";
 
 export const metadata = generatePageMetadata({
   title: "About Our Software Company in Kerala",
@@ -15,5 +16,9 @@ export const metadata = generatePageMetadata({
 });
 
 export default function AboutPage() {
-  return <AboutClient />;
+  return (
+    <WorkPage id="about">
+      <AboutClient />
+    </WorkPage>
+  );
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { isLightPage } from '@/lib/v2/light-pages'
 import { SmartLink } from '../smart-link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -147,8 +148,8 @@ function BarNav() {
   const href = useHref()
   const pathname = usePathname()
   const home = pathname === '/'
-  // the redesigned pages (home and Work) are light; every other page keeps the dark-page nav
-  const light = home || pathname.startsWith('/portfolio')
+  // the redesigned pages are light; every other page keeps the dark-page nav
+  const light = isLightPage(pathname)
   const inWork = pathname.startsWith('/portfolio')
   const navLink = (l: { title: string; href: string }, onClick?: () => void) =>
     l.title === 'Work' ? (
