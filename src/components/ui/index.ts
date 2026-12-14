@@ -30,4 +30,3 @@ export { Ripple, useRipple } from "./ripple";
 export { RippleButton } from "./ripple-button";
 export { ToastProvider, useToast, StandaloneToast } from "./toast";
 export { AnimatedText, AnimatedLines } from "./animated-text";
-export { BentoProjectCard, type BentoCardSize } from "./bento-project-card";

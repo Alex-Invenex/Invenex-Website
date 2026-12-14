@@ -1,11 +1,12 @@
-import { getSimpleProjects } from "@/lib/projects";
 import { generatePageMetadata } from "@/lib/metadata";
-import { PortfolioClient } from "./portfolio-client";
+import { WorkPage } from "@/components/v2/work/work-page";
+import { WorkIndex } from "@/components/v2/work/work-index";
+import { ContactSky } from "@/components/v2/home/contact-sky";
 
 export const metadata = generatePageMetadata({
   title: "Web Development Portfolio & Case Studies",
   description:
-    "Real web, mobile app and platform projects delivered by Invenex Solutions — ecommerce stores, booking platforms, ERPs and brand sites for clients in India, the UAE and beyond.",
+    "Sixteen websites, online stores and apps for businesses in India and the UAE, made by our team in Kochi. Open any of them to see what we built.",
   path: "/portfolio",
   keywords: [
     "web development portfolio",
@@ -15,8 +16,11 @@ export const metadata = generatePageMetadata({
   ],
 });
 
-const projects = getSimpleProjects();
-
 export default function PortfolioPage() {
-  return <PortfolioClient projects={projects} />;
+  return (
+    <WorkPage id="index">
+      <WorkIndex />
+      <ContactSky />
+    </WorkPage>
+  );
 }

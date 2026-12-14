@@ -142,9 +142,11 @@ test.describe('Contact page rebuild (Task 14)', () => {
 
       // Business Hours — both the IST line and the Gulf line.
       await expect(page.getByRole('heading', { name: 'Business Hours' })).toBeVisible();
-      await expect(page.getByText(/IST/i)).toBeVisible();
-      await expect(page.getByText(/Gulf clients/i)).toBeVisible();
-      await expect(page.getByText(/Sun–Thu/i)).toBeVisible();
+      // scoped to the page body: the redesigned footer also shows IST beside its Kochi clock
+      const main = page.locator('main');
+      await expect(main.getByText(/IST/i)).toBeVisible();
+      await expect(main.getByText(/Gulf clients/i)).toBeVisible();
+      await expect(main.getByText(/Sun–Thu/i)).toBeVisible();
     });
   });
 

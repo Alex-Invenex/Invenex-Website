@@ -195,15 +195,14 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
   });
 
   test.describe('Navigation', () => {
-    test('opening the Services nav menu and picking Platform Development lands on /services/platform-development', async ({ page }) => {
+    test('opening the Services nav menu and picking Platform Development lands on /services/platform-development', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'the Services menu is a wide-screen control; phones reach services from the homepage cards');
+      await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'));
       await page.goto('/');
-      // "Services" is a dropdown trigger button (has children), not a plain
-      // link — the mega-menu lists each service, no bare "/services" link.
-      const servicesTrigger = page.getByRole('button', { name: /^services$/i });
-      await expect(servicesTrigger).toBeVisible();
-      await servicesTrigger.click();
+      // redesign: the Services menu opens on hover (or keyboard focus)
+      await page.locator('#pin .has-mega > a').hover();
 
-      const platformLink = page.getByRole('link', { name: /Platform Development/i }).first();
+      const platformLink = page.locator('#pin .mega').getByRole('link', { name: /Platform Development/i });
       await expect(platformLink).toBeVisible();
       await platformLink.click();
       await expect(page).toHaveURL(/\/services\/platform-development/);
@@ -236,55 +235,23 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
   });
 });
 
-test.describe('Homepage services preview — real demotion (Task 11 fix round 1)', () => {
-  test('the pinned panel track holds exactly the 4 build services, not all 6', async ({ page }) => {
+// Redesign (project 1): four build services as cards, the two monthly services
+// demoted to a compact "Ongoing" row. No prices on the homepage.
+test.describe('Homepage services — four build services, two ongoing', () => {
+  test('the cards hold exactly the 4 build services', async ({ page }) => {
     await page.goto('/');
-    // `.first()` for the same reason the sibling test below uses it: while the
-    // page is still settling, GSAP's pin wraps this section in a `pin-spacer`
-    // and the transition layer can briefly hold a second copy, which trips
-    // strict mode. The source renders the section exactly once, and the
-    // subject here is the panel count, not section identity.
-    const section = page.getByTestId('services-preview-section').first();
-    await expect(section).toBeVisible();
-
-    const panels = section.locator('[data-svc-panel]');
-    const panelCount = await panels.count();
-    expect(panelCount).toBe(4);
-    for (let i = 0; i < panelCount; i++) {
-      await expect(panels.nth(i)).not.toContainText('Social Media Marketing');
-      await expect(panels.nth(i)).not.toContainText('Digital Strategy');
-    }
+    const cards = page.locator('#services .sc');
+    await expect(cards).toHaveCount(4);
+    await expect(page.locator('#services .svc')).not.toContainText('Social Media Marketing');
+    await expect(page.locator('#services .svc')).not.toContainText('Digital Strategy');
   });
 
-  test('Social Media Marketing and Digital Strategy render as a compact demoted "Ongoing" strip', async ({ page }) => {
+  test('Social Media Marketing and Digital Strategy sit in the compact "Ongoing" row, without prices', async ({ page }) => {
     await page.goto('/');
-    const ongoing = page.getByTestId('services-preview-ongoing').first();
-    await expect(ongoing).toBeVisible();
+    const ongoing = page.locator('#services .ongoing');
     await expect(ongoing).toContainText('Ongoing');
-
-    const socialCard = ongoing.locator('[data-service-title="Social Media Marketing"]');
-    const strategyCard = ongoing.locator('[data-service-title="Digital Strategy"]');
-    await expect(socialCard).toBeVisible();
-    await expect(strategyCard).toBeVisible();
-
-    // Real prices via <Price>, not decoration.
-    await expect(socialCard).toContainText('₹32,000/mo');
-    await expect(socialCard).toContainText('₹68,000/mo');
-    await expect(strategyCard).toContainText('₹1,25,000');
-    await expect(strategyCard).toContainText('₹55,000/mo');
-  });
-
-  test('the Ongoing Social Media card links to its detail page', async ({ page }) => {
-    // Not a real .click() here: the pinned-scroll GSAP track above this strip
-    // resizes its spacer as ScrollTrigger initializes, which can shift this
-    // element's bounding box mid-poll and make Playwright's actionability
-    // check flaky. Asserting the href is just as strong a check of the wiring
-    // without depending on scroll-animation timing.
-    await page.goto('/');
-    const ongoing = page.getByTestId('services-preview-ongoing').first();
-    await expect(ongoing.locator('[data-service-title="Social Media Marketing"]')).toHaveAttribute(
-      'href',
-      '/services/social-media'
-    );
+    await expect(ongoing.getByRole('link', { name: 'Social Media Marketing' })).toHaveAttribute('href', '/services/social-media');
+    await expect(ongoing.getByRole('link', { name: 'Digital Strategy' })).toHaveAttribute('href', '/services/digital-strategy');
+    await expect(ongoing).not.toContainText(/₹|AED|\$\d/);
   });
 });

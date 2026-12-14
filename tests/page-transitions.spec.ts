@@ -66,15 +66,26 @@ test.describe("Page Transitions (AC1, AC2)", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Navigate to portfolio
-    const portfolioLink = page.locator('a[href="/portfolio"]').first();
-    if ((await portfolioLink.count()) > 0) {
-      await portfolioLink.click();
-      await page.waitForURL("**/portfolio", { timeout: 5000 });
+    // The footer link is always rendered; the hero pill sits off-screen until scroll
+    const portfolioLink = page.locator('footer a[href="/portfolio"]').first();
+    await portfolioLink.scrollIntoViewIfNeeded();
+    await portfolioLink.click();
+    await page.waitForURL("**/portfolio", { timeout: 5000 });
 
-      // Main content should be visible
-      const mainContent = page.locator("main, #main-content");
-      await expect(mainContent.first()).toBeVisible();
-    }
+    // Main content should be visible
+    const mainContent = page.locator("main, #main-content");
+    await expect(mainContent.first()).toBeVisible();
+  });
+
+  test("the bar nav Work link opens the Work page", async ({ page }) => {
+    await page.goto("/about");
+    await page.waitForLoadState("domcontentloaded");
+
+    const workLink = page.locator('header.nav.fx a[href="/portfolio"]').first();
+    await expect(workLink).toBeVisible();
+    await workLink.click();
+    await page.waitForURL("**/portfolio", { timeout: 10000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Work", exact: true })).toBeVisible();
   });
 
   test("transition takes approximately 500-700ms", async ({ page }) => {
@@ -175,11 +186,10 @@ test.describe("History Navigation (AC4)", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Navigate through multiple pages
-    const portfolioLink = page.locator('a[href="/portfolio"]').first();
-    if ((await portfolioLink.count()) > 0) {
-      await portfolioLink.click();
-      await page.waitForURL("**/portfolio", { timeout: 5000 });
-    }
+    const portfolioLink = page.locator('footer a[href="/portfolio"]').first();
+    await portfolioLink.scrollIntoViewIfNeeded();
+    await portfolioLink.click();
+    await page.waitForURL("**/portfolio", { timeout: 5000 });
 
     const contactLink = page.locator('a[href="/contact"]').first();
     if ((await contactLink.count()) > 0) {
@@ -193,11 +203,9 @@ test.describe("History Navigation (AC4)", () => {
     await page.goBack();
     await page.waitForLoadState("domcontentloaded");
 
-    // Should be back on homepage
-    const url = page.url();
-    expect(
-      url.endsWith("/") || url.includes("localhost:3000") && !url.includes("/portfolio")
-    ).toBe(true);
+    // Should be back on homepage (goBack can resolve on the previous step's
+    // history echo, so wait for the URL rather than reading it once)
+    await expect(page).toHaveURL(/:\d+\/$/);
   });
 });
 
@@ -288,7 +296,9 @@ test.describe("Link Types", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Find an external link (e.g., social media)
-    const externalLink = page.locator('a[target="_blank"]').first();
+    // a client name on the wall: the hero caption's link changes with scroll,
+    // so it can change under the pointer between finding it and clicking it
+    const externalLink = page.locator('#names a[target="_blank"]').first();
     const linkCount = await externalLink.count();
 
     if (linkCount > 0) {
@@ -315,7 +325,8 @@ test.describe("Link Types", () => {
     // times out waiting for it to be "in viewport": that's correct a11y
     // behavior, not a same-page-anchor bug this test is meant to catch.
     const anchorLink = page
-      .locator('a[href^="#"]:not([data-testid="skip-link"])')
+      // the hero's own links: the compact nav above is parked off-screen at the top
+      .locator('#pin a[href^="#"]:visible')
       .first();
     const linkCount = await anchorLink.count();
 

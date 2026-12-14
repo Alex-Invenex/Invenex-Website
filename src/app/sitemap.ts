@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/lib/projects";
+import { WORK_CASES } from "@/lib/v2/work-data";
 import { jobs } from "@/lib/jobs";
 
 const siteUrl =
@@ -120,7 +120,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Portfolio / case study detail pages — long-tail + proof of expertise.
-  const projectUrls: MetadataRoute.Sitemap = projects.map((project) => ({
+  const projectUrls: MetadataRoute.Sitemap = WORK_CASES.map((project) => ({
     url: `${siteUrl}/portfolio/${project.slug}`,
     lastModified: CONTENT_REVISED,
     changeFrequency: "monthly",

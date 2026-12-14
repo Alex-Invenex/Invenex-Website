@@ -1,55 +1,33 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import Lenis from 'lenis'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { setLenis, wantsSmoothScroll } from '@/lib/v2/scroll'
 
+/*
+ * Smooth scrolling as in the approved mockup: Lenis driven by GSAP's ticker so
+ * scroll and every ScrollTrigger move on the same frame, with in-page anchor
+ * links offset for the fixed nav. Skipped under reduced motion and on touch
+ * devices, where the native scroll is better; lib/v2/scroll falls back for them.
+ */
 export function LenisProvider({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null)
-
   useEffect(() => {
-    // Respect prefers-reduced-motion
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!wantsSmoothScroll()) return
 
-    // Skip Lenis on touch devices (iOS/Android have native smooth momentum scroll)
-    // Lenis conflicts with iOS Safari's touch event handling and breaks scrolling
-    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-    if (isTouchDevice) return
-
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      infinite: false,
-    })
-
-    lenisRef.current = lenis
-
-    // Sync Lenis with GSAP ScrollTrigger
-    let scrollTriggerSynced = false
-    const syncScrollTrigger = async () => {
-      if (scrollTriggerSynced) return
-      try {
-        const { registerScrollTrigger } = await import('@/lib/gsap')
-        const ScrollTrigger = await registerScrollTrigger()
-        lenis.on('scroll', () => ScrollTrigger.update())
-        scrollTriggerSynced = true
-      } catch {
-        // ScrollTrigger not yet needed — sync when first used
-      }
-    }
-    syncScrollTrigger()
-
-    // RAF loop with cancellation
-    let rafId: number
-    function raf(time: number) {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-    rafId = requestAnimationFrame(raf)
+    gsap.registerPlugin(ScrollTrigger)
+    const lenis = new Lenis({ autoRaf: false, anchors: { offset: -90 }, lerp: 0.085 })
+    const tick = (time: number) => lenis.raf(time * 1000)
+    lenis.on('scroll', ScrollTrigger.update)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+    setLenis(lenis)
 
     return () => {
-      cancelAnimationFrame(rafId)
+      gsap.ticker.remove(tick)
+      setLenis(null)
       lenis.destroy()
-      lenisRef.current = null
     }
   }, [])
 

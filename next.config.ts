@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
         destination: "/portfolio",
         permanent: true,
       },
+      {
+        // EaseMyFly was removed from the site
+        source: "/portfolio/easemyfly",
+        destination: "/portfolio",
+        permanent: true,
+      },
     ];
   },
 

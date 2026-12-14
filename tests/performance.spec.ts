@@ -265,7 +265,7 @@ test.describe("Performance Sanity Checks", () => {
 
     const heading = page.locator("h1").first();
     await expect(heading).toBeAttached();
-    await expect(heading).toContainText(/we craft/i);
+    await expect(heading).toContainText("Websites, online stores and apps, designed and built in Kochi.");
 
     await context.close();
   });

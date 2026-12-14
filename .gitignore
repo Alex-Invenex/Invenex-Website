@@ -48,6 +48,7 @@ next-env.d.ts
 stitch-ai-mcp/
 
 # debug & audit screenshots (generated during development)
+shots/
 audit-*.jpeg
 audit-*.png
 debug-*.jpeg

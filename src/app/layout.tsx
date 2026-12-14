@@ -1,5 +1,5 @@
 import type { Viewport } from "next";
-import { Inter, Space_Grotesk, Geist, Geist_Mono } from "next/font/google";
+import { Inter, Space_Grotesk, Geist, Geist_Mono, Host_Grotesk, Figtree } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -36,6 +36,21 @@ const geist = Geist({
   variable: "--font-geist",
 });
 
+// Redesign (Dec 2026) type: Host Grotesk for display, Figtree for text
+const hostGrotesk = Host_Grotesk({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-disp",
+  weight: ["300", "400", "500"],
+});
+
+const figtree = Figtree({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-text",
+  weight: ["400", "500", "600"],
+});
+
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
@@ -48,7 +63,7 @@ const GA_ENABLED = process.env.NODE_ENV === "production" && GA_ID !== "";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0A0A0A",
+  themeColor: "#FFFFFF",
 };
 
 export const metadata = defaultMetadata;
@@ -61,7 +76,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${geist.variable} ${geistMono.variable} antialiased`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${geist.variable} ${geistMono.variable} ${hostGrotesk.variable} ${figtree.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -71,7 +86,7 @@ export default function RootLayout({
         {/* A3: Add js-ready class so GSAP-animated elements hide only when JS is available */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add('js-ready');`,
+            __html: `document.documentElement.classList.add('js-ready','js');`,
           }}
         />
       </head>

@@ -165,16 +165,15 @@ test.describe("ARIA Landmarks (AC3)", () => {
     await page.goto("/");
   });
 
-  test("page has header landmark with banner role", async ({ page }) => {
-    const header = page.locator("header");
-    await expect(header).toBeVisible();
-    // Header element implies banner role, or check explicit
-    const role = await header.getAttribute("role");
-    expect(role === "banner" || role === null).toBeTruthy();
+  test("page has one banner landmark", async ({ page }) => {
+    // the site header (compact nav) is the banner; the hero's own nav sits
+    // inside <main>, and review cards use <header> inside <article>
+    await expect(page.getByRole("banner")).toHaveCount(1);
   });
 
   test("page has nav with aria-label", async ({ page }) => {
-    const nav = page.locator('nav[aria-label="Main navigation"]');
+    // redesign: the hero nav is labelled "Main" (screen readers add "navigation")
+    const nav = page.locator('#pin nav[aria-label="Main"]');
     await expect(nav).toBeVisible();
   });
 
@@ -195,7 +194,7 @@ test.describe("ARIA Landmarks (AC3)", () => {
     // Open mobile menu
     await page.setViewportSize({ width: 375, height: 667 });
     await page.reload();
-    await page.click('[data-testid="mobile-menu-button"]');
+    await page.locator("#pin .menu").click();
 
     const dialog = page.locator('[role="dialog"][aria-modal="true"]');
     await expect(dialog).toBeVisible();
@@ -204,9 +203,9 @@ test.describe("ARIA Landmarks (AC3)", () => {
   test("mobile menu has aria-label", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.reload();
-    await page.click('[data-testid="mobile-menu-button"]');
+    await page.locator("#pin .menu").click();
 
-    const dialog = page.locator('[role="dialog"][aria-label="Navigation menu"]');
+    const dialog = page.locator('[role="dialog"][aria-label="Menu"]');
     await expect(dialog).toBeVisible();
   });
 });
@@ -220,7 +219,7 @@ test.describe("Escape Key Closes Modals (AC2)", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
 
-    await page.click('[data-testid="mobile-menu-button"]');
+    await page.locator("#pin .menu").click();
     const dialog = page.locator('[role="dialog"]');
     await expect(dialog).toBeVisible();
 
@@ -232,20 +231,17 @@ test.describe("Escape Key Closes Modals (AC2)", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/");
 
-    // Open services menu via keyboard
-    const servicesButton = page.locator('button:has-text("Services")');
-    await servicesButton.focus();
-    await page.keyboard.press("Enter");
-
-    // Wait for mega menu - use specific selector for the mega menu link
-    const megaMenuLink = page.locator('nav[aria-label="Main navigation"] a[href="/services/web-development"]').first();
+    // redesign: the Services menu opens on keyboard focus
+    await page.addInitScript(() => sessionStorage.setItem("inx-pre", "1"));
+    await page.reload();
+    // focus only once the page is on screen (while it streams in, the hero can't take focus)
+    await expect(page.locator("#pre")).toBeHidden({ timeout: 15000 });
+    await page.locator("#pin .has-mega > a").focus();
+    const megaMenuLink = page.locator('#pin nav[aria-label="Main"] a[href="/services/web-development"]').first();
     await expect(megaMenuLink).toBeVisible();
 
-    // Press Escape
     await page.keyboard.press("Escape");
-
-    // Menu should close - mega menu link should not be visible
-    await expect(megaMenuLink).not.toBeVisible();
+    await expect(megaMenuLink).toBeHidden();
   });
 });
 
@@ -352,39 +348,18 @@ test.describe("Reduced Motion Support", () => {
     await expect(page).toHaveTitle(/Invenex/);
   });
 
-  test("animated sections render as static divs when motion is reduced", async ({ page }) => {
-    // Emulate reduced motion preference
+  test("sections show their content without animation when motion is reduced", async ({ page }) => {
+    // redesign: GSAP reveals are registered only for no-preference, so under
+    // reduced motion every section is in place and fully visible
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => sessionStorage.setItem("inx-pre", "1"));
     await page.goto("/");
-
-    // Wait for hydration
-    await page.waitForLoadState("networkidle");
-
-    // Check that sections with data-testid exist and are not using framer-motion
-    // When reduced motion is enabled, AnimatedSection renders a plain div
-    // instead of motion.div (which would have data-framer-* attributes)
-    //
-    // NOTE: the original locator used `.filter({ has: page.locator("section, [aria-labelledby]") })`,
-    // which only matches a [data-testid] element that CONTAINS a nested
-    // <section>/[aria-labelledby] descendant. Every homepage section (see
-    // e.g. `hero-v2.tsx`, `services-preview.tsx`) puts `data-testid`,
-    // `aria-labelledby`, and the `<section>` tag on the SAME element, so
-    // that filter could never match anything — this always returned 0,
-    // independent of any reduced-motion behavior. Matching the actual
-    // pattern directly (a `<section>` that also carries `data-testid`).
-    const animatedSections = page.locator("section[data-testid]");
-
-    const count = await animatedSections.count();
-    expect(count).toBeGreaterThan(0);
-
-    // Verify no framer-motion specific attributes are present on sections
-    // (framer-motion adds style transforms for animations)
-    const firstSection = page.locator("main section").first();
-    const transform = await firstSection.evaluate((el) => {
-      return window.getComputedStyle(el).transform;
-    });
-
-    // Should be 'none' or 'matrix(1, 0, 0, 1, 0, 0)' (identity) - no animation transform
-    expect(transform === "none" || transform === "matrix(1, 0, 0, 1, 0, 0)").toBeTruthy();
+    await expect(page.locator("#pre")).toBeHidden();
+    expect(await page.locator(".v2-page section[id]").count()).toBeGreaterThan(5);
+    for (const sel of ["#services .sc", "#names a", "#reviews .rv1", "#contact .msg"]) {
+      const el = page.locator(sel).first();
+      await el.scrollIntoViewIfNeeded();
+      await expect(el).toHaveCSS("opacity", "1");
+    }
   });
 });
