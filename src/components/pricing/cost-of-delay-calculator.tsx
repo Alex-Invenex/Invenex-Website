@@ -187,7 +187,7 @@ export function CostOfDelayCalculator({
               </>
             ) : (
               <>
-                Your site is converting well — better than the typical
+                Your site is converting well, better than the typical
                 benchmark. You may not need a rebuild. If you&rsquo;d still
                 like a second opinion, the fit call is free.
               </>

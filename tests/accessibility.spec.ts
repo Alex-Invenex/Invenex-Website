@@ -348,7 +348,7 @@ test.describe("Reduced Motion Support", () => {
     await expect(page).toHaveTitle(/Invenex/);
   });
 
-  test("sections show their content without animation when motion is reduced", async ({ page }) => {
+  test("sections show their content without animation when motion is reduced", async ({ page, isMobile }) => {
     // redesign: GSAP reveals are registered only for no-preference, so under
     // reduced motion every section is in place and fully visible
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -356,7 +356,8 @@ test.describe("Reduced Motion Support", () => {
     await page.goto("/");
     await expect(page.locator("#pre")).toBeHidden();
     expect(await page.locator(".v2-page section[id]").count()).toBeGreaterThan(5);
-    for (const sel of ["#services .sc", "#names a", "#reviews .rv1", "#contact .msg"]) {
+    // the contact block's chat bubbles are hidden on phones to keep the page short
+    for (const sel of ["#services .sc", "#names a", "#reviews .rv1", ...(isMobile ? [] : ["#contact .msg"])]) {
       const el = page.locator(sel).first();
       await el.scrollIntoViewIfNeeded();
       await expect(el).toHaveCSS("opacity", "1");

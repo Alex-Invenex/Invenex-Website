@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { contactInfo } from '@/lib/constants'
-import { MEGA_SERVICES, NAV_LINKS } from '@/lib/v2/home-data'
+import { MEGA_SERVICES, MENU_EXTRA_LINKS, NAV_LINKS } from '@/lib/v2/home-data'
 import { onScroll, startScroll, stopScroll } from '@/lib/v2/scroll'
 import { ArrowIcon, ChevronIcon } from '../icons'
 
@@ -107,7 +107,7 @@ function HeroNav() {
       <Logo withWhite />
       <nav className="pill" aria-label="Main">
         <SmartLink href="/portfolio">Work</SmartLink>
-        <ServicesMenu trigger={href('#services')}>
+        <ServicesMenu trigger="/services">
             {MEGA_SERVICES.map((s) => (
               <SmartLink className="t" href={s.href} key={s.title}>
                 <div className="im">
@@ -130,8 +130,8 @@ function HeroNav() {
               </SmartLink>
             </div>
         </ServicesMenu>
-        <SmartLink href={href('#products')}>Products</SmartLink>
-        <SmartLink href={href('#process')}>Process</SmartLink>
+        <SmartLink href="/products">Products</SmartLink>
+        <SmartLink href="/about">About</SmartLink>
         <SmartLink href="/careers">Careers</SmartLink>
       </nav>
       <div className="nr">
@@ -145,22 +145,19 @@ function HeroNav() {
 }
 
 function BarNav() {
-  const href = useHref()
   const pathname = usePathname()
   const home = pathname === '/'
   // the redesigned pages are light; every other page keeps the dark-page nav
   const light = isLightPage(pathname)
   const inWork = pathname.startsWith('/portfolio')
-  const navLink = (l: { title: string; href: string }, onClick?: () => void) =>
-    l.title === 'Work' ? (
-      <SmartLink href="/portfolio" key={l.title} aria-current={inWork ? 'page' : undefined} onClick={onClick}>
-        {l.title}
-      </SmartLink>
-    ) : (
-      <SmartLink href={href(l.href)} key={l.title} onClick={onClick}>
+  const navLink = (l: { title: string; href: string }, onClick?: () => void) => {
+    const current = l.href === '/portfolio' ? inWork : pathname === l.href || pathname.startsWith(l.href + '/')
+    return (
+      <SmartLink href={l.href} key={l.title} aria-current={current ? 'page' : undefined} onClick={onClick}>
         {l.title}
       </SmartLink>
     )
+  }
   const [open, setOpen] = useState(false)
   const [shown, setShown] = useState(!home)
   const sheet = useRef<HTMLDivElement>(null)
@@ -279,7 +276,7 @@ function BarNav() {
           </button>
         </div>
         <nav aria-label="Menu links">
-          {[...NAV_LINKS, { title: 'Contact', href: '#contact' }].map((l) => navLink(l, close))}
+          {[...NAV_LINKS, ...MENU_EXTRA_LINKS].map((l) => navLink(l, close))}
         </nav>
         <div className="mc">
           <SmartLink className="btn btn-pri" href={contact} onClick={close}>

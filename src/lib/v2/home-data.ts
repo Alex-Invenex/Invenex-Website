@@ -264,7 +264,7 @@ export const SERVICES = [
     "num": "01",
     "title": "Platform Development",
     "sub": "Enterprise SaaS",
-    "blurb": "Scalable SaaS platforms and enterprise systems built on cloud infrastructure. Reliable, secure, and engineered for growth.",
+    "blurb": "The system your business runs on: bookings, orders, staff, payments and reports in one place.",
     "tags": [
       "Next.js",
       "Node.js",
@@ -437,26 +437,17 @@ export const REELS = [
   }
 ] as const
 
-/** In-page anchors on the homepage; SiteNav prefixes them with "/" on other pages. */
+/** The header's page links (real pages, not homepage sections). */
 export const NAV_LINKS = [
-  {
-    "title": "Work",
-    "href": "#work"
-  },
-  {
-    "title": "Services",
-    "href": "#services"
-  },
-  {
-    "title": "Products",
-    "href": "#products"
-  },
-  {
-    "title": "Process",
-    "href": "#process"
-  },
-  {
-    "title": "Careers",
-    "href": "/careers"
-  }
+  { title: 'Work', href: '/portfolio' },
+  { title: 'Services', href: '/services' },
+  { title: 'Products', href: '/products' },
+  { title: 'About', href: '/about' },
+  { title: 'Careers', href: '/careers' },
+] as const
+
+/** Extra pages in the phone menu, under the main links. */
+export const MENU_EXTRA_LINKS = [
+  { title: 'Pricing', href: '/pricing' },
+  { title: 'Contact', href: '/contact' },
 ] as const

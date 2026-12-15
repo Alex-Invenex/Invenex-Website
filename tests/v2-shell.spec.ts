@@ -12,8 +12,8 @@ test.describe('v2 site frame', () => {
     const nav = page.locator('#fx')
     await expect(nav).toBeVisible()
     if (!isMobile) {
-      for (const name of ['Work', 'Services', 'Products', 'Process', 'Careers']) {
-        await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
+      for (const [name, href] of [['Work', '/portfolio'], ['Services', '/services'], ['Products', '/products'], ['About', '/about'], ['Careers', '/careers']]) {
+        await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
       }
     }
     await expect(nav.getByRole('link', { name: 'Start a project' })).toHaveAttribute('href', '/contact')
@@ -122,27 +122,14 @@ test.describe('v2 frame across client-side navigation', () => {
     expect(page.url()).toMatch(/\/about$/)
   })
 
-  test('the footer wordmark shows on an inner page reached by client-side navigation', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
-    await page.locator('footer.v2-foot a[href="/about"]').click()
-    await expect(page).toHaveURL(/\/about$/)
-    await page.waitForTimeout(800)
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await page.waitForTimeout(1500)
-    const ty = await page.locator('footer.v2-foot .giant span').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)
-    expect(Math.abs(ty)).toBeLessThan(5)
+  test('the footer has no giant wordmark', async ({ page }) => {
+    await page.goto('/about')
+    await expect(page.locator('footer.v2-foot .giant')).toHaveCount(0)
   })
 
-  test('a section link from an inner page lands at that section on the homepage', async ({ page, isMobile }) => {
-    await page.goto('/about')
-    await expect(page.locator('#pre')).toBeHidden()
-    if (isMobile) {
-      await page.locator('#fx .menu').click()
-      await page.locator('#mm a[href="/#process"]').click()
-    } else {
-      await page.locator('#fx a[href="/#process"]').click()
-    }
+  test('a link to a homepage section lands at that section', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+    await page.goto('/#process')
     await expect(page).toHaveURL(/\/#process$/)
     await page.waitForTimeout(3500)
     // Process pins centred on screen, so its top sits in the upper part of the view, not at the very top

@@ -30,10 +30,7 @@ const services: Record<string, ServiceData> = {
     title: "Web Development",
     description:
       "We build modern, fast, and scalable websites and web applications using the latest technologies.",
-    longDescription: `Our web development services cover everything from simple landing pages to complex
-    web applications. We specialize in React, Next.js, and modern JavaScript frameworks to deliver
-    exceptional user experiences. Whether you need a corporate website, a web portal, or a full-stack
-    application, our team delivers solutions that are performant, accessible, and built to scale.`,
+    longDescription: `We build websites and web apps in Next.js and React, from a three-page site that goes live in a week to a portal your staff log into every day. Every one loads fast on a phone, is set up for Google, and sends its enquiries to your email and WhatsApp.`,
     features: [
       "Custom website design and development",
       "Progressive Web Apps (PWA)",
@@ -66,10 +63,7 @@ const services: Record<string, ServiceData> = {
     title: "Mobile App Development",
     description:
       "Native and cross-platform mobile applications that users love.",
-    longDescription: `We create mobile applications for iOS and Android using React Native
-    and native technologies. Our apps are fast, beautiful, and built to scale. From concept
-    to deployment, we handle every aspect of mobile development including UI/UX design,
-    backend integration, push notifications, and app store optimization.`,
+    longDescription: `We build iPhone and Android apps from one codebase in React Native, or natively when the app needs it. We design the screens, build the backend, and take the app through App Store and Play Store review.`,
     features: [
       "iOS app development",
       "Android app development",
@@ -95,10 +89,7 @@ const services: Record<string, ServiceData> = {
     title: "Platform Development",
     description:
       "Custom SaaS platforms and enterprise solutions built to scale.",
-    longDescription: `We design and build custom platforms that power your business operations.
-    From internal tools to customer-facing SaaS products, we deliver scalable solutions.
-    Our platform development services include multi-tenant architecture, user management,
-    analytics dashboards, and seamless third-party integrations.`,
+    longDescription: `We build the system your business runs on: bookings, orders, staff, payments and reports in one place. We run two platforms of our own, CaterFlow and NeemChat, so we have already made the expensive mistakes on our own money.`,
     features: [
       "SaaS platform development",
       "Multi-tenant architecture",
@@ -124,10 +115,7 @@ const services: Record<string, ServiceData> = {
     title: "E-Commerce Solutions",
     description:
       "Online stores and marketplaces that convert visitors into customers.",
-    longDescription: `We build e-commerce solutions that drive sales. From product catalogs
-    to payment processing, we handle every aspect of your online store. Our solutions
-    include inventory management, order tracking, customer analytics, and seamless
-    checkout experiences that maximize conversions.`,
+    longDescription: `We build online stores on Shopify, WooCommerce or Next.js, priced by how many products you sell. Payments, stock, delivery and order emails are set up and tested before launch.`,
     features: [
       "Custom e-commerce stores",
       "Marketplace development",
@@ -153,10 +141,7 @@ const services: Record<string, ServiceData> = {
     title: "Social Media Marketing",
     description:
       "Strategic social media campaigns that grow your brand presence.",
-    longDescription: `Our social media marketing services help you build a strong online presence,
-    engage with your audience, and drive meaningful business results. We create compelling content,
-    manage communities, run targeted ad campaigns, and provide detailed analytics to optimize
-    your social media strategy.`,
+    longDescription: `We plan, write and post your content, answer your comments and messages, and run your ads on Instagram, Facebook and LinkedIn. You get a report every month showing what the money did.`,
     features: [
       "Social media strategy",
       "Content creation",
@@ -186,10 +171,7 @@ const services: Record<string, ServiceData> = {
     title: "Digital Strategy",
     description:
       "Technology consulting and roadmapping for digital transformation.",
-    longDescription: `We help businesses navigate their digital transformation journey with
-    strategic planning, technology selection, and implementation roadmaps. Our consultants
-    work with you to identify opportunities, assess current capabilities, and develop
-    actionable plans that drive measurable results.`,
+    longDescription: `Before you spend on a build, we look at your business, your competitors and what you already have, then write down what to build first and what it will cost. You keep the plan whether or not we build it.`,
     features: [
       "Digital transformation consulting",
       "Technology assessment",

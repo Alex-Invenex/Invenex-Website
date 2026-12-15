@@ -14,7 +14,7 @@ const FAQ_ITEMS: FaqItem[] = [
     answer: (
       <>
         {deposit.share}% to start, {midpoint.share}% at design sign-off,{" "}
-        {launch.share}% on launch day — not thirty days after. The first
+        {launch.share}% on launch day, not thirty days after. The first
         payment is what reserves your build slot, which is why we
         can&rsquo;t start without it.
       </>
@@ -24,7 +24,7 @@ const FAQ_ITEMS: FaqItem[] = [
     question: "What if we need something outside the agreed scope?",
     answer: (
       <>
-        Happy to do it — that&rsquo;s{" "}
+        Happy to do it: that&rsquo;s{" "}
         <Price amount={OUT_OF_SCOPE_RATE.hourly} suffix=" an hour" />,
         minimum four hours, and we&rsquo;ll send
         an estimate in writing before starting. The project price stays
@@ -46,7 +46,7 @@ const FAQ_ITEMS: FaqItem[] = [
     question: "Can we pay after launch?",
     answer: (
       <>
-        No — and it&rsquo;s better for you that way. Taking {deposit.share}%
+        No, and it&rsquo;s better for you that way. Taking {deposit.share}%
         up front means we&rsquo;ve blocked our calendar for you and can&rsquo;t sell
         that slot. An agency paid only at the end is rewarded for stretching
         the timeline; we&rsquo;re rewarded for shipping. If cash flow is
@@ -61,7 +61,7 @@ const FAQ_ITEMS: FaqItem[] = [
         The scope is different. Engagements outside India include a named
         project manager, overlapping working hours and a contractual
         24-hour response time. If you&rsquo;d like the India scope at the
-        India price, that&rsquo;s available too — just ask.
+        India price, that&rsquo;s available too. Just ask.
       </>
     ),
   },

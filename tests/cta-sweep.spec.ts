@@ -88,11 +88,12 @@ test.describe('T10: CTA sweep', () => {
     await expect(sky.getByRole('link', { name: 'See pricing' })).toHaveAttribute('href', '/pricing')
   })
 
-  test('nav includes Work and Careers, and the Services menu links to pricing', async ({ page }) => {
+  test('nav links to the pages, and the Services menu links to pricing', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     const nav = page.locator('#pin header.nav')
-    await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '#work')
+    await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/portfolio')
+    await expect(nav.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('href', '/about')
     await expect(nav.getByRole('link', { name: 'Careers', exact: true })).toHaveAttribute('href', '/careers')
     await expect(nav.locator('a[href="/pricing"]')).toHaveCount(1)
   })

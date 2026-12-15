@@ -9,6 +9,7 @@ import "./v2-services.css";
 import "./v2-products.css";
 import "./v2-contact.css";
 import "./v2-careers.css";
+import "./v2-mobile.css";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { SkipLink } from "@/components/accessibility";
 import {

@@ -37,7 +37,7 @@ const SERVICES = [
   {
     title: 'Platform Development',
     href: '/services/platform-development',
-    desc: 'Scalable SaaS platforms and enterprise systems built on cloud infrastructure. Reliable, secure, and engineered for growth.',
+    desc: 'The system your business runs on: bookings, orders, staff, payments and reports in one place.',
     tags: ['AWS', 'Node.js', 'PostgreSQL'],
   },
   {
@@ -139,7 +139,7 @@ export function ProfileClient() {
             <div>
               <p className="eyebrow">What we do</p>
               <h2 className="disp" id="pf-services-t">
-                Services engineered for growth.
+                What we build.
               </h2>
             </div>
             <p className="lede">One team building across web, mobile, platforms and growth.</p>
@@ -205,7 +205,7 @@ export function ProfileClient() {
         <p className="cr-next rv">
           <span className="pill">In development</span>
           <span>
-            <b>Invenex ERP.</b> An enterprise resource platform engineered for growth, built by the same team.
+            <b>Invenex ERP.</b> An ERP for catering and food service businesses, from the team behind CaterFlow.
           </span>
         </p>
       </div>

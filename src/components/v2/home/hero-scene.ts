@@ -274,8 +274,17 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     const vh = 2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))
     const vw = vh * cam.aspect
     if (mob) {
-      rig.scale.setScalar(Math.min(0.68, vw / 2.25))
-      rig.position.set(0.02, -vh * 0.155, 0)
+      // fit the phones into the gap between the copy (headline, buttons) and
+      // the caption, so they never sit on top of text, whatever the screen height
+      const copy = o.frame.querySelector<HTMLElement>('.copy')
+      const foot = o.frame.querySelector<HTMLElement>('.foot')
+      const top = copy ? (copy.offsetTop + copy.offsetHeight) / h + 0.02 : 0.5
+      const bottom = foot ? foot.offsetTop / h - 0.03 : 0.84
+      const band = Math.max(0.18, bottom - top)
+      const mid = (top + bottom) / 2
+      // the pair of phones is about 1.8 units tall at scale 1
+      rig.scale.setScalar(Math.min(0.68, vw / 2.25, (band * vh) / 1.8))
+      rig.position.set(0.02, vh * (0.5 - mid), 0)
       bgMat.uniforms.uC.value.set(0, -0.2)
     } else {
       rig.scale.setScalar(Math.min(1.45, vh / 2.15))
@@ -288,6 +297,8 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     shadow.position.set(0.05, -0.93, 0)
   }
   window.addEventListener('resize', layout)
+  // the copy's height (and so the phones' gap) settles once the web fonts load
+  document.fonts?.ready.then(() => layout())
   layout()
 
   let mx = 0

@@ -206,7 +206,7 @@ export function ScopeClient() {
 
   const handleCoreAttempt = useCallback(
     (title: string) => {
-      showToast(`“${title}” is part of the core build — it stays in.`);
+      showToast(`“${title}” is part of the core build, so it stays in.`);
     },
     [showToast]
   );
@@ -346,7 +346,7 @@ export function ScopeClient() {
       showToast('Link copied. Opening it brings back this exact selection.');
     } catch {
       showToast(
-        'Could not copy for you — the full link is in the box in step 03, ready to select.'
+        'Could not copy for you. The full link is in the box in step 03, ready to select.'
       );
     }
   }, [shareUrl, showToast]);

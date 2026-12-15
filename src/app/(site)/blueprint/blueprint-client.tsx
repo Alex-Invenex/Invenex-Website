@@ -24,7 +24,7 @@ import { razorpayBlueprintUrl } from '@/lib/site-config'
  */
 const WHAT_YOU_GET = [
   '90-minute working session with two founders. A working session, not a sales call.',
-  'Written technical architecture — stack, integrations, data model, hosting',
+  'Written technical architecture: stack, integrations, data model, hosting',
   'Competitor teardown: three named competitors, what they do better, where the gap is',
   'Your scope broken into phases, with a fixed price against each',
   'A 12-month roadmap you can execute with anyone',
@@ -43,7 +43,7 @@ const GUARANTEES: { lead: string; body: ReactNode }[] = [
   },
   {
     lead: 'Refundable.',
-    body: "If you don't think it was worth it, tell us and we'll refund it — and you keep the document.",
+    body: "If you don't think it was worth it, tell us and we'll refund it, and you keep the document.",
   },
   {
     lead: 'Yours to keep.',
@@ -124,7 +124,7 @@ export function BlueprintClient() {
       {/* Why the Blueprint exists: copy deck §2, verbatim. */}
       <Statement
         title="Why the Blueprint exists"
-        text="A free quote is a guess. We don’t know your systems, your margins, or what your competitors are doing — so any number we give you on a first call is theatre. Confident theatre, but theatre."
+        text="A free quote is a guess. We don’t know your systems, your margins, or what your competitors are doing, so any number we give you on a first call is theatre. Confident theatre, but theatre."
         highlight={['guess', 'theatre']}
         facts={[]}
       />
@@ -137,7 +137,7 @@ export function BlueprintClient() {
               three named competitors, your scope broken into phases, and a fixed price against each phase.
             </p>
             <p className="rv">
-              It&rsquo;s yours. You can build it with us, with someone else, or on your own — and we&rsquo;d have no complaint.
+              It&rsquo;s yours. You can build it with us, with someone else, or on your own. We&rsquo;d have no complaint.
             </p>
           </div>
 
@@ -197,7 +197,7 @@ export function BlueprintClient() {
               </h2>
               <p className="bp-th">
                 The Blueprint is for projects above <Price amount={BLUEPRINT.threshold} className="bp-w" />. If you&rsquo;re looking for something smaller, you
-                don&rsquo;t need it — the prices are published and you can just book.
+                don&rsquo;t need it: the prices are published and you can just book.
               </p>
             </div>
             <div className="bp-cta-b">

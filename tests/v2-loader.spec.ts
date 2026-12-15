@@ -90,7 +90,7 @@ test.describe('v2 loader, scroll lock', () => {
     await page.goto('/')
     await expect(page.locator('#pre')).toBeVisible()
     // let hydration (and Lenis) start before wheeling, as a real visitor would
-    await page.waitForFunction(() => document.documentElement.classList.contains('gs') || !!document.querySelector('#pre .tile[style]'))
+    await page.waitForFunction(() => document.documentElement.classList.contains('gs') || !!document.querySelector('#pre .pbar[style]'))
     await page.mouse.move(600, 400)
     for (let i = 0; i < 6; i++) {
       await page.mouse.wheel(0, 300)

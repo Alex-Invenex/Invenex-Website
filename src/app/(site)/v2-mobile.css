@@ -1,0 +1,110 @@
+/*
+ * Phone pass (Dec 15). Loaded last, so it wins over the page files.
+ * Goal: less scrolling to reach the footer. Sets of cards become rows you
+ * swipe sideways (the next card peeks in, so the row reads as swipeable),
+ * sections sit closer together, and decorative extras that only fill
+ * height on a small screen are dropped.
+ */
+@media (max-width:760px){
+  /* ---------- rhythm ---------- */
+  .v2 section.blk{padding:60px 0}
+  .v2 .ihead{padding-top:104px}
+  .v2 .ph{margin-bottom:24px}
+
+  /* ---------- shared swipe row ---------- */
+  .v2 .feat .track,
+  .v2 .svc,
+  .v2 .rvs,
+  .v2 .prod,
+  .v2 .icards,
+  .v2 .steps,
+  .v2 .sv-on{
+    display:flex;flex-direction:row;gap:12px;columns:auto;
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    margin-inline:-20px;padding:2px 20px 6px;scroll-padding-inline:20px;scrollbar-width:none;
+  }
+  .v2 .feat .track::-webkit-scrollbar,.v2 .svc::-webkit-scrollbar,.v2 .rvs::-webkit-scrollbar,.v2 .prod::-webkit-scrollbar,
+  .v2 .icards::-webkit-scrollbar,.v2 .steps::-webkit-scrollbar,.v2 .sv-on::-webkit-scrollbar{display:none}
+  .v2 .feat .track>*,.v2 .svc>*,.v2 .rvs>*,.v2 .prod>*,.v2 .icards>*,.v2 .steps>*,.v2 .sv-on>*{
+    flex:0 0 84%;min-width:0;scroll-snap-align:start;break-inside:auto;margin:0
+  }
+
+  /* ---------- homepage ---------- */
+  /* the hero's client run: under three screens instead of five */
+  .v2 .pin{height:calc(var(--n) * 45svh + 100svh)}
+  /* three facts in one compact row */
+  .v2 .facts{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:32px}
+  .v2 .facts div{padding:14px 12px 12px;border-radius:16px}
+  .v2 .facts b{font-size:22px}
+  .v2 .facts span{margin-top:6px;font-size:12px;line-height:1.35}
+  /* featured projects: a swipe row of cards */
+  .v2 .feat .track{padding-top:4px}
+  .v2 .pan{width:auto}
+  .v2 .pan .vis{height:clamp(200px,56vw,320px)}
+  /* products: keep the pitch and the button, drop the feature lists */
+  .v2 .cf ul,.v2 .nc ul,.v2 .nc .chips{display:none}
+  .v2 .cf .shot,.v2 .nc .shot{min-height:220px}
+  /* reviews: the score card, then one swipe row */
+  .v2 .gr{gap:14px}
+  /* process: steps swipe; the running line is a desktop detail */
+  .v2 .steps{border:0}
+  .v2 .steps::after{display:none}
+  .v2 .st{padding:22px 20px 20px;border-radius:24px;background:var(--soft)}
+  .v2 .st::before{top:18px;left:auto;right:18px}
+  .v2 .st p{max-width:none}
+
+  /* ---------- closing sky block: the chat bubbles only add height ---------- */
+  .v2 .sky .msgs{display:none}
+  .v2 .sky .inner{padding:40px 24px}
+
+  /* ---------- footer: two columns all the way down ---------- */
+  .v2 .ft-top{padding:44px 24px 32px;gap:24px}
+  .v2 .ft-say{font-size:34px}
+  .v2 .ft{grid-template-columns:1fr 1fr;gap:32px 18px;padding:32px 24px 28px}
+  .v2 .ft>div:last-child{grid-column:auto}
+  .v2 .ft li a{display:inline-block;padding:5px 0}
+  .v2 .ft .clocks{margin-top:14px}
+  .v2 .ft .clk{padding:6px 12px 6px 6px}
+  .v2 .ft .clk svg{width:26px;height:26px}
+  .v2 .addr{margin:0 24px}
+
+  /* ---------- services ---------- */
+  .v2 .sv-ch-pic{aspect-ratio:16/10;min-height:0}
+  .v2 .sv-ch-body,.v2 .sv-ch.flip .sv-ch-body{gap:18px}
+  .v2 .steps.sv-5{border-left:0;padding-left:20px}
+  .v2 .steps.sv-5::after{display:none}
+  .v2 .sv-5 .st,.v2 .sv-5 .st:last-child{padding:22px 20px 20px}
+  .v2 .sv-5 .st::before{top:18px;left:auto;right:18px}
+  .v2 .sv-stack{grid-template-columns:repeat(2,1fr)}
+  .v2 .sv-stack li{min-height:0;padding:14px 16px}
+  .v2 .sv-oc{min-height:100%}
+  .v2 .sv-tiers,.v2 .sv-work,.v2 .sv-rvw{
+    display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    margin-inline:-20px;padding:2px 20px 6px;scroll-padding-inline:20px;scrollbar-width:none}
+  .v2 .sv-tiers::-webkit-scrollbar,.v2 .sv-work::-webkit-scrollbar,.v2 .sv-rvw::-webkit-scrollbar{display:none}
+  .v2 .sv-tiers>*,.v2 .sv-work>*,.v2 .sv-rvw>*{flex:0 0 84%;min-width:0;scroll-snap-align:start}
+
+  /* ---------- portfolio: two projects per row ---------- */
+  .v2 .wgrid{grid-template-columns:1fr 1fr;column-gap:12px;row-gap:22px}
+  .v2 .wc .pic{border-radius:16px}
+  .v2 .wc .body{padding-top:10px;gap:8px}
+  .v2 .wc h3{font-size:18px}
+  .v2 .wc small{font-size:12px;margin-top:4px}
+  .v2 .wc .go{display:none}
+  .v2 .wk-more{padding-top:56px}
+
+  /* ---------- pricing ---------- */
+  .v2 section.pc-sec{padding-top:56px}
+  .v2 #faq.pc-sec{padding-bottom:56px}
+  /* the line under each price says what it covers; the feature tags repeat it */
+  .v2 .pc-chiplist{display:none}
+  .v2 .pc-rate{padding:16px 0}
+
+  /* ---------- small fixes ---------- */
+  .v2 .clk b,.v2 .clk strong{white-space:nowrap}
+}
+/* short phones: keep the hero to the headline and buttons so the phones have room */
+@media (max-width:760px) and (max-height:700px){
+  .v2 .copy .trust{display:none}
+  .v2 .copy p{display:none}
+}

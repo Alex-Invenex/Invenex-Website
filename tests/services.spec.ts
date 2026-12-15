@@ -25,7 +25,7 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
 
     test('should display the new pricing-led subtitle', async ({ page }) => {
       const subtitle = page.getByText(
-        /Six things we build, and what each one costs\. No quote calls — the prices are on this page\./i
+        /Six things we build, and what each one costs\. Every price is on this page\./i
       );
       await expect(subtitle).toBeVisible();
     });

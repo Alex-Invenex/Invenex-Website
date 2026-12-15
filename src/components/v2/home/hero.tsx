@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { TrustLine } from '../page/trust-line'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -40,6 +41,8 @@ export function Hero() {
         const h1 = SplitText.create('.copy h1', { type: 'lines', mask: 'lines' })
         tl.from(h1.lines, { yPercent: 112, duration: 1.5, stagger: 0.11 }, 0.15)
           .from('.copy p, .copy .cta .btn', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
+          // explicit end value: the line rests at a set opacity, which a from() can misread
+          .fromTo('.copy .trust', { y: 18, opacity: 0 }, { y: 0, opacity: 0.85, duration: 1.2, clearProps: 'opacity,transform' }, 0.75)
           .from('.nav .pill, .nav .nr', { y: -28, opacity: 0, duration: 1.1, stagger: 0.07 }, 0.3)
           .from('.foot', { y: 18, opacity: 0, duration: 1 }, 0.8)
           .from('#gl', { scale: 1.12, duration: 2.2, ease: 'power3.out' }, 0)
@@ -184,6 +187,7 @@ export function Hero() {
                 See our work
               </a>
             </div>
+            <TrustLine />
           </div>
           <div className="foot">
             <p className="cap" id="cap" aria-live="polite">

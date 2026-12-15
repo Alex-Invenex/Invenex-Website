@@ -15,8 +15,7 @@ import { ClockFace } from './clock-face'
 
 /*
  * The black footer. A closing line with the two ways to start, four columns
- * (the studio's address and live clocks in the last), a bottom bar, and the
- * giant name, which rises letter by letter as the footer scrolls in. Links
+ * (the studio's address and live clocks in the last) and a bottom bar. Links
  * slide and pick up the current client's colour on hover. It also starts the
  * site-wide client colour cycle.
  */
@@ -64,12 +63,6 @@ export function SiteFooter() {
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       gsap.registerPlugin(ScrollTrigger, SplitText)
-      gsap.from('.giant span', {
-        yPercent: 105,
-        ease: 'none',
-        stagger: 0.07,
-        scrollTrigger: { trigger: ref.current, start: 'top 80%', end: 'bottom bottom', scrub: 0.5 },
-      })
       // the closing line rises out of its masks, then the buttons and columns follow
       const say = SplitText.create('.ft-say', { type: 'lines', mask: 'lines' })
       const tl = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: 'top 78%', once: true } })
@@ -189,13 +182,6 @@ export function SiteFooter() {
               </svg>
             </button>
           </span>
-        </div>
-        <div className="giant" aria-hidden="true">
-          {'INVENEX'.split('').map((ch, i) => (
-            <span key={i}>
-              <i>{ch}</i>
-            </span>
-          ))}
         </div>
       </footer>
     </div>

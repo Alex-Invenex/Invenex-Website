@@ -1,6 +1,7 @@
 'use client'
 
 import { SmartLink } from '../smart-link'
+import { TrustLine } from '../page/trust-line'
 import { useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -104,6 +105,7 @@ export function ContactSky() {
               See pricing
             </SmartLink>
           </div>
+          <TrustLine />
         </div>
         <div className="msgs">
           {MSGS.map((m) => (

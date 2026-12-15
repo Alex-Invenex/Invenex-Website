@@ -66,9 +66,10 @@ test.describe('v2 homepage, second half', () => {
     await expect(page.getByText('Invenex ERP')).toHaveCount(0)
   })
 
-  test('lets the keyboard reach links before their reveal has played', async ({ page }) => {
+  test('lets the keyboard reach links before their reveal has played', async ({ page, isMobile }) => {
     await open(page)
-    for (const sel of ['#names a', '.sc', '#vt0', '.msg', '.skt .btn', '#work .ph .btn']) {
+    // the contact block's chat bubbles are hidden on phones to keep the page short
+    for (const sel of ['#names a', '.sc', '#vt0', ...(isMobile ? [] : ['.msg']), '.skt .btn', '#work .ph .btn']) {
       const el = page.locator(sel).first()
       await el.focus()
       await expect(el).toBeFocused()

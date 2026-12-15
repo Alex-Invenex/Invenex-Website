@@ -88,7 +88,7 @@ export function ServicesClient() {
             What we build, <em>and what it costs.</em>
           </>
         }
-        lede="Six things we build, and what each one costs. No quote calls — the prices are on this page."
+        lede="Six things we build, and what each one costs. Every price is on this page."
         actions={
           <>
             <a className="btn btn-pri" href="#contact">

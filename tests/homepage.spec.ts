@@ -24,7 +24,7 @@ test.describe('Homepage', () => {
     if (isMobile) {
       await expect(nav.locator('.menu')).toBeVisible();
     } else {
-      for (const name of ['Work', 'Products', 'Process', 'Careers']) {
+      for (const name of ['Work', 'Products', 'About', 'Careers']) {
         await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
       }
     }
