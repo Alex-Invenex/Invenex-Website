@@ -111,6 +111,21 @@ test.describe('v2 frame across client-side navigation', () => {
     expect(box!.y).toBeGreaterThanOrEqual(-1)
   })
 
+  // the clicked logo keeps focus across the page change; that focus used to
+  // hold the compact bar open on top of the homepage hero's own header
+  for (const from of ['/services', '/services/web-development']) {
+    test(`back to the homepage from ${from} by the logo shows one header`, async ({ page }) => {
+      await page.goto(from)
+      await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
+      await page.locator('#fx a.logo').click()
+      await expect(page).toHaveURL(/\/$/)
+      await page.waitForTimeout(1200)
+      const box = await page.locator('#fx').boundingBox()
+      expect(box!.y + box!.height).toBeLessThanOrEqual(0)
+      await expect(page.locator('#pin header.nav')).toBeInViewport()
+    })
+  }
+
   test('ctrl-click on a site link opens a new tab and leaves this page alone', async ({ page, context, isMobile }) => {
     test.skip(isMobile, 'modifier clicks are a desktop interaction')
     await page.goto('/about')
