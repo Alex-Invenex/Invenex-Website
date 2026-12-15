@@ -138,7 +138,10 @@ test.describe('regional currency', () => {
   }) => {
     await page.goto('/pricing');
 
-    const aedButton = page.getByRole('button', { name: /AED/i });
+    // Scoped to the currency switch: on a phone the tier price list's buttons
+    // also carry "AED" in their names once AED prices are showing.
+    const currency = page.getByRole('group', { name: 'Currency' });
+    const aedButton = currency.getByRole('button', { name: /AED/i });
     await expect(aedButton).toBeVisible();
     await aedButton.click();
 
@@ -153,7 +156,7 @@ test.describe('regional currency', () => {
     expect(cookie?.value).toBe('AED');
 
     await page.reload();
-    await expect(page.getByRole('button', { name: /AED/i })).toHaveAttribute(
+    await expect(currency.getByRole('button', { name: /AED/i })).toHaveAttribute(
       'aria-pressed',
       'true'
     );

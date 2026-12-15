@@ -1,13 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Select } from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
 import { timelineOptions } from '@/lib/scope-catalog';
 import { contactInfo } from '@/lib/constants';
 import { submitScopeRequest } from '@/lib/actions/scope';
+import { ArrowIcon } from '@/components/v2/icons';
 
 interface ScopeFormProps {
   selectedTracks: string[];
@@ -15,17 +12,16 @@ interface ScopeFormProps {
   onSuccess: () => void;
 }
 
+type Errors = Partial<Record<'name' | 'email' | 'form', string>>;
+
 /**
- * Step 03 — the details we need alongside the selection.
- * Selections ride along as hidden JSON of IDs; the server resolves the labels.
+ * Step 03, the details we need alongside the selection, in the white kit's
+ * fields. Selections ride along as hidden JSON of IDs; the server resolves the
+ * labels. Target go-live is a pick-one pill row and stays optional.
  */
-export function ScopeForm({
-  selectedTracks,
-  selectedFeatures,
-  onSuccess,
-}: ScopeFormProps) {
+export function ScopeForm({ selectedTracks, selectedFeatures, onSuccess }: ScopeFormProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Errors>({});
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
@@ -37,13 +33,11 @@ export function ScopeForm({
     const name = String(formData.get('name') || '').trim();
     const email = String(formData.get('email') || '').trim();
 
-    const nextErrors: Record<string, string> = {};
+    const nextErrors: Errors = {};
     if (!name) nextErrors.name = 'Name is required';
     if (!email) nextErrors.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      nextErrors.email = 'Invalid email address';
-    if (selectedFeatures.length === 0)
-      nextErrors.form = 'Select at least one feature before sending.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = 'Invalid email address';
+    if (selectedFeatures.length === 0) nextErrors.form = 'Select at least one feature before sending.';
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -52,7 +46,7 @@ export function ScopeForm({
       return;
     }
 
-    // IDs only — never labels.
+    // IDs only, never labels.
     formData.set('tracks', JSON.stringify(selectedTracks));
     formData.set('features', JSON.stringify(selectedFeatures));
 
@@ -62,9 +56,7 @@ export function ScopeForm({
       if (result.success) {
         onSuccess();
       } else {
-        setErrors({
-          form: result.error || 'Something went wrong. Please try again.',
-        });
+        setErrors({ form: result.error || 'Something went wrong. Please try again.' });
       }
     } catch {
       setErrors({ form: 'Something went wrong. Please try again.' });
@@ -73,109 +65,118 @@ export function ScopeForm({
     }
   };
 
+  const errProps = (k: 'name' | 'email') =>
+    errors[k] ? { 'aria-invalid': true as const, 'aria-describedby': `scope-${k}-err` } : {};
+
   return (
-    <form onSubmit={handleSubmit} noValidate data-testid="scope-form">
-      {/* Honeypot — off-screen, never focusable */}
+    <form onSubmit={handleSubmit} noValidate data-testid="scope-form" className="form bp-form" aria-busy={isLoading}>
+      {/* Honeypot: off-screen, never focusable */}
       <input
         type="text"
         name="company-website"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        className="absolute -left-[9999px]"
-        style={{ position: 'absolute', left: '-9999px' }}
+        style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Input
-          ref={nameRef}
-          name="name"
-          id="scope-name"
-          label="Your name *"
-          placeholder="Jane Doe"
-          error={errors.name}
-          autoComplete="name"
-        />
-        <Input
-          ref={emailRef}
-          name="email"
-          id="scope-email"
-          type="email"
-          label="Email *"
-          placeholder="you@company.com"
-          error={errors.email}
-          autoComplete="email"
-        />
-        <Input
-          name="phone"
-          id="scope-phone"
-          label="Phone / WhatsApp"
-          placeholder="+91 92076 40042"
-          autoComplete="tel"
-        />
-        <Input
-          name="company"
-          id="scope-company"
-          label="Company"
-          placeholder="Your company"
-          autoComplete="organization"
-        />
-        <Select
-          name="timeline"
-          id="scope-timeline"
-          label="Target go-live"
-          placeholder="Select…"
-          options={timelineOptions.map((t) => ({
-            value: t.value,
-            label: t.label,
-          }))}
-          defaultValue=""
-        />
-        <Input
-          name="existingUrl"
-          id="scope-existing-url"
-          label="Existing website or app"
-          placeholder="yourcompany.com — or leave blank"
-        />
-        <div className="sm:col-span-2">
-          <Textarea
-            name="notes"
-            id="scope-notes"
-            label="Anything else we should know"
-            placeholder="Existing systems, integrations, anything you want built that isn't listed above…"
-            rows={4}
+      <div className="fgrid">
+        <div className="fld" data-error={errors.name ? '' : undefined}>
+          <label htmlFor="scope-name">
+            Your name <span className="opt">(required)</span>
+          </label>
+          <input ref={nameRef} id="scope-name" name="name" placeholder="Jane Doe" autoComplete="name" {...errProps('name')} />
+          {errors.name && (
+            <p className="err" id="scope-name-err">
+              {errors.name}
+            </p>
+          )}
+        </div>
+        <div className="fld" data-error={errors.email ? '' : undefined}>
+          <label htmlFor="scope-email">
+            Email <span className="opt">(required)</span>
+          </label>
+          <input
+            ref={emailRef}
+            id="scope-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            placeholder="you@company.com"
+            autoComplete="email"
+            {...errProps('email')}
           />
+          {errors.email && (
+            <p className="err" id="scope-email-err">
+              {errors.email}
+            </p>
+          )}
+        </div>
+        <div className="fld">
+          <label htmlFor="scope-phone">Phone / WhatsApp</label>
+          <input id="scope-phone" name="phone" type="tel" placeholder="+91 92076 40042" autoComplete="tel" />
+        </div>
+        <div className="fld">
+          <label htmlFor="scope-company">Company</label>
+          <input id="scope-company" name="company" placeholder="Your company" autoComplete="organization" />
         </div>
       </div>
 
+      <fieldset className="fld bp-set">
+        <legend className="lb">Target go-live</legend>
+        <div className="pills">
+          {timelineOptions.map((t) => (
+            <label key={t.value}>
+              <input type="radio" name="timeline" value={t.value} />
+              {t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="fld">
+        <label htmlFor="scope-existing-url">Existing website or app</label>
+        <input id="scope-existing-url" name="existingUrl" placeholder="yourcompany.com, or leave blank" />
+      </div>
+
+      <div className="fld">
+        <label htmlFor="scope-notes">Anything else we should know</label>
+        <textarea
+          id="scope-notes"
+          name="notes"
+          rows={4}
+          placeholder="Existing systems, integrations, anything you want built that isn't listed above…"
+        />
+      </div>
+
       {errors.form && (
-        <p className="mt-5 text-body-sm text-error" role="alert">
+        <p className="note bad" role="alert">
           {errors.form}{' '}
-          <a
-            href={`mailto:${contactInfo.email}`}
-            className="underline underline-offset-4"
-          >
-            Or email us directly.
-          </a>
+          <a href={`mailto:${contactInfo.email}`}>Or email us directly.</a>
         </p>
       )}
 
-      <Button
-        type="submit"
-        variant="coral"
-        size="lg"
-        className="mt-7 w-full sm:w-auto"
-        isLoading={isLoading}
-        data-testid="scope-submit"
-      >
-        {isLoading ? 'Sending…' : 'Send my requirements'}
-      </Button>
-
-      <p className="mt-5 max-w-xl text-[13px] leading-relaxed text-foreground-subtle">
-        We reply within two working days with pricing and a delivery timeline
-        built against exactly this list. Nothing you have not ticked will appear
-        in the quote.
-      </p>
+      <div className="send">
+        <button type="submit" className="btn btn-pri bp-go" disabled={isLoading} data-testid="scope-submit">
+          {isLoading ? (
+            <>
+              <svg className="bp-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".3" strokeWidth="2.5" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+              Sending…
+            </>
+          ) : (
+            <>
+              Send my requirements <ArrowIcon />
+            </>
+          )}
+        </button>
+        <small>
+          We reply within two working days with pricing and a delivery timeline built against exactly this list.
+          Nothing you have not ticked will appear in the quote.
+        </small>
+      </div>
     </form>
   );
 }

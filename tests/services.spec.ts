@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Helper for locating a single service block. The page renders both a
- * desktop and a mobile/tablet layout simultaneously (one hidden via CSS
- * depending on viewport), so every lookup must be scoped to `:visible` to
- * avoid Playwright strict-mode violations on the duplicate hidden copy.
+ * Helper for locating a single service block. The redesigned page (Dec 2026)
+ * renders one layout for every width; the `:visible` scope is kept so the
+ * lookup stays strict if a hidden copy ever comes back.
  */
 function serviceBlock(page: import('@playwright/test').Page, title: string) {
   return page.locator(`[data-testid="service-block"][data-service-title="${title}"]:visible`);
@@ -19,9 +18,8 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
     test('should display hero headline "What We Build"', async ({ page }) => {
       const heroHeading = page.getByRole('heading', { level: 1 });
       await expect(heroHeading).toBeVisible();
-      // The headline is two stacked <span> blocks ("WHAT WE" / "BUILD") with
-      // no literal space between them in raw textContent, so tolerate zero
-      // or more whitespace between the words.
+      // Redesign: "What we build, and what it costs." (line-split by SplitText,
+      // so tolerate any whitespace between the words).
       await expect(heroHeading).toContainText(/what\s*we\s*build/i);
     });
 
@@ -73,10 +71,13 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
     });
 
     test('Social Media Marketing and Digital Strategy are demoted into an "Ongoing" strip', async ({ page }) => {
-      await expect(page.getByText('// Ongoing').first()).toBeVisible();
+      // Redesign: the strip is the "Ongoing" section, headed "Two services, billed every month."
+      const ongoingSection = page.locator('section[aria-labelledby="ongoing-heading"]');
+      await expect(ongoingSection.getByText('Ongoing', { exact: true }).first()).toBeVisible();
+      await expect(ongoingSection.getByRole('heading', { name: /billed every month/i })).toBeVisible();
       const ongoingStrip = page.locator('[data-svc-ongoing]:visible').first();
-      await expect(ongoingStrip.getByText('Social Media Marketing')).toBeVisible();
-      await expect(ongoingStrip.getByText('Digital Strategy')).toBeVisible();
+      await expect(ongoingStrip.getByRole('heading', { name: 'Social Media Marketing' })).toBeVisible();
+      await expect(ongoingStrip.getByRole('heading', { name: 'Digital Strategy' })).toBeVisible();
     });
   });
 
@@ -104,7 +105,12 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
       const block = serviceBlock(page, 'Platform Development');
       await expect(block.locator('[data-testid="service-price-row"]')).toContainText('₹9,60,000');
       await expect(block.locator('[data-testid="service-price-row"]')).toContainText('₹18,75,000');
-      await expect(block.getByText(/CaterFlow: 12,000 orders processed for 50\+ catering businesses/i)).toBeVisible();
+      // The "12,000 orders for 50+ catering businesses" figures were dropped by the
+      // owner; the proof line now says we run our own products and links to them.
+      await expect(block.getByText(/we run two of our own/i)).toBeVisible();
+      const proofLink = block.getByRole('link', { name: /See CaterFlow and NeemChat/i });
+      await expect(proofLink).toBeVisible();
+      await expect(proofLink).toHaveAttribute('href', '/products');
     });
 
     test('Mobile App Development shows App Lite / Cross-Platform / Native and marks App Care required', async ({ page }) => {
@@ -183,12 +189,13 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
 
   test.describe('CTA section', () => {
     test('should display the closing CTA with See Pricing', async ({ page }) => {
-      const ctaHeading = page.getByRole('heading', { name: /READY TO GET STARTED/i });
+      // Redesign: the closing CTA is the shared sky contact band (#contact).
+      const cta = page.locator('section#contact');
+      const ctaHeading = cta.getByRole('heading', { name: /Have a project in mind\? Tell us about it\./i });
+      await ctaHeading.scrollIntoViewIfNeeded();
       await expect(ctaHeading).toBeVisible();
 
-      const seePricing = page
-        .locator('section[aria-labelledby="subpage-cta-title"]')
-        .getByRole('link', { name: /See Pricing/i });
+      const seePricing = cta.getByRole('link', { name: /See Pricing/i });
       await expect(seePricing).toBeVisible();
       await expect(seePricing).toHaveAttribute('href', '/pricing');
     });

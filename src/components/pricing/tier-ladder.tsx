@@ -1,8 +1,11 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { TIERS } from "@/lib/pricing";
+import { SmartLink } from "@/components/v2/smart-link";
+import { ArrowIcon } from "@/components/v2/icons";
+import { Glance } from "@/components/v2/products/glance";
 import { TierCard } from "./tier-card";
+import { Price } from "./price";
 import { useSnapRow } from "./use-snap-row";
 
 const DEFAULT_INDEX = Math.max(
@@ -13,69 +16,59 @@ const DEFAULT_INDEX = Math.max(
 /**
  * The five build tiers as one ladder.
  *
- * There is a single DOM for every viewport — a scroll-snap carousel below
- * 768px, a two-column grid to 1280px, five columns side by side above it (see
- * `.pr-ladder` in globals.css). One DOM, because the ladder's order is
- * load-bearing: it must read cheapest → dearest everywhere, and duplicating
- * the markup per breakpoint would put five extra `[data-tier]` nodes on the
- * page and two "Most chosen" badges in the accessibility tree.
+ * One DOM for every viewport: five cards side by side on a wide screen, a
+ * scroll-snap row below that (see `.pc-ladder` in v2-products.css). One DOM,
+ * because the ladder's order is load-bearing: it must read cheapest → dearest
+ * everywhere, and duplicated markup would put two "Most chosen" badges in the
+ * accessibility tree.
  *
- * On a phone the carousel opens on Growth rather than on Launchpad: the
+ * Wherever the cards scroll, a short list of all five names, terms and prices
+ * sits above them so a phone can compare the whole ladder in one look; a tap
+ * brings that card into view. The row opens on Growth, not on Launchpad: the
  * middle of the ladder is where the comparison starts.
  */
 export function TierLadder() {
-  const { scrollerRef, setItemRef, active, isCarousel, scrollToIndex } =
+  const { scrollerRef, setItemRef, active, scrollToIndex } =
     useSnapRow(DEFAULT_INDEX);
 
   return (
-    <div>
-      <div className="pr-ladder" data-hscroll ref={scrollerRef}>
+    <div className="pc-rowset pc-r5">
+      <div className="pc-ladder" id="tier-row" data-hscroll ref={scrollerRef}>
         {TIERS.map((tier, index) => (
-          <div key={tier.id} data-tier={tier.id} ref={setItemRef(index)}>
+          <div
+            key={tier.id}
+            className="pc-slot rv"
+            data-tier={tier.id}
+            ref={setItemRef(index)}
+          >
             <TierCard
               tier={tier}
-              ctaHref="/contact"
-              ctaLabel={
-                tier.isDefault ? `Start with ${tier.name}` : `Choose ${tier.name}`
+              cta={
+                <SmartLink
+                  href="/contact"
+                  className={tier.isDefault ? "btn btn-wh" : "btn btn-ink"}
+                >
+                  {tier.isDefault ? `Start with ${tier.name}` : `Choose ${tier.name}`}
+                  <ArrowIcon />
+                </SmartLink>
               }
             />
           </div>
         ))}
       </div>
-
-      {/* Carousel controls — only meaningful while the ladder actually
-          scrolls, i.e. on a phone. */}
-      <div
-        className={cn(
-          "mt-6 flex items-center justify-center gap-4 md:hidden",
-          !isCarousel && "hidden"
-        )}
-      >
-        <div className="flex items-center gap-1">
-          {TIERS.map((tier, index) => (
-            <button
-              key={tier.id}
-              type="button"
-              aria-label={`Show ${tier.name}`}
-              aria-current={index === active ? "true" : undefined}
-              onClick={() => scrollToIndex(index, true)}
-              // Padding, not size: the dot is 8px but the tap target is 24px.
-              className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "pr-dot block h-2 rounded-full",
-                  index === active ? "w-5 bg-coral-500" : "w-2 bg-white/25"
-                )}
-              />
-            </button>
-          ))}
-        </div>
-        <span className="pr-eyebrow font-mono uppercase text-foreground-subtle">
-          Swipe to compare
-        </span>
-      </div>
+      {/* After the cards in the DOM so a hidden list never comes first; CSS lifts it above them on a phone. */}
+      <Glance
+        label="All five at a glance. Tap one to see what it includes."
+        controls="tier-row"
+        active={active}
+        onPick={(i) => scrollToIndex(i, true)}
+        items={TIERS.map((t) => ({
+          id: t.id,
+          name: t.name,
+          meta: t.timeline,
+          price: <Price amount={t.price} />,
+        }))}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { generatePageMetadata } from "@/lib/metadata";
 import { ProfileClient } from "./profile-client";
+import { WorkPage } from "@/components/v2/work/work-page";
 
 export const metadata = generatePageMetadata({
   title: "Company Profile",
@@ -9,5 +10,9 @@ export const metadata = generatePageMetadata({
 });
 
 export default function ProfilePage() {
-  return <ProfileClient />;
+  return (
+    <WorkPage id="profile">
+      <ProfileClient />
+    </WorkPage>
+  );
 }

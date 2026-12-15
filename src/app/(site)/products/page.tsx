@@ -2,6 +2,7 @@ import { generatePageMetadata } from '@/lib/metadata'
 import { getCurrency } from '@/lib/get-currency'
 import { CurrencyProvider } from '@/components/providers/currency-provider'
 import { ProductsClient } from './products-client'
+import { WorkPage } from '@/components/v2/work/work-page'
 
 export const metadata = generatePageMetadata({
   title: 'CaterFlow Catering Management Software & Our Products',
@@ -20,7 +21,9 @@ export default async function ProductsPage() {
   const currency = await getCurrency()
   return (
     <CurrencyProvider initialCurrency={currency}>
-      <ProductsClient />
+      <WorkPage id="products">
+        <ProductsClient />
+      </WorkPage>
     </CurrencyProvider>
   )
 }

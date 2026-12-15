@@ -46,43 +46,41 @@ test.describe('Contact page rebuild (Task 14)', () => {
       await expect(textarea).toHaveAttribute('required', '');
     });
 
-    test('should have a Budget select with 4 currency-aware bands, highest first', async ({
+    test('should have Budget pills with 4 currency-aware bands, highest first', async ({
       page,
     }) => {
-      const budgetSelect = page.getByLabel(/budget/i);
-      await expect(budgetSelect).toBeVisible();
+      // A fieldset of radio pills, named by its legend.
+      const budget = page.getByRole('group', { name: /^budget$/i });
+      await expect(budget).toBeVisible();
 
-      const options = budgetSelect.locator('option');
-      await expect(options).toHaveCount(4);
+      const radios = budget.getByRole('radio');
+      await expect(radios).toHaveCount(4);
 
       // Default currency (no geo header) is INR — assert against the exact
       // labels `getBudgetBands` produces so this test fails the moment the
       // pricing data and the rendered form drift apart.
       const bands = getBudgetBands('INR');
-      const optionTexts = await options.allTextContents();
-      expect(optionTexts).toEqual(bands.map((b) => b.label));
+      const labelTexts = (await budget.locator('label').allTextContents()).map((t) => t.trim());
+      expect(labelTexts).toEqual(bands.map((b) => b.label));
 
-      // Highest band ("₹10,00,000+" today) must be the first option — the
-      // contrast-effect reordering from the copy deck.
-      await expect(options.first()).toHaveText(bands[0].label);
+      // Highest band first (the contrast-effect ordering from the copy deck),
+      // and nothing picked until the visitor picks.
+      await expect(radios.first()).toHaveAttribute('value', 'band-4');
       expect(bands[0].value).toBe('band-4');
+      await expect(budget.locator('input:checked')).toHaveCount(0);
     });
 
-    test('should have a required "How did you hear about us?" select', async ({ page }) => {
-      const sourceSelect = page.getByLabel(/how did you hear about us/i);
-      await expect(sourceSelect).toBeVisible();
-      // `aria-required`, not the native `required` attribute — the latter
-      // would disable the placeholder option on this shared `Select`
-      // component, and a disabled option is skipped when the browser
-      // assigns a default selection, silently defaulting to "Google
-      // Search" instead of starting blank. See the comment in quote-form.tsx.
-      await expect(sourceSelect).toHaveAttribute('aria-required', 'true');
-      await expect(sourceSelect).toHaveValue('');
+    test('should have a required "How did you hear about us?" choice', async ({ page }) => {
+      const source = page.getByRole('group', { name: /how did you hear about us/i });
+      await expect(source).toBeVisible();
+      await expect(source.getByRole('radiogroup')).toHaveAttribute('aria-required', 'true');
+      // Starts blank: no default channel.
+      await expect(source.locator('input:checked')).toHaveCount(0);
       // Label no longer says "(Optional)".
       await expect(page.getByText(/how did you hear about us\?\s*\(optional\)/i)).toHaveCount(0);
 
-      // Placeholder + 4 real choices.
-      await expect(sourceSelect.locator('option')).toHaveCount(5);
+      // 4 real choices.
+      await expect(source.getByRole('radio')).toHaveCount(4);
     });
 
     test('should have "Send it" submit button', async ({ page }) => {
@@ -144,7 +142,7 @@ test.describe('Contact page rebuild (Task 14)', () => {
       await expect(page.getByRole('heading', { name: 'Business Hours' })).toBeVisible();
       // scoped to the page body: the redesigned footer also shows IST beside its Kochi clock
       const main = page.locator('main');
-      await expect(main.getByText(/IST/i)).toBeVisible();
+      await expect(main.getByText(/9:00 AM.*IST/i)).toBeVisible();
       await expect(main.getByText(/Gulf clients/i)).toBeVisible();
       await expect(main.getByText(/Sun–Thu/i)).toBeVisible();
     });
@@ -155,17 +153,25 @@ test.describe('Contact page rebuild (Task 14)', () => {
       await page.getByLabel(/your name/i).fill('John Doe');
       await page.getByLabel(/email address/i).fill('john@example.com');
       await page.getByLabel(/what are you trying to build/i).fill('Test project description');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.getByRole('group', { name: /^budget$/i }).locator('label').first().click();
+      await page.getByRole('group', { name: /how did you hear about us/i }).locator('label').first().click();
     }
 
     test('should show loading state on submit', async ({ page }) => {
       await fillRequiredFields(page);
 
+      // Hold the server-action POST briefly so the pending state is observable.
+      await page.route('**/contact', async (route) => {
+        if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 1500));
+        await route.continue();
+      });
+
       const submitButton = page.getByRole('button', { name: /send it/i });
       await submitButton.click();
 
-      const loadingSpinner = page.locator('form svg.animate-spin');
-      await expect(loadingSpinner).toBeVisible();
+      await expect(page.locator('form svg.animate-spin')).toBeVisible();
+      await expect(page.getByRole('button', { name: /sending/i })).toBeDisabled();
+      await expect(page.getByTestId('quote-form')).toHaveAttribute('aria-busy', 'true');
     });
 
     test('should show success message and Step 2 of 2 / 100% progress after valid submission', async ({
@@ -193,7 +199,7 @@ test.describe('Contact page rebuild (Task 14)', () => {
     test('should show error for empty name', async ({ page }) => {
       await page.getByLabel(/email address/i).fill('john@example.com');
       await page.getByLabel(/what are you trying to build/i).fill('Test description');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.getByRole('group', { name: /how did you hear about us/i }).locator('label').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -204,7 +210,7 @@ test.describe('Contact page rebuild (Task 14)', () => {
     test('should show error for empty email', async ({ page }) => {
       await page.getByLabel(/your name/i).fill('John Doe');
       await page.getByLabel(/what are you trying to build/i).fill('Test description');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.getByRole('group', { name: /how did you hear about us/i }).locator('label').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -216,7 +222,7 @@ test.describe('Contact page rebuild (Task 14)', () => {
       await page.getByLabel(/your name/i).fill('John Doe');
       await page.getByLabel(/email address/i).fill('invalid-email');
       await page.getByLabel(/what are you trying to build/i).fill('Test description');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.getByRole('group', { name: /how did you hear about us/i }).locator('label').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -227,7 +233,7 @@ test.describe('Contact page rebuild (Task 14)', () => {
     test('should show error for empty description', async ({ page }) => {
       await page.getByLabel(/your name/i).fill('John Doe');
       await page.getByLabel(/email address/i).fill('john@example.com');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.getByRole('group', { name: /how did you hear about us/i }).locator('label').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 

@@ -1,1 +1,219 @@
 /* Redesign: services pages. Built on the kit in v2-inner.css; only rules these pages need. */
+
+/* ---------- a studio shot that drifts in its frame (ParallaxPic) ---------- */
+.v2 .sv-pic{position:relative;overflow:hidden;border-radius:28px;background:#E9EBEE}
+.v2 .sv-pic .pp-in{position:absolute;inset:-8% 0;will-change:transform}
+.v2 .sv-pic img{width:100%;height:100%;object-fit:cover}
+
+/* small pills: plan badge, "Required", "Ongoing" */
+.v2 .sv-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:var(--ink);color:#fff;font:500 11.5px/1 var(--text);letter-spacing:.01em;white-space:nowrap}
+.v2 .sv-pill.req{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.v2 .sv-pill.soft{background:#fff;color:var(--ink2)}
+
+/* ---------- /services: index of all six under the head ---------- */
+.v2 .sv-jump{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line)}
+.v2 .sv-jump a{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px 20px 4px 0}
+.v2 .sv-jump a::before{content:"";position:absolute;top:-1px;left:0;right:20px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.v2 .sv-jump .n{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .sv-jump b{font:400 clamp(20px,1.6vw,26px)/1.08 var(--disp);letter-spacing:-.025em;text-wrap:balance}
+.v2 .sv-jump .p{margin-top:auto;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.v2 .sv-jump .p small{display:block;margin-bottom:3px;font-size:12.5px;color:var(--mute)}
+@media (hover:hover){.v2 .sv-jump a:hover::before{transform:scaleX(1)}}
+
+/* ---------- /services: the four build services as chapters ---------- */
+.v2 .sv-chs{display:grid;gap:14px}
+.v2 .sv-ch{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,3.6vw,64px);padding:10px;border-radius:36px;background:var(--soft);scroll-margin-top:90px}
+.v2 .sv-ch.flip{grid-template-columns:1fr 1.05fr}
+.v2 .sv-ch.flip .sv-ch-pic{order:2}
+.v2 .sv-ch-pic{position:relative;min-height:560px}
+.v2 .sv-ch-pic .sv-pic{position:absolute;inset:0}
+.v2 .sv-num{position:absolute;top:18px;left:18px;z-index:2;display:grid;place-items:center;min-width:44px;height:32px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);font:500 13px/1 var(--text);font-variant-numeric:tabular-nums}
+.v2 .sv-ch-body{display:flex;flex-direction:column;gap:26px;padding:clamp(22px,3vw,48px) clamp(14px,2.6vw,44px) clamp(18px,2.4vw,36px) 0}
+.v2 .sv-ch.flip .sv-ch-body{padding-left:clamp(14px,2.6vw,44px);padding-right:0}
+.v2 .sv-ch small{font-size:13.5px;color:var(--mute)}
+.v2 .sv-ch h3{margin-top:12px;font:400 clamp(40px,4.4vw,72px)/.96 var(--disp);letter-spacing:-.045em;text-wrap:balance}
+.v2 .sv-ch-body>.rv>p{margin-top:18px;font-size:16.5px;line-height:1.55;color:var(--ink2);max-width:46ch;text-wrap:pretty}
+.v2 .sv-ch .tags{margin-top:20px;gap:6px}
+.v2 .sv-ch .tags span{padding:7px 12px;background:#fff;font-size:13px}
+.v2 .sv-ch-go{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-top:auto}
+.v2 .sv-proof{max-width:36ch;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.v2 .sv-proof a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* the price list inside a chapter or an ongoing card */
+.v2 .sv-rate{padding:2px 22px;border-radius:24px;background:#fff}
+.v2 .sv-rate-h{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;font-size:13px;color:var(--mute)}
+.v2 .sv-rate-h a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:500 14px/1 var(--text);color:var(--ink)}
+.v2 .sv-rate-h a svg{width:12px;height:12px;transition:transform .45s var(--ease)}
+@media (hover:hover){.v2 .sv-rate-h a:hover svg{transform:translateX(4px)}}
+.v2 .sv-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;align-items:baseline;gap:6px 18px;padding:17px 0;border-top:1px solid var(--line)}
+.v2 .sv-rate:not(:has(.sv-rate-h)) .sv-row:first-child{border-top:0}
+.v2 .sv-row .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:500 15.5px/1.35 var(--text)}
+.v2 .sv-row .sp{font-size:14px;color:var(--mute)}
+.v2 .sv-row .pr{font:400 clamp(20px,1.7vw,25px)/1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.v2 .sv-rate-f{padding:14px 0 16px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.v2 .sv-rate-f p+p{margin-top:6px}
+
+/* ---------- /services: the two monthly services ---------- */
+.v2 .sv-on{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.v2 .sv-oc{display:flex;flex-direction:column;gap:20px;padding:clamp(24px,3vw,44px);border-radius:32px;background:var(--soft);scroll-margin-top:90px}
+.v2 .sv-oc .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.v2 .sv-oc .n{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .sv-oc h3{margin-top:clamp(20px,3.6vw,56px);font:400 clamp(34px,3.2vw,52px)/1 var(--disp);letter-spacing:-.04em}
+.v2 .sv-oc>p{font-size:16px;color:var(--ink2);max-width:46ch;text-wrap:pretty}
+.v2 .sv-oc>.btn{align-self:flex-start;margin-top:auto;background:#fff;border-color:transparent}
+
+/* ---------- process: five stages on the homepage line ---------- */
+.v2 .steps.sv-5{grid-template-columns:repeat(5,1fr);gap:0 28px}
+.v2 .sv-5 .st h3{font-size:clamp(26px,2.1vw,34px)}
+.v2 .sv-5 .st p{font-size:15px}
+.v2 .sv-nw{white-space:nowrap}
+.v2 .sv-dur{display:inline-flex;align-items:center;height:28px;margin-bottom:18px;padding:0 12px;border-radius:99px;background:var(--soft);font:500 12.5px/1 var(--text);color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* ---------- /services: the stack ---------- */
+.v2 .sv-stack{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.v2 .sv-stack li{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:clamp(130px,12vw,184px);padding:20px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .4s}
+.v2 .sv-stack .n{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .sv-stack b{font:400 clamp(24px,2.4vw,38px)/1 var(--disp);letter-spacing:-.03em}
+@media (hover:hover){.v2 .sv-stack li:hover{background:var(--soft)}}
+
+/* ---------- service page: head ---------- */
+/* kit fix: the back link sits on its own line above the eyebrow */
+.v2 .sv-head .ih-back{display:flex;width:max-content;min-height:44px;margin-bottom:10px}
+/* the description band: long text, so a size down from the homepage's */
+.v2 .sv-desc .say p.big{font-size:clamp(30px,3.4vw,56px);line-height:1.1;max-width:24ch}
+
+/* ---------- service page: studio shots under the head ---------- */
+.v2 .sv-hpics{display:grid;gap:14px;margin:0 14px}
+.v2 .sv-hpics.duo{grid-template-columns:1fr 1fr}
+.v2 .sv-hpics figure{margin:0;min-width:0}
+.v2 .sv-hpic{height:clamp(340px,48vw,700px);border-radius:32px}
+.v2 .sv-hpics.duo .sv-hpic{height:auto;aspect-ratio:4/3}
+.v2 .sv-hpics figcaption{padding:10px 6px 0;font-size:14.5px}
+.v2 .sv-hpics figcaption a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.v2 .sv-hpics figcaption b{font-weight:500}
+.v2 .sv-hpics figcaption span{color:var(--mute)}
+.v2 .sv-hpics figcaption svg{width:12px;height:12px;transition:transform .45s var(--ease)}
+@media (hover:hover){.v2 .sv-hpics figcaption a:hover svg{transform:translateX(4px)}}
+/* the share buttons (components/ui/share-buttons), restyled for the white page */
+.v2 .sv-share{display:flex;margin-top:6px}
+.v2 .sv-hpics+.sv-share{justify-content:flex-end;margin-top:-50px}
+.v2 .sv-share [data-testid="share-buttons"]>span{margin-right:4px;font-size:14px;color:var(--mute)}
+.v2 .sv-share [data-testid="share-buttons"] button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);transition:background .3s,color .3s}
+.v2 .sv-share [data-testid="share-buttons"] button svg{width:16px;height:16px}
+@media (hover:hover){.v2 .sv-share [data-testid="share-buttons"] button:hover{background:var(--ink);color:#fff}}
+
+/* ---------- service page: what is included ---------- */
+.v2 .sv-feat{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,4vw,72px);border-bottom:1px solid var(--line)}
+.v2 .sv-feat li{display:flex;align-items:baseline;gap:20px;padding:26px 0 30px;border-top:1px solid var(--line)}
+.v2 .sv-feat .n{flex:none;width:34px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .sv-feat .t{font:400 clamp(22px,2vw,32px)/1.12 var(--disp);letter-spacing:-.025em;text-wrap:balance}
+
+/* ---------- service page: plans and prices ---------- */
+.v2 .sv-price{scroll-margin-top:60px}
+.v2 .sv-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.v2 .sv-tier{display:flex;flex-direction:column;gap:12px;padding:clamp(24px,2.4vw,34px);border-radius:28px;background:var(--soft)}
+.v2 .sv-tier .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.v2 .sv-tier .n{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .sv-tier h3{margin-top:clamp(28px,4vw,64px);font:400 clamp(26px,2.2vw,34px)/1.05 var(--disp);letter-spacing:-.03em;text-wrap:balance}
+.v2 .sv-tier p{font-size:15px;color:var(--ink2)}
+.v2 .sv-tier .pr{display:block;margin-top:14px;padding-top:20px;border-top:1px solid rgba(14,14,14,.1);font:400 clamp(34px,3.1vw,50px)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.v2 .sv-tier .pts{display:grid;gap:9px;margin-top:14px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.v2 .sv-tier .pts li{position:relative;padding-left:20px}
+.v2 .sv-tier .pts li::before{content:"";position:absolute;left:2px;top:.7em;width:9px;height:1.5px;background:currentColor;opacity:.7}
+.v2 .sv-tier.ink .pts{color:rgba(255,255,255,.76)}
+.v2 .sv-tier.ink{background:var(--ink);color:#fff}
+.v2 .sv-tier.ink p{color:rgba(255,255,255,.72)}
+.v2 .sv-tier.ink .n{color:rgba(255,255,255,.55)}
+.v2 .sv-tier.ink .pr{border-color:rgba(255,255,255,.16)}
+.v2 .sv-tier.ink .sv-pill{background:#fff;color:var(--ink)}
+.v2 .sv-tfoot{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap;margin-top:24px}
+.v2 .sv-tfoot .notes{max-width:64ch;font-size:15px;line-height:1.55;color:var(--ink2)}
+.v2 .sv-tfoot .notes p+p{margin-top:6px}
+
+/* ---------- service page: the stack ---------- */
+.v2 .sv-techrow{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:24px clamp(32px,5vw,90px)}
+.v2 .sv-techrow .ph{margin-bottom:0}
+.v2 .sv-tags{gap:10px}
+.v2 .sv-tags span{padding:13px 20px;font-size:16px;color:var(--ink)}
+
+/* ---------- service page: fitting work, reviews, other services ---------- */
+.v2 .sv-work{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,3.4vw,56px) 14px}
+.v2 .sv-work.c3{grid-template-columns:repeat(3,1fr)}
+.v2 .sv-wc{display:block}
+.v2 .sv-wc .pic{aspect-ratio:16/10;border-radius:26px;overflow:hidden;background:var(--soft)}
+.v2 .sv-wc .pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.v2 .sv-wc .cp{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 4px 0}
+.v2 .sv-wc b{display:block;font:400 clamp(24px,2vw,32px)/1.05 var(--disp);letter-spacing:-.03em}
+.v2 .sv-wc .cp span{display:block;margin-top:6px;font-size:14px;color:var(--ink2)}
+.v2 .sv-wc .go,.v2 .sv-more .go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--soft);color:var(--ink);transition:background .4s var(--ease),color .4s var(--ease),transform .4s var(--ease)}
+.v2 .sv-wc .go svg,.v2 .sv-more .go svg{width:14px;height:14px}
+@media (hover:hover){
+  .v2 .sv-wc:hover .pic img{transform:scale(1.04)}
+  .v2 .sv-wc:hover .go,.v2 .sv-more a:hover .go{background:var(--ink);color:#fff;transform:rotate(-45deg)}
+  .v2 .sv-more a:hover b{transform:translateX(10px)}
+}
+.v2 .sv-rvw{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.v2 .sv-rvw .vq{min-height:clamp(300px,28vw,420px)}
+.v2 .sv-rvw .vq blockquote{font-size:clamp(22px,1.9vw,30px)}
+.v2 .sv-acts{display:flex;gap:10px;flex-wrap:wrap}
+.v2 .sv-more{border-top:1px solid var(--line)}
+.v2 .sv-more a{display:grid;grid-template-columns:64px 1fr auto 48px;align-items:center;gap:24px;min-height:104px;padding:16px 0;border-bottom:1px solid var(--line)}
+.v2 .sv-more .n{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .sv-more b{font:400 clamp(26px,2.6vw,42px)/1.05 var(--disp);letter-spacing:-.03em;transition:transform .6s var(--ease)}
+.v2 .sv-more .p{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.v2 .sv-more .p small{display:block;margin-bottom:3px;font-size:12.5px;color:var(--mute)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .v2 .sv-jump{grid-template-columns:repeat(3,1fr);row-gap:8px}
+  .v2 .sv-ch,.v2 .sv-ch.flip{grid-template-columns:1fr;gap:8px}
+  .v2 .sv-ch.flip .sv-ch-pic{order:0}
+  .v2 .sv-ch-pic{min-height:0;aspect-ratio:16/11}
+  .v2 .sv-ch-body,.v2 .sv-ch.flip .sv-ch-body{padding:clamp(18px,3vw,32px) clamp(14px,3vw,32px) clamp(18px,3vw,32px)}
+  .v2 .steps.sv-5{grid-template-columns:1fr 1fr;gap:24px 32px}
+}
+@media (max-width:900px){
+  .v2 .sv-on,.v2 .sv-rvw,.v2 .sv-techrow{grid-template-columns:1fr}
+  .v2 .sv-work,.v2 .sv-work.c3{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .v2 .sv-jump{grid-template-columns:1fr;row-gap:0}
+  .v2 .sv-jump a{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;min-height:64px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .v2 .sv-jump a::before{display:none}
+  .v2 .sv-jump b{font-size:20px}
+  .v2 .sv-jump .p{margin:0;text-align:right;font-size:14px}
+  .v2 .sv-jump .p small{display:none}
+  .v2 .sv-ch{border-radius:28px;padding:8px}
+  .v2 .sv-ch-pic{aspect-ratio:5/4}
+  .v2 .sv-pic,.v2 .sv-hpic{border-radius:22px}
+  .v2 .sv-ch-body,.v2 .sv-ch.flip .sv-ch-body{gap:22px;padding:14px 10px 14px}
+  .v2 .sv-ch h3{font-size:clamp(36px,10vw,46px)}
+  .v2 .sv-rate{padding:2px 16px}
+  .v2 .sv-row{grid-template-columns:1fr auto;gap:4px 14px}
+  .v2 .sv-row .sp{grid-row:2;grid-column:1/-1}
+  .v2 .sv-oc{border-radius:28px;padding:22px 18px}
+  /* one column: the line runs down the left */
+  .v2 .steps.sv-5{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line);padding-left:26px}
+  .v2 .steps.sv-5::after{top:0;left:-1px;width:2px;height:100%;transform:scaleY(var(--pp,0));transform-origin:50% 0}
+  .v2 .sv-5 .st{padding:0 0 40px}
+  .v2 .sv-5 .st:last-child{padding-bottom:4px}
+  .v2 .sv-5 .st::before{top:8px;left:-32px}
+  .v2 .sv-stack{grid-template-columns:1fr 1fr}
+  .v2 .sv-stack li{min-height:112px;padding:16px}
+  .v2 .sv-hpics{margin:0 10px}
+  .v2 .sv-hpics.duo{grid-template-columns:1fr}
+  .v2 .sv-hpic{height:clamp(240px,70vw,420px)}
+  .v2 .sv-hpics+.sv-share{justify-content:flex-start;margin-top:8px}
+  .v2 .sv-feat{grid-template-columns:1fr}
+  .v2 .sv-feat li{gap:14px;padding:20px 0 22px}
+  .v2 .sv-tfoot{align-items:flex-start}
+  .v2 .sv-more a{grid-template-columns:1fr 44px;gap:6px 16px;min-height:88px}
+  .v2 .sv-more .n{display:none}
+  .v2 .sv-more .p{grid-row:2;grid-column:1;text-align:left;font-size:14px}
+  .v2 .sv-more .p small{display:inline;margin:0 6px 0 0}
+  .v2 .sv-more .go{grid-row:1/3;grid-column:2;width:44px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .v2 .sv-jump a::before,.v2 .sv-wc .pic img,.v2 .sv-wc .go,.v2 .sv-more .go,.v2 .sv-more b,.v2 .sv-stack li{transition:none}
+  .v2 .sv-wc:hover .pic img,.v2 .sv-more a:hover b{transform:none}
+}

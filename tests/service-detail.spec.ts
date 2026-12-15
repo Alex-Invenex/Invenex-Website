@@ -10,12 +10,16 @@ const services = [
 ];
 
 /**
- * The hero headline splits the title across two stacked <span> blocks (the
- * last word gets the coral treatment) with no literal space between them in
- * raw textContent, so tolerate zero-or-more whitespace between each word.
+ * The hero headline sets the last word of the title apart (<em>) and is
+ * line-split on arrival, so tolerate any whitespace between each word.
  */
 function titlePattern(title: string): RegExp {
   return new RegExp(title.split(' ').join('\\s*'), 'i');
+}
+
+/** The closing call to action: the shared sky contact band. */
+function closingCta(page: import('@playwright/test').Page) {
+  return page.locator('section#contact');
 }
 
 // Expected price strings per slug, sourced from `src/lib/pricing.ts` (INR default).
@@ -65,12 +69,12 @@ test.describe('Service Detail Pages — pricing (Task 11)', () => {
     test('should display CTA section linking to pricing', async ({ page }) => {
       await page.goto('/services/web-development');
 
-      const ctaHeading = page.getByRole('heading', { name: /Ready to Get Started/i });
+      // Redesign: the closing CTA is the shared sky contact band (#contact).
+      const ctaHeading = closingCta(page).getByRole('heading', { name: /Have a project in mind\? Tell us about it\./i });
+      await ctaHeading.scrollIntoViewIfNeeded();
       await expect(ctaHeading).toBeVisible();
 
-      const seePricing = page
-        .locator('section[aria-labelledby="subpage-cta-title"]')
-        .getByRole('link', { name: /See Pricing/i });
+      const seePricing = closingCta(page).getByRole('link', { name: /See Pricing/i });
       await expect(seePricing).toBeVisible();
       await expect(seePricing).toHaveAttribute('href', '/pricing');
     });
@@ -92,11 +96,11 @@ test.describe('Service Detail Pages — pricing (Task 11)', () => {
       await expect(processSteps).toHaveCount(5);
 
       const processSection = page.locator('[data-testid="service-process"]');
-      await expect(processSection.getByRole('heading', { name: 'Discovery' })).toBeVisible();
-      await expect(processSection.getByRole('heading', { name: 'Strategy' })).toBeVisible();
-      await expect(processSection.getByRole('heading', { name: 'Design' })).toBeVisible();
-      await expect(processSection.getByRole('heading', { name: 'Development' })).toBeVisible();
-      await expect(processSection.getByRole('heading', { name: 'Launch' })).toBeVisible();
+      await expect(processSection.getByRole('heading', { name: 'Discovery', exact: true })).toBeVisible();
+      await expect(processSection.getByRole('heading', { name: 'Strategy', exact: true })).toBeVisible();
+      await expect(processSection.getByRole('heading', { name: 'Design', exact: true })).toBeVisible();
+      await expect(processSection.getByRole('heading', { name: 'Development', exact: true })).toBeVisible();
+      await expect(processSection.getByRole('heading', { name: 'Launch', exact: true })).toBeVisible();
     });
 
     test('should display portfolio section with link', async ({ page }) => {
@@ -171,9 +175,8 @@ test.describe('Service Detail Pages — pricing (Task 11)', () => {
         const techHeading = page.getByRole('heading', { name: /Technologies We Use/i });
         await expect(techHeading).toBeVisible();
 
-        const ctaButton = page
-          .locator('section[aria-labelledby="subpage-cta-title"]')
-          .getByRole('link', { name: /See Pricing/i });
+        const ctaButton = closingCta(page).getByRole('link', { name: /See Pricing/i });
+        await ctaButton.scrollIntoViewIfNeeded();
         await expect(ctaButton).toBeVisible();
         await expect(ctaButton).toHaveAttribute('href', '/pricing');
       });
@@ -223,9 +226,8 @@ test.describe('Service Detail Pages — pricing (Task 11)', () => {
     test('CTA should link to the pricing page', async ({ page }) => {
       await page.goto('/services/ecommerce');
 
-      const seePricing = page
-        .locator('section[aria-labelledby="subpage-cta-title"]')
-        .getByRole('link', { name: /See Pricing/i });
+      const seePricing = closingCta(page).getByRole('link', { name: /See Pricing/i });
+      await seePricing.scrollIntoViewIfNeeded();
       await seePricing.click();
 
       await expect(page).toHaveURL(/\/pricing/);

@@ -34,7 +34,10 @@ test.describe('Story 6-1: Careers Page with Culture Showcase', () => {
       const lifeSection = page.locator('[data-testid="careers-life-section"]');
       await expect(lifeSection).toBeVisible();
 
-      const sectionHeading = page.getByRole('heading', { name: /life at invenex/i });
+      // The redesign labels the section with a "Life at Invenex" eyebrow over
+      // its own h2 ("A small team that does meaningful work.").
+      await expect(lifeSection.getByText(/life at invenex/i)).toBeVisible();
+      const sectionHeading = lifeSection.getByRole('heading', { level: 2, name: /small team|meaningful work/i });
       await expect(sectionHeading).toBeVisible();
 
       // Copy no longer names Kochi anywhere on the page — the hero subtitle
@@ -64,22 +67,24 @@ test.describe('Story 6-1: Careers Page with Culture Showcase', () => {
       const techSection = page.locator('[data-testid="careers-tech-section"]');
       await expect(techSection).toBeVisible();
 
-      const sectionHeading = page.getByRole('heading', { name: /our tech stack/i });
-      await expect(sectionHeading).toBeVisible();
+      // "Our tech stack" is now the eyebrow; the h2 reads "The tools you will use every day."
+      await expect(techSection.getByText(/our tech stack/i)).toBeVisible();
+      await expect(techSection.getByRole('heading', { level: 2, name: /tools you will use/i })).toBeVisible();
 
       // Check for specific tech stack items (scoped to tech section to avoid matching job card badges)
       await expect(techSection.getByText('Next.js')).toBeVisible();
       await expect(techSection.getByText('TypeScript')).toBeVisible();
       await expect(techSection.getByText('Tailwind CSS')).toBeVisible();
-      await expect(techSection.getByText('React')).toBeVisible();
+      await expect(techSection.getByText('React', { exact: true })).toBeVisible();
     });
 
     test('should display open positions section with anchor link', async ({ page }) => {
       const positionsSection = page.locator('[data-testid="careers-positions-section"]');
       await expect(positionsSection).toBeVisible();
 
-      const sectionHeading = page.getByRole('heading', { name: /open positions/i });
-      await expect(sectionHeading).toBeVisible();
+      // "Open positions" is now the eyebrow; the h2 reads "Find your next role."
+      await expect(positionsSection.getByText(/open positions/i).first()).toBeVisible();
+      await expect(positionsSection.getByRole('heading', { level: 2, name: /find your next role/i })).toBeVisible();
 
       // Hero CTA should link to positions section
       const ctaLink = page.getByRole('link', { name: /view open positions/i });

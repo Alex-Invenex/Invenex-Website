@@ -66,7 +66,7 @@ export const TurnstileWidget = forwardRef<TurnstileHandle>(function TurnstileWid
         if (cancelled || !containerRef.current || !window.turnstile) return;
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
-          theme: 'dark',
+          theme: 'light',
           size: 'flexible',
           // Most visitors never see a challenge; only show the box when one is needed.
           appearance: 'interaction-only',

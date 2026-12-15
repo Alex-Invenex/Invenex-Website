@@ -2,6 +2,7 @@ import { generatePageMetadata } from "@/lib/metadata";
 import { getCurrency } from "@/lib/get-currency";
 import { CurrencyProvider } from "@/components/providers/currency-provider";
 import { ServicesClient } from "./services-client";
+import { WorkPage } from "@/components/v2/work/work-page";
 
 export const metadata = generatePageMetadata({
   title: "Web & Mobile App Development Services",
@@ -29,7 +30,9 @@ export default async function ServicesPage() {
 
   return (
     <CurrencyProvider initialCurrency={currency}>
-      <ServicesClient />
+      <WorkPage id="services">
+        <ServicesClient />
+      </WorkPage>
     </CurrencyProvider>
   );
 }

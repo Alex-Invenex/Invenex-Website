@@ -1,5 +1,6 @@
 import { generatePageMetadata } from '@/lib/metadata';
 import { ScopeClient } from './scope-client';
+import { WorkPage } from '@/components/v2/work/work-page';
 
 export const metadata = generatePageMetadata({
   title: 'Website & App Cost Calculator',
@@ -15,5 +16,9 @@ export const metadata = generatePageMetadata({
 });
 
 export default function BuildYourProjectPage() {
-  return <ScopeClient />;
+  return (
+    <WorkPage id="build-your-project">
+      <ScopeClient />
+    </WorkPage>
+  );
 }

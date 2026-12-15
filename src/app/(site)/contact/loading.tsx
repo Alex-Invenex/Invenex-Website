@@ -1,33 +1,24 @@
-import { Skeleton } from "@/components/ui/skeleton";
-
+/* Shown while /contact renders on the server (it reads the visitor's currency).
+   A quiet white placeholder in the redesign's shapes, no spinner. */
 export default function ContactLoading() {
   return (
-    <div
-      className="min-h-screen bg-background"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading page"
-    >
-      <section className="py-20 text-center">
-        <div className="container mx-auto px-6">
-          <Skeleton className="h-8 w-32 mx-auto mb-6" variant="shimmer" />
-          <Skeleton className="h-14 w-2/3 mx-auto mb-4" variant="shimmer" />
-          <Skeleton className="h-6 w-1/2 mx-auto" variant="shimmer" />
+    <div className="v2 v2-page" role="status" aria-busy="true" aria-label="Loading page">
+      <section className="ihead">
+        <div className="wrap cx-skel">
+          <i style={{ width: 90, height: 14 }} />
+          <i style={{ width: 'min(760px,90%)', height: 'clamp(50px,7vw,120px)' }} />
+          <i style={{ width: 'min(520px,70%)', height: 'clamp(50px,7vw,120px)' }} />
         </div>
       </section>
-      <section className="container mx-auto px-6 py-16">
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="space-y-4">
-            <Skeleton className="h-12 w-full" variant="shimmer" />
-            <Skeleton className="h-12 w-full" variant="shimmer" />
-            <Skeleton className="h-12 w-full" variant="shimmer" />
-            <Skeleton className="h-32 w-full" variant="shimmer" />
-            <Skeleton className="h-12 w-36" variant="shimmer" />
+      <section className="blk">
+        <div className="wrap cx-grid">
+          <div className="cx-skel">
+            <i style={{ height: 56 }} />
+            <i style={{ height: 56 }} />
+            <i style={{ height: 150 }} />
           </div>
-          <div className="space-y-4">
-            <Skeleton className="h-6 w-3/4 mb-2" variant="shimmer" />
-            <Skeleton className="h-4 w-full mb-2" variant="shimmer" />
-            <Skeleton className="h-4 w-2/3" variant="shimmer" />
+          <div className="cx-skel">
+            <i style={{ height: 420, borderRadius: 28 }} />
           </div>
         </div>
       </section>

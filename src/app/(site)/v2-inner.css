@@ -8,7 +8,7 @@
 .v2 .ihead{padding:clamp(132px,12vw,196px) 0 0}
 .v2 .ihead h1{font:400 clamp(50px,7.2vw,124px)/.96 var(--disp);letter-spacing:-.045em;max-width:15ch;text-wrap:balance}
 .v2 .ihead h1 em{font-style:normal;color:var(--mute)}
-.v2 .ih-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:26px;font:500 14px/1 var(--text);color:var(--ink2);transition:color .3s}
+.v2 .ih-back{display:flex;width:max-content;align-items:center;gap:8px;margin-bottom:26px;font:500 14px/1 var(--text);color:var(--ink2);transition:color .3s}
 .v2 .ih-back svg{width:13px;height:13px;transform:rotate(180deg);transition:transform .5s var(--ease)}
 .v2 .ih-back:hover{color:var(--ink)}
 .v2 .ih-back:hover svg{transform:rotate(180deg) translateX(3px)}
@@ -120,7 +120,7 @@
 .v2 .prose ol{counter-reset:n}
 .v2 .prose ol li{counter-increment:n}
 .v2 .prose ol li::before{content:counter(n) ".";position:absolute;left:0;color:var(--ink);font-variant-numeric:tabular-nums}
-.v2 .prose a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.v2 .prose a:not(.btn){color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .v2 .prose strong{color:var(--ink);font-weight:500}
 /* a contents rail beside long text */
 .v2 .doc{display:grid;grid-template-columns:240px 1fr;gap:clamp(32px,6vw,110px);align-items:start}
@@ -163,3 +163,9 @@
 .v2 .fc-card img{object-fit:cover}
 .v2 .fc-n{position:absolute;left:14px;bottom:14px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);font:500 12.5px/1 var(--text);color:var(--ink)}
 @media (max-width:760px){.v2 .fan3d{height:clamp(220px,62vw,320px)}.v2 .fc-card{width:62vw;border-radius:16px}.v2 .fc-n{display:none}}
+
+/* ---------- loading placeholder (PageLoading) ---------- */
+.v2 .pg-skel{display:grid;gap:16px}
+.v2 .pg-skel i{display:block;border-radius:14px;background:var(--soft);animation:v2-skel 1.6s ease-in-out infinite}
+@keyframes v2-skel{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.v2 .pg-skel i{animation:none}}

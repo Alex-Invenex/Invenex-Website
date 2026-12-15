@@ -1,5 +1,6 @@
 import { generatePageMetadata } from "@/lib/metadata";
 import { CareersClient } from "./careers-client";
+import { WorkPage } from "@/components/v2/work/work-page";
 
 export const metadata = generatePageMetadata({
   title: "Careers — Software Jobs in Kerala",
@@ -15,5 +16,9 @@ export const metadata = generatePageMetadata({
 });
 
 export default function CareersPage() {
-  return <CareersClient />;
+  return (
+    <WorkPage id="careers">
+      <CareersClient />
+    </WorkPage>
+  );
 }

@@ -82,41 +82,33 @@ const FAQ_ITEMS: FaqItem[] = [
  * Pricing FAQ -- copy deck §6, verbatim except for the out-of-scope hourly
  * rate and the payment split, both pulled from `lib/pricing.ts` so this
  * component never hardcodes a price literal.
+ *
+ * Dec 2026 redesign: the shared `.faq` list from the inner-page kit. The page
+ * sets the "Pricing FAQ" heading beside it; pass `heading` to render one here.
  */
-export function PricingFaq({ className }: { className?: string } = {}) {
+export function PricingFaq({
+  className,
+  heading = false,
+}: { className?: string; heading?: boolean } = {}) {
   return (
-    <section className={className}>
-      <h2 className="pr-display text-h4 font-semibold text-foreground">
-        Pricing FAQ
-      </h2>
+    <div className={className}>
+      {heading && <h2 className="disp pc-faq-h">Pricing FAQ</h2>}
 
       {/* Native <details>: the answers are in the HTML whether or not
           JavaScript runs, and the browser handles the keyboard for us. */}
-      <div className="mt-8 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10">
+      <div className="faq">
         {FAQ_ITEMS.map((item) => (
-          <details key={item.question} className="pr-faq-item group">
-            <summary
-              className={[
-                "flex cursor-pointer list-none items-center justify-between gap-5 px-5 py-5 md:px-6",
-                "text-body font-medium text-foreground transition-colors duration-200",
-                "hover:text-coral-500 group-open:text-coral-500",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-coral-500",
-              ].join(" ")}
-            >
+          <details key={item.question} className="rv">
+            <summary>
               {item.question}
-              <span
-                aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-coral-500/40 bg-coral-500/10 font-mono text-body-sm text-coral-500 transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
-              >
-                +
-              </span>
+              <i aria-hidden="true" />
             </summary>
-            <div className="px-5 pb-5 text-body-sm leading-relaxed text-foreground-muted md:px-6">
-              {item.answer}
+            <div className="ans">
+              <p>{item.answer}</p>
             </div>
           </details>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

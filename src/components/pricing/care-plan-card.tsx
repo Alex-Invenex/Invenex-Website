@@ -1,10 +1,15 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CheckMark } from "@/components/v2/products/marks";
 import { Price } from "./price";
 import type { CarePlan } from "@/lib/pricing";
 
+/*
+ * Dec 2026 redesign: same panel as the build tiers; the default plan
+ * (Momentum, the one included with Growth and Platform builds) is the ink card.
+ * Styles: v2-products.css (.pc-card).
+ */
 export function CarePlanCard({
   plan,
   className,
@@ -12,7 +17,7 @@ export function CarePlanCard({
 }: {
   plan: CarePlan;
   className?: string;
-  /** Set by `CarePlanRow` so the carousel can measure this card. */
+  /** Set by `CarePlanRow` so the row can measure this card. */
   ref?: React.Ref<HTMLElement>;
 }) {
   const isDefault = Boolean(plan.isDefault);
@@ -21,57 +26,31 @@ export function CarePlanCard({
     <article
       ref={ref}
       data-default={plan.isDefault ? "true" : undefined}
-      className={cn(
-        "pr-tier relative flex flex-col rounded-2xl p-6 md:p-7",
-        isDefault
-          ? "border border-coral-500/45 bg-coral-500/[0.05] pr-lift shadow-[0_0_60px_rgba(255,106,55,0.14)]"
-          : "glass border border-white/10",
-        className
-      )}
+      className={cn("pc-card pc-care", isDefault && "ink", className)}
     >
-      {plan.badge && (
-        <span className="pr-badge absolute -top-3 left-6 rounded-full bg-gradient-to-r from-coral-500 to-coral-700 px-3 py-1 font-semibold uppercase text-white shadow-[0_0_20px_rgba(255,106,55,0.4)]">
-          {plan.badge}
-        </span>
-      )}
-
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="pr-display text-xl font-medium text-foreground">
-          {plan.name}
-        </h3>
-        <p className="pr-eyebrow font-mono uppercase text-foreground-muted">
-          {plan.responseTime}
-        </p>
+      <div className="pc-head">
+        <div className="pc-top">
+          <p className="pc-when">{plan.responseTime}</p>
+          {plan.badge && <span className="pc-badge">{plan.badge}</span>}
+        </div>
+        <h3>{plan.name}</h3>
       </div>
 
-      <div className="mt-4">
-        <Price
-          amount={plan.price}
-          suffix="/mo"
-          animate
-          className="pr-display pr-price text-gradient-orange"
-        />
-      </div>
+      <p className="pc-price">
+        <Price amount={plan.price} suffix="/mo" animate />
+      </p>
 
-      <ul className="mt-6 flex flex-col gap-2.5 border-t border-white/5 pt-5">
+      <ul className="pc-list">
         {plan.features.map((item) => (
-          <li
-            key={item}
-            className="flex items-start gap-2.5 pr-item text-foreground"
-          >
-            <Check
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral-500"
-              aria-hidden="true"
-            />
+          <li key={item}>
+            <CheckMark />
             <span>{item}</span>
           </li>
         ))}
       </ul>
 
       {isDefault && (
-        <p className="mt-6 rounded-xl border border-white/5 bg-black/20 p-4 pr-item text-foreground-muted">
-          First month included in Growth and Platform builds.
-        </p>
+        <p className="pc-incl">First month included in Growth and Platform builds.</p>
       )}
     </article>
   );

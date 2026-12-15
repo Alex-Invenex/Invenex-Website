@@ -26,16 +26,17 @@ test.describe('Story 3-5: Products Page', () => {
     await expect(caterflowTitle).toHaveText('CaterFlow')
 
     // Check Live Product badge
-    await expect(caterflowSection.getByText('Live Product')).toBeVisible()
+    await expect(caterflowSection.getByText('Live Product', { exact: true })).toBeVisible()
 
-    // Check features list
+    // Check features list (Dec 2026 redesign: same six features, sentence case;
+    // getByText is case-insensitive)
     const features = [
-      'Order Management System',
-      'Inventory Tracking',
-      'Staff Scheduling',
-      'Financial Reports',
-      'Customer Portal',
-      'Mobile App for Field Staff',
+      'Order management',
+      'Inventory tracking',
+      'Staff scheduling',
+      'Financial reports',
+      'Customer portal',
+      'Mobile app for field staff',
     ]
     for (const feature of features) {
       await expect(caterflowSection.getByText(feature)).toBeVisible()
@@ -89,11 +90,17 @@ test.describe('Story 3-5: Products Page', () => {
     await expect(waitlistLink).toHaveAttribute('href', '/contact?intent=erp-waitlist')
   })
 
+  // The 50+ businesses / 12K+ orders figures were dropped in the Dec 2026
+  // redesign because caterflow.in no longer shows them. "Verified figures
+  // only" now means none of the unverifiable ones may come back.
   test('CaterFlow stats show verified figures only', async ({ page }) => {
     const caterflowSection = page.getByTestId('caterflow-section')
-    await expect(caterflowSection.getByText('Catering Businesses', { exact: true })).toBeVisible()
-    await expect(caterflowSection.getByText('Orders Processed')).toBeVisible()
-    await expect(caterflowSection.getByText(/currently in private trial with 50 catering businesses/i)).toBeVisible()
+    await expect(caterflowSection).toBeVisible()
+    await expect(page.getByText('Catering Businesses', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('Orders Processed')).toHaveCount(0)
+    await expect(page.getByText(/private trial with 50/i)).toHaveCount(0)
+    await expect(page.getByText(/\b50\+/)).toHaveCount(0)
+    await expect(page.getByText(/12K\+/i)).toHaveCount(0)
     await expect(page.getByText('500+')).toHaveCount(0)
     await expect(page.getByText(/active users/i)).toHaveCount(0)
     await expect(page.getByText(/99%?\.?9?%?\s*uptime/i)).toHaveCount(0)
@@ -108,21 +115,22 @@ test.describe('Story 3-5: Products Page', () => {
   })
 
   test('CTA section links to contact page', async ({ page }) => {
-    // The page uses the shared `SubpageCTA` with its default CTAs — "See
-    // Pricing" (/pricing) and "Book a 15-min fit call" (/contact) — not a
-    // bespoke "Start a Project" link.
+    // The "Want us to build yours?" band offers "Book a 15-min fit call"
+    // (/contact) and "See pricing" (/pricing).
     const ctaLink = page.getByRole('link', { name: /book a 15-min fit call/i })
     await expect(ctaLink).toBeVisible()
     await expect(ctaLink).toHaveAttribute('href', '/contact')
   })
 
   test('CTA area shows platform price with a pricing link', async ({ page }) => {
-    const priceParagraph = page.getByText(/platform builds are/i)
-    await expect(priceParagraph).toBeVisible()
-    // Scope to the paragraph's own "pricing" link — the navbar and footer
-    // also have a "Pricing" link, so an unscoped role query strict-mode
-    // violates across all three.
-    const pricingLink = priceParagraph.getByRole('link', { name: /^pricing$/i })
+    // Dec 2026 redesign: the price sits in its own block ("Platform builds
+    // are" + the figure) and the inline "pricing" link in the line under it,
+    // both inside the "Want us to build yours?" band.
+    const band = page.locator('section[aria-labelledby="build-yours-title"]')
+    await expect(band.getByText(/platform builds are/i)).toBeVisible()
+    await expect(band.getByText('₹9,60,000').first()).toBeVisible()
+    // Scope to the band's own "pricing" link — the footer also has one.
+    const pricingLink = band.getByRole('link', { name: /^pricing$/i })
     await expect(pricingLink).toBeVisible()
     await expect(pricingLink).toHaveAttribute('href', '/pricing')
   })
@@ -142,9 +150,8 @@ test.describe('Story 3-5: Products Page', () => {
     const invenexSection = page.locator('section[aria-labelledby="invenex-erp-title"]')
     await expect(invenexSection).toBeVisible()
 
-    // `SubpageCTA`'s default heading id is "subpage-cta-title" — products-client.tsx
-    // doesn't override it with a page-scoped "products-cta-title".
-    const ctaSection = page.locator('section[aria-labelledby="subpage-cta-title"]')
+    // The closing "Want us to build yours?" band (was the shared SubpageCTA).
+    const ctaSection = page.locator('section[aria-labelledby="build-yours-title"]')
     await expect(ctaSection).toBeVisible()
   })
 

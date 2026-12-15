@@ -1,1 +1,357 @@
-/* Redesign: products pages. Built on the kit in v2-inner.css; only rules these pages need. */
+/* Redesign: products pages (/products, /pricing, /blueprint). Built on the kit in
+   v2-inner.css; only rules these pages need. Prefixes: .pc- pricing parts
+   (also used by components/pricing/*), .pd- /products, .bp- /blueprint. */
+
+/* ================================================================
+   shared bits
+   ================================================================ */
+.v2 .pc-soft{color:var(--mute)}
+.v2 .pc-strong{color:var(--ink);font-weight:500}
+.v2 .pc-when{font:500 12.5px/1.25 var(--text);letter-spacing:.02em;color:var(--mute)}
+.v2 .pc-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:99px;background:#fff;color:var(--ink);font:500 12px/1 var(--text);white-space:nowrap}
+.v2 .pc-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--seta);transition:background-color 1.1s}
+.v2 .pc-list{display:grid;gap:10px;font-size:14.5px;line-height:1.42;color:var(--ink2)}
+.v2 .pc-list li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start}
+.v2 .pc-list svg{width:14px;height:14px;margin-top:3px}
+
+/* ================================================================
+   /pricing
+   ================================================================ */
+.v2 section.pc-sec{padding:clamp(88px,8.4vw,136px) 0 0;scroll-margin-top:140px}
+.v2 section.pc-first{padding-top:clamp(48px,5vw,80px)}
+.v2 #faq.pc-sec{padding-bottom:clamp(88px,8.4vw,136px)}
+
+/* sticky bar: the section map and the currency switch */
+.v2 .pc-body{position:relative}
+.v2 .pc-nav{position:sticky;top:74px;z-index:40;margin-top:clamp(40px,4.4vw,68px);pointer-events:none}
+.v2 .pc-bar{pointer-events:auto;display:flex;align-items:center;gap:10px;width:min(1320px,100% - 80px);margin-inline:auto;padding:5px;border-radius:99px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 0 0 1px rgba(15,17,20,.06),0 10px 30px -16px rgba(15,17,20,.28)}
+.v2 .pc-map{flex:1;min-width:0}
+.v2 .pc-chips{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.v2 .pc-chips::-webkit-scrollbar{display:none}
+.v2 .pc-chip{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;font:500 14px/1 var(--text);color:var(--ink2);white-space:nowrap;transition:background .3s,color .3s}
+.v2 .pc-chip:hover{background:var(--soft);color:var(--ink)}
+.v2 .pc-chip.on{background:var(--soft);color:var(--ink)}
+.v2 .pc-tools{flex:none}
+.v2 .pc-cur{display:flex;align-items:center;gap:12px}
+.v2 .pc-cur-l{font-size:13px;color:var(--mute);white-space:nowrap}
+.v2 .pc-seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-radius:99px;background:var(--soft)}
+.v2 .pc-seg button{position:relative;z-index:1;min-height:44px;padding:0 16px;border-radius:99px;font:500 13.5px/1 var(--text);color:var(--ink2);white-space:nowrap;transition:color .4s}
+.v2 .pc-seg button:hover{color:var(--ink)}
+.v2 .pc-seg button.on{color:#fff}
+.v2 .pc-seg-pill{position:absolute;top:0;bottom:0;left:0;width:calc(100% / 3);border-radius:99px;background:var(--ink);transform:translateX(calc(var(--i,0) * 100%));transition:transform .55s var(--ease)}
+
+/* ---------- plan cards (build tiers, care plans) ---------- */
+.v2 .pc-card{position:relative;display:grid;align-content:start;padding:clamp(20px,1.8vw,26px);border-radius:28px;background:var(--soft);color:var(--ink);transition:background .5s}
+@media (hover:hover){.v2 .pc-card:not(.ink):hover{background:#EEF0F3}}
+.v2 .pc-card.ink{background:var(--ink);color:#fff}
+.v2 .pc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:27px}
+.v2 .pc-card h3{margin-top:16px;font:400 clamp(26px,2.1vw,32px)/1.04 var(--disp);letter-spacing:-.03em}
+.v2 .pc-promise{margin-top:10px;font-size:14.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.v2 .pc-price{margin-top:22px;padding-top:20px;border-top:1px solid #E3E5E8;font:400 clamp(28px,2.3vw,36px)/1 var(--disp);letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2 .pc-go{margin-top:20px}
+.v2 .pc-go .btn{width:100%}
+.v2 .pc-inc{margin-top:24px}
+.v2 .pc-more{margin-top:4px}
+.v2 .pc-more summary{display:inline-flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;list-style:none;font:500 13.5px/1 var(--text);color:var(--ink)}
+.v2 .pc-more summary::-webkit-details-marker{display:none}
+.v2 .pc-more summary span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:rgba(14,14,14,.3);transition:text-decoration-color .3s}
+.v2 .pc-more summary:hover span{text-decoration-color:currentColor}
+.v2 .pc-more .l,.v2 .pc-more[open] .m{display:none}
+.v2 .pc-more[open] .l{display:inline}
+.v2 .pc-more i{width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg);transition:transform .4s var(--ease)}
+.v2 .pc-more[open] i{transform:translateY(2px) rotate(-135deg)}
+.v2 .pc-more>ul{margin:2px 0 6px}
+.v2 .pc-exc{margin-top:20px;padding:18px;border-radius:20px;background:#fff}
+.v2 .pc-exc>p{margin-bottom:12px;font:500 12.5px/1.25 var(--text);color:var(--ink)}
+.v2 .pc-exc .pc-list{color:var(--mute)}
+/* the ink card */
+.v2 .ink .pc-when{color:rgba(255,255,255,.6)}
+.v2 .ink .pc-promise{color:rgba(255,255,255,.72)}
+.v2 .ink .pc-price{border-color:rgba(255,255,255,.16)}
+.v2 .ink .pc-list{color:rgba(255,255,255,.84)}
+.v2 .ink .pc-more summary{color:#fff}
+.v2 .ink .pc-more summary span{text-decoration-color:rgba(255,255,255,.4)}
+.v2 .ink .btn-wh:hover{background:#E9EBEE}
+/* care plans */
+.v2 .pc-care .pc-list{margin-top:24px}
+.v2 .pc-incl{margin-top:24px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.09);font-size:14px;color:rgba(255,255,255,.82)}
+
+/* the row: side by side, every part of every card on one line (subgrid) */
+.v2 .pc-ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:12px;row-gap:0}
+.v2 .pc-r5 .pc-slot{display:grid;grid-row:span 4;grid-template-rows:subgrid}
+.v2 .pc-r5 .pc-slot>.pc-card{grid-row:span 4;grid-template-rows:subgrid}
+.v2 .pc-ladder3{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px}
+.v2 .pc-r3 .pc-slot{grid-row:span 4;grid-template-rows:subgrid}
+
+/* the phone's at-a-glance list (shown wherever the cards scroll) */
+.v2 .pc-glance{display:none;margin-bottom:14px;padding:6px;border-radius:26px;background:var(--soft)}
+.v2 .pc-glance-l{padding:12px 14px 10px;font-size:13.5px;color:var(--mute)}
+.v2 .pc-glance ul{display:grid;gap:2px}
+.v2 .pc-glance button{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "m p";align-items:center;column-gap:14px;width:100%;min-height:58px;padding:10px 14px;border-radius:20px;text-align:left;transition:background .35s,box-shadow .35s}
+.v2 .pc-glance .gn{grid-area:n;font:400 19px/1.1 var(--disp);letter-spacing:-.02em}
+.v2 .pc-glance .gm{grid-area:m;margin-top:4px;font-size:12.5px;color:var(--mute)}
+.v2 .pc-glance .gp{grid-area:p;font:400 19px/1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2 .pc-glance button[aria-current="true"]{background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+
+/* under the tiers: the fixed-price promise and the hourly rate */
+.v2 .pc-terms{display:grid;grid-template-columns:1fr 1fr;gap:20px 64px;margin-top:clamp(28px,3vw,44px);padding-top:26px;border-top:1px solid var(--line);font-size:16px;color:var(--ink2)}
+.v2 .pc-terms p{max-width:58ch}
+.v2 .pc-terms b{font-weight:500;color:var(--ink)}
+
+/* ---------- cost-of-delay calculator ---------- */
+.v2 .pc-cod{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.v2 .pc-cod-in,.v2 .pc-cod-out{padding:clamp(24px,3vw,44px);border-radius:32px}
+.v2 .pc-cod-in{background:var(--soft)}
+.v2 .pc-cod-in h3{font:400 clamp(24px,2vw,30px)/1.1 var(--disp);letter-spacing:-.025em}
+.v2 .pc-cod-fields{display:grid;gap:26px;margin-top:30px}
+.v2 .pc-fld-row{display:flex;align-items:center;gap:16px}
+.v2 .pc-fld-row label{flex:1;min-width:0;font:500 15px/1.35 var(--text)}
+.v2 .pc-fld-row input{flex:none;width:128px;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid transparent;background:#fff;text-align:right;font:500 16px/1 var(--text);color:var(--ink);outline:none;-moz-appearance:textfield;appearance:textfield;transition:border-color .3s,box-shadow .3s}
+.v2 .pc-fld-row input::-webkit-inner-spin-button,.v2 .pc-fld-row input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.v2 .pc-fld-row input::placeholder{color:#9A9FA6}
+.v2 .pc-fld-row input:hover{border-color:#DADCDF}
+.v2 .pc-fld-row input:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(14,14,14,.06)}
+.v2 .pc-fld-hint{margin-top:8px;font-size:13.5px;color:var(--mute)}
+.v2 .pc-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin-top:6px;background:transparent;cursor:pointer}
+.v2 .pc-range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--fill,0%),#DADDE1 var(--fill,0%))}
+.v2 .pc-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 6px 14px -6px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.v2 .pc-range:active::-webkit-slider-thumb{transform:scale(1.15)}
+.v2 .pc-range::-moz-range-track{height:4px;border-radius:4px;background:#DADDE1}
+.v2 .pc-range::-moz-range-progress{height:4px;border-radius:4px;background:var(--ink)}
+.v2 .pc-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--ink)}
+.v2 .pc-range:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
+.v2 .pc-cod-out{display:flex;flex-direction:column;justify-content:space-between;gap:28px;background:var(--ink);color:#fff}
+.v2 .pc-cod-l{font:500 13px/1 var(--text);color:rgba(255,255,255,.6)}
+.v2 .pc-cod-say{font-size:clamp(17px,1.3vw,20px);line-height:1.5;color:rgba(255,255,255,.8)}
+.v2 .pc-cod-say strong{font-weight:400;color:#fff}
+.v2 .pc-cod-n{display:block;margin:4px 0 12px;font:400 clamp(48px,5.4vw,88px)/1 var(--disp);letter-spacing:-.045em;color:#fff;font-variant-numeric:tabular-nums}
+.v2 .pc-cod-n.dim{color:rgba(255,255,255,.22)}
+.v2 .pc-cod-fine{padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:13.5px;color:rgba(255,255,255,.55)}
+
+/* ---------- care plan notes ---------- */
+.v2 .pc-notes{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:28px;font-size:15px;color:var(--ink2)}
+.v2 .pc-notes li{display:flex;gap:10px;align-items:flex-start}
+.v2 .pc-notes svg{flex:none;width:14px;height:14px;margin-top:4px;color:var(--ink)}
+
+/* ---------- everything else: grouped price lists ---------- */
+.v2 .pc-group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px clamp(32px,5vw,96px);padding:clamp(32px,3.4vw,52px) 0;border-top:1px solid var(--line)}
+.v2 .pc-group:last-child{padding-bottom:0}
+.v2 .pc-group-h{position:sticky;top:160px;align-self:start}
+.v2 .pc-group-h h3{font:400 clamp(28px,2.6vw,40px)/1.02 var(--disp);letter-spacing:-.035em}
+.v2 .pc-group-h p{margin-top:12px;font-size:15.5px;color:var(--ink2);max-width:36ch}
+.v2 .pc-rates{padding:4px clamp(20px,2.2vw,30px);border-radius:28px;background:var(--soft)}
+.v2 .pc-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:start;padding:24px 0;border-top:1px solid #E3E5E8}
+.v2 .pc-rate:first-child{border-top:0}
+/* the text block's parts sit on the row's own grid: name and price share a line, scope runs full width under them */
+.v2 .pc-rate-t{display:contents}
+.v2 .pc-rate .pc-when{grid-column:1/-1}
+.v2 .pc-rate h4{grid-column:1;grid-row:2;margin-top:7px;font:400 clamp(21px,1.75vw,26px)/1.12 var(--disp);letter-spacing:-.022em}
+.v2 .pc-rate-p{grid-column:2;grid-row:2;margin-top:7px;font:400 clamp(21px,1.75vw,26px)/1.12 var(--disp);letter-spacing:-.025em;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.v2 .pc-rate-d{grid-column:1/-1;margin-top:8px;font-size:14.5px;color:var(--ink2);max-width:52ch}
+.v2 .pc-chiplist{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.v2 .pc-chiplist li{padding:6px 11px;border-radius:99px;background:#fff;font-size:13px;color:var(--ink2)}
+.v2 .pc-must{margin-top:14px;padding:clamp(22px,2.6vw,36px);border-radius:28px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.v2 .pc-must-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.v2 .pc-must .pc-badge{background:var(--ink);color:#fff}
+.v2 .pc-must-p{display:flex;align-items:baseline;gap:12px;font:400 clamp(24px,2.2vw,32px)/1 var(--disp);letter-spacing:-.03em;white-space:nowrap}
+.v2 .pc-must h4{margin-top:22px;font:400 clamp(22px,1.9vw,28px)/1.1 var(--disp);letter-spacing:-.025em}
+.v2 .pc-must-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;margin-top:14px;font-size:15px;color:var(--ink2)}
+.v2 .pc-fine{margin-top:14px;padding:0 4px;font-size:14px;color:var(--mute)}
+
+/* ---------- the Blueprint band ---------- */
+.v2 .pc-bp{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,5vw,88px);align-items:center}
+.v2 .pc-bp h2{font-size:clamp(34px,4vw,60px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.v2 .pc-bp-l{margin-top:22px;font-size:17px;color:var(--ink2);max-width:50ch}
+.v2 .pc-bp-card{padding:clamp(26px,3vw,44px);border-radius:32px;background:var(--ink);color:#fff}
+.v2 .pc-bp-card .pc-when{color:rgba(255,255,255,.6)}
+.v2 .pc-bp-price{margin-top:14px;font:400 clamp(56px,6vw,96px)/1 var(--disp);letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2 .pc-bp-terms{margin-top:18px;font-size:15px;color:rgba(255,255,255,.8)}
+.v2 .pc-bp-th{margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:rgba(255,255,255,.66)}
+.v2 .pc-bp-th .pc-strong{color:#fff}
+.v2 .pc-bp-card .btn{width:100%;margin-top:26px}
+.v2 .pc-bp-card .btn-wh:hover{background:#E9EBEE}
+
+/* ---------- not for you ---------- */
+@media (min-width:761px){.v2 .pc-nfy .icard{min-height:250px}}
+.v2 .pc-nfy .icard h3{font-size:clamp(24px,2vw,30px)}
+
+/* ---------- FAQ ---------- */
+.v2 .pc-faqgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,110px);align-items:start}
+.v2 .pc-faqside{position:sticky;top:160px}
+.v2 .pc-faqside .ph{margin-bottom:26px}
+.v2 .pc-faqact{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.v2 .pc-slots{margin-bottom:22px;font:500 13.5px/1.3 var(--text);color:var(--ink2)}
+.v2 .pc-faq-h{font-size:clamp(34px,4vw,60px);margin-bottom:24px}
+
+/* ---------- pricing: responsive ---------- */
+@media (max-width:1199px){
+  /* the five tiers scroll sideways, with the glance list above */
+  .v2 .pc-r5 .pc-glance{display:block}
+  .v2 .pc-r5 .pc-ladder{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);scroll-padding-inline:calc(50vw - 50%)}
+  .v2 .pc-r5 .pc-ladder::-webkit-scrollbar{display:none}
+  .v2 .pc-r5 .pc-slot{display:block;flex:0 0 min(360px,84vw);scroll-snap-align:center}
+  .v2 .pc-r5 .pc-slot>.pc-card{display:grid}
+}
+@media (max-width:900px){
+  .v2 .pc-r3 .pc-glance{display:block}
+  .v2 .pc-r3 .pc-ladder{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);scroll-padding-inline:calc(50vw - 50%)}
+  .v2 .pc-r3 .pc-ladder::-webkit-scrollbar{display:none}
+  .v2 .pc-r3 .pc-slot{flex:0 0 min(360px,84vw);scroll-snap-align:center}
+  .v2 .pc-terms,.v2 .pc-cod,.v2 .pc-bp,.v2 .pc-faqgrid,.v2 .pc-must-cols{grid-template-columns:1fr}
+  .v2 .pc-group{grid-template-columns:1fr}
+  .v2 .pc-group-h,.v2 .pc-faqside{position:static}
+}
+@media (max-width:760px){
+  .v2 .pc-nav{top:72px}
+  .v2 .pc-bar{width:calc(100% - 28px);gap:6px;padding:4px}
+  .v2 .pc-chips{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent);padding-right:18px}
+  .v2 .pc-chip{padding:0 12px;font-size:13.5px}
+  .v2 .pc-cur-l{display:none}
+  .v2 .pc-seg button{padding:0 10px;font-size:12.5px}
+  .v2 .pc-fld-row input{width:104px}
+  .v2 .pc-rates{padding:2px 18px}
+  .v2 .pc-rate{column-gap:16px;padding:20px 0}
+  .v2 .pc-rate h4,.v2 .pc-rate-p{font-size:20px}
+  .v2 .pc-faqact{flex-direction:row;flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  .v2 .pc-seg-pill,.v2 .pc-more i,.v2 .pc-range::-webkit-slider-thumb{transition:none}
+}
+
+/* ================================================================
+   /products
+   ================================================================ */
+.v2 section.pd-prod{padding:clamp(88px,8.4vw,136px) 0 0;scroll-margin-top:90px}
+.v2 section.pd-last{padding-bottom:clamp(88px,8.4vw,136px)}
+.v2 .pd-prod .ph h2{font-size:clamp(56px,7vw,120px);line-height:.95;letter-spacing:-.05em}
+.v2 .pd-pan{position:absolute;inset:-7% 0;will-change:transform}
+.v2 .pd-pan img,.v2 .pd-zoom img{width:100%;height:100%;object-fit:cover}
+.v2 .pd-live{display:inline-flex;align-items:center;gap:8px;width:max-content;padding:8px 13px;border-radius:99px;background:#fff;font:500 12.5px/1 var(--text);color:var(--ink)}
+.v2 .pd-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#1F9D55;box-shadow:0 0 0 4px rgba(31,157,85,.16)}
+
+/* the two products side by side under the head */
+.v2 .pd-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.v2 .pd-tile{display:block}
+.v2 .pd-frame{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:var(--soft)}
+.v2 .pd-frame img{transition:transform 1.4s var(--ease)}
+.v2 .pd-frame .pd-live{position:absolute;left:16px;top:16px}
+.v2 .pd-cap{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:baseline;gap:6px 12px;margin-top:16px;padding:0 4px}
+.v2 .pd-cap .n{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .pd-cap b{font:400 clamp(22px,1.8vw,28px)/1 var(--disp);letter-spacing:-.025em}
+.v2 .pd-cap .w{font-size:15px;color:var(--mute)}
+.v2 .pd-cap i{align-self:center;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);transition:background .3s,color .3s}
+.v2 .pd-cap i svg{width:14px;height:14px;transform:rotate(90deg)}
+@media (hover:hover){
+  .v2 .pd-tile:hover .pd-frame img{transform:scale(1.04)}
+  .v2 .pd-tile:hover .pd-cap i{background:var(--ink);color:#fff}
+}
+
+/* a product chapter */
+.v2 .pd-wide{position:relative;height:clamp(300px,44vw,620px);border-radius:32px;overflow:hidden;background:var(--soft)}
+.v2 .pd-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.v2 .pd-prod .ph+.pd-split{margin-top:0}
+.v2 .pd-txt{display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:clamp(26px,3.4vw,52px);border-radius:32px;background:var(--soft)}
+.v2 .pd-txt h3{font:400 clamp(30px,2.8vw,44px)/1.04 var(--disp);letter-spacing:-.03em;text-wrap:balance}
+.v2 .pd-txt>p{font-size:16.5px;color:var(--ink2);max-width:46ch}
+.v2 .pd-feats{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;width:100%;margin-top:4px;border-top:1px solid #E3E5E8}
+.v2 .pd-feats li{display:flex;gap:12px;align-items:baseline;padding:14px 0;border-bottom:1px solid #E3E5E8;font-size:15px}
+.v2 .pd-feats span{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .pd-for p{margin-bottom:10px;font-size:13px;color:var(--mute)}
+.v2 .pd-chips{display:flex;flex-wrap:wrap;gap:8px}
+.v2 .pd-chips li{padding:8px 13px;border-radius:99px;background:#fff;font-size:13.5px}
+.v2 .pd-txt .btn{margin-top:auto}
+.v2 .pd-shot{position:relative;min-height:460px;border-radius:32px;overflow:hidden}
+.v2 .pd-cf{background:#E3ECE6}
+.v2 .pd-nc{background:#DDE6DD}
+.v2 .pd-zoom{position:absolute;inset:0;will-change:transform}
+
+/* Invenex ERP: the next one */
+.v2 .pd-erp{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,5vw,88px);padding:clamp(30px,5vw,80px);border-radius:32px;background:var(--ink);color:#fff}
+.v2 .pd-soon{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:99px;background:rgba(255,255,255,.1);font:500 12.5px/1 var(--text)}
+.v2 .pd-soon::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--seta);transition:background-color 1.1s}
+.v2 .pd-erp h2{margin-top:22px;font-size:clamp(48px,6vw,100px);line-height:.95;letter-spacing:-.05em}
+.v2 .pd-erp-t>p:not(.pd-soon){margin-top:20px;font-size:17px;color:rgba(255,255,255,.72);max-width:36ch}
+.v2 .pd-erp-t .btn{margin-top:30px}
+.v2 .pd-erp-t .btn-wh:hover{background:#E9EBEE}
+.v2 .pd-erp-b{align-self:end}
+.v2 .pd-erp-l{margin-bottom:10px;font-size:13px;color:rgba(255,255,255,.55)}
+.v2 .pd-plan{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-top:1px solid rgba(255,255,255,.14)}
+.v2 .pd-plan li{display:flex;gap:14px;align-items:baseline;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.14);font:400 clamp(19px,1.6vw,24px)/1.2 var(--disp);letter-spacing:-.02em}
+.v2 .pd-plan span{font:400 12.5px/1 var(--text);color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+
+/* want one built */
+.v2 .pd-build{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,88px);align-items:end;padding-top:clamp(28px,3vw,44px);border-top:1px solid var(--line)}
+.v2 .pd-build .ph{margin:0}
+.v2 .pd-prod .pd-build .ph h2{font-size:clamp(40px,5vw,80px);line-height:1;letter-spacing:-.04em}
+.v2 .pd-build-l{font-size:17px;color:var(--ink2);max-width:46ch}
+.v2 .pd-build-p{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-top:24px;padding:22px 26px;border-radius:24px;background:var(--soft)}
+.v2 .pd-build-p>span{font-size:14px;color:var(--mute)}
+.v2 .pd-build-p b{font:400 clamp(32px,3vw,48px)/1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.v2 .pd-build-n{margin-top:14px;font-size:14.5px;color:var(--mute)}
+.v2 .pd-ul{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.v2 .pd-build-a{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+
+@media (max-width:900px){
+  .v2 .pd-split,.v2 .pd-erp,.v2 .pd-build{grid-template-columns:1fr}
+  .v2 .pd-shot{min-height:0;aspect-ratio:5/4}
+}
+@media (max-width:760px){
+  .v2 .pd-pair{grid-template-columns:1fr;gap:28px}
+  .v2 .pd-frame,.v2 .pd-txt,.v2 .pd-shot,.v2 .pd-wide,.v2 .pd-erp{border-radius:24px}
+  .v2 .pd-cap{grid-template-columns:auto minmax(0,1fr) auto}
+  .v2 .pd-cap .w{grid-column:2;grid-row:2}
+  .v2 .pd-cap i{grid-column:3;grid-row:1/3}
+  .v2 .pd-feats,.v2 .pd-plan{grid-template-columns:1fr}
+  .v2 .pd-shot{aspect-ratio:1/1}
+}
+@media (prefers-reduced-motion:reduce){.v2 .pd-frame img{transition:none}}
+/* CaterFlow's dashboard, set into its panel the way the homepage shows it */
+.v2 .pd-dash{position:absolute;inset:0;overflow:hidden}
+.v2 .pd-dash img{position:absolute;top:clamp(24px,3vw,44px);left:clamp(24px,3vw,44px);width:calc(100% + 120px);max-width:none;height:auto;border-radius:14px 0 0 0;box-shadow:0 24px 60px -24px rgba(15,17,20,.35);will-change:transform}
+.v2 .pd-note{position:absolute;left:18px;bottom:18px;max-width:260px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 18px 40px -20px rgba(0,0,0,.4)}
+.v2 .pd-note b{display:block;margin-bottom:4px;font:400 21px/1.1 var(--disp);letter-spacing:-.02em}
+.v2 .pd-note span{font-size:12.5px;color:var(--mute)}
+
+/* ================================================================
+   /blueprint
+   ================================================================ */
+.v2 [data-work="blueprint"] .ihead h1{font-size:clamp(44px,5.8vw,100px);max-width:17ch}
+.v2 .bp-stats b{white-space:nowrap}
+.v2 section.bp-sec{padding:clamp(88px,8.4vw,136px) 0 0}
+.v2 section.bp-last{padding-bottom:clamp(88px,8.4vw,136px)}
+.v2 .bp-why{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(32px,5vw,96px);margin-bottom:clamp(88px,8.4vw,136px);font:400 clamp(21px,1.8vw,28px)/1.3 var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.v2 .bp-why p+p{color:var(--ink2)}
+.v2 .bp-list{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(32px,5vw,96px);border-top:1px solid var(--line);counter-reset:none}
+.v2 .bp-list li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--line)}
+.v2 .bp-list .n{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.v2 .bp-list p{font:400 clamp(20px,1.7vw,26px)/1.25 var(--disp);letter-spacing:-.02em;text-wrap:pretty}
+@media (min-width:761px){.v2 .bp-g .icard{min-height:280px}}
+.v2 .bp-cta{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,5vw,88px);align-items:end;padding:clamp(30px,5vw,80px);border-radius:32px;background:var(--ink);color:#fff}
+.v2 .bp-cta .pc-when{color:rgba(255,255,255,.6)}
+.v2 .bp-cta h2{margin-top:16px;font-size:clamp(44px,5.4vw,88px);line-height:.98;letter-spacing:-.045em}
+.v2 .bp-th{margin-top:22px;font-size:16.5px;color:rgba(255,255,255,.72);max-width:44ch}
+.v2 .bp-w{color:#fff;font-weight:500}
+.v2 .bp-price{font:400 clamp(64px,7vw,120px)/1 var(--disp);letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2 .bp-terms{margin-top:14px;font-size:15px;color:rgba(255,255,255,.72)}
+.v2 .bp-cta .btn{width:100%;margin-top:26px}
+.v2 .bp-cta .btn-wh:hover{background:#E9EBEE}
+.v2 .bp-alt{margin-top:18px;font-size:14.5px;color:rgba(255,255,255,.66)}
+.v2 .bp-ul{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (max-width:900px){
+  .v2 .bp-why,.v2 .bp-list,.v2 .bp-cta{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .v2 .bp-cta{border-radius:24px}
+  .v2 .bp-list li{grid-template-columns:40px minmax(0,1fr);padding:22px 0}
+  .v2 .ihead .btn .pr-price-in{white-space:nowrap}
+}
+/* a price inside a stat: the kit's caption rule must not shrink it */
+.v2 .istats b span{display:inline;margin:0;max-width:none;font-size:inherit;color:inherit}
+/* the glance list follows the cards in the DOM; on a phone it shows above them */
+.v2 .pc-rowset{display:flex;flex-direction:column}
+.v2 .pc-glance{order:-1}
+.v2 #what-you-get{scroll-margin-top:90px}

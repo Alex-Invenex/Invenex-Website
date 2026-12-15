@@ -4,6 +4,7 @@ import { getJobBySlug, getAllJobSlugs, benefits } from "@/lib/jobs";
 import { getSiteUrl } from "@/lib/metadata";
 import { BreadcrumbSchema, JobPostingSchema } from "@/components/seo";
 import { JobDetailClient } from "./job-detail-client";
+import { WorkPage } from "@/components/v2/work/work-page";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -77,7 +78,9 @@ export default async function JobDetailPage({ params }: PageProps) {
           { name: job.title, path: `/careers/${slug}` },
         ]}
       />
-      <JobDetailClient job={job} slug={slug} benefits={benefits} />
+      <WorkPage id={`job-${slug}`}>
+        <JobDetailClient job={job} slug={slug} benefits={benefits} />
+      </WorkPage>
     </>
   );
 }

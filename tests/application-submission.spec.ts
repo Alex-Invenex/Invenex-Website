@@ -217,8 +217,10 @@ test.describe('Story 6-5: Application Submission & Notifications', () => {
       await page.getByRole('button', { name: /Submit Application/i }).click();
 
       // Should mention review/timeline
-      await expect(page.getByTestId('success-message')).toBeVisible({ timeout: 15000 });
-      await expect(page.getByText(/within a week|review|get back/i)).toBeVisible();
+      const success = page.getByTestId('success-message');
+      await expect(success).toBeVisible({ timeout: 15000 });
+      // Scoped to the message: the side panel also says "We get back to you within a week".
+      await expect(success.getByText(/within a week|review|get back/i)).toBeVisible();
     });
   });
 

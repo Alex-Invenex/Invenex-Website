@@ -25,7 +25,15 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
    * action to run — must select a source first.
    */
   async function selectSource(page: Page) {
-    await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+    await page.locator('label:has(input[name="source"])').first().click();
+  }
+
+  /**
+   * Budget is required too and, like source, starts with nothing picked, so a
+   * test that needs the server action to run picks a band first.
+   */
+  async function selectBudget(page: Page) {
+    await page.locator('label:has(input[name="budget"])').first().click();
   }
 
   test.describe('AC1: Server-Side Processing', () => {
@@ -38,6 +46,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page.getByLabel(/your name/i).fill('John Doe');
       await page.getByLabel(/email address/i).fill('john@example.com');
       await page.getByLabel(/what are you trying to build/i).fill('Short');
+      await selectBudget(page);
       await selectSource(page);
 
       await page.getByRole('button', { name: /send it/i }).click();
@@ -57,13 +66,13 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       // interaction — there's no project-type field to select anymore).
       await page.getByLabel(/your name/i).fill('Test User');
       await page.getByLabel(/email address/i).fill('test@example.com');
-      await page.getByLabel(/^budget/i).selectOption('band-2');
+      await page.locator('label:has(input[name="budget"][value="band-2"])').click();
       await page
         .getByLabel(/what are you trying to build/i)
         .fill(
           'This is a detailed project description for testing the email submission workflow.'
         );
-      await page.getByLabel(/how did you hear about us/i).selectOption('google');
+      await page.locator('label:has(input[name="source"][value="google"])').click();
 
       // Submit form
       await page.getByRole('button', { name: /send it/i }).click();
@@ -79,6 +88,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description for testing.');
+      await selectBudget(page);
       await selectSource(page);
 
       // Submit and verify form response
@@ -115,6 +125,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page.getByLabel(/your name/i).fill('John Doe');
       await page.getByLabel(/email address/i).fill('john@example.com');
       await page.getByLabel(/what are you trying to build/i).fill('Too short');
+      await selectBudget(page);
       await selectSource(page);
 
       await page.getByRole('button', { name: /send it/i }).click();
@@ -147,6 +158,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description for testing.');
+      await selectBudget(page);
       await selectSource(page);
 
       await page.getByRole('button', { name: /send it/i }).click();
@@ -165,6 +177,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description for testing.');
+      await selectBudget(page);
       await selectSource(page);
 
       const submitButton = page.getByRole('button', { name: /send it/i });
@@ -184,6 +197,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description for testing.');
+      await selectBudget(page);
       await selectSource(page);
 
       await page.getByRole('button', { name: /send it/i }).click();
@@ -222,6 +236,7 @@ test.describe('Story 5-2: Form Submission & Email Notifications', () => {
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description for testing.');
+      await selectBudget(page);
       await selectSource(page);
 
       // Note: In dev mode without RESEND_API_KEY, the server action returns success

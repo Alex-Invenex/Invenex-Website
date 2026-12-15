@@ -13,18 +13,18 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await expect(page.getByLabel(/your name/i)).toBeVisible();
       await expect(page.getByLabel(/email address/i)).toBeVisible();
       await expect(page.getByLabel(/what are you trying to build/i)).toBeVisible();
-      await expect(page.getByLabel(/^budget/i)).toBeVisible();
-      await expect(page.getByLabel(/how did you hear about us/i)).toBeVisible();
+      await expect(page.getByRole('group', { name: /^budget$/i })).toBeVisible();
+      await expect(page.getByRole('group', { name: /how did you hear about us/i })).toBeVisible();
     });
 
     test('should validate and process form through server action', async ({ page }) => {
       await page.getByLabel(/your name/i).fill('Test User');
       await page.getByLabel(/email address/i).fill('test@example.com');
-      await page.getByLabel(/^budget/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a test project description that is long enough.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="source"])').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -38,7 +38,8 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page.getByLabel(/your name/i).fill('Test');
       await page.getByLabel(/email address/i).fill('test@example.com');
       await page.getByLabel(/what are you trying to build/i).fill('Short');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
+      await page.locator('label:has(input[name="source"])').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -52,7 +53,8 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description for testing.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
+      await page.locator('label:has(input[name="source"])').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -66,7 +68,7 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="source"])').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -80,7 +82,8 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
+      await page.locator('label:has(input[name="source"])').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -108,7 +111,8 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
+      await page.locator('label:has(input[name="source"])').first().click();
 
       await page.getByRole('button', { name: /send it/i }).click();
 
@@ -128,7 +132,8 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
+      await page.locator('label:has(input[name="source"])').first().click();
 
       const submitButton = page.getByRole('button', { name: /send it/i });
       await submitButton.click();
@@ -146,7 +151,8 @@ test.describe('Contact form — Server Actions & Infrastructure (Task 14)', () =
       await page
         .getByLabel(/what are you trying to build/i)
         .fill('This is a detailed project description.');
-      await page.getByLabel(/how did you hear about us/i).selectOption({ index: 1 });
+      await page.locator('label:has(input[name="budget"])').first().click();
+      await page.locator('label:has(input[name="source"])').first().click();
 
       const submitButton = page.getByRole('button', { name: /send it/i });
       await submitButton.click();

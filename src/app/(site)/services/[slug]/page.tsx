@@ -5,15 +5,7 @@ import { getSiteUrl } from "@/lib/metadata";
 import { BreadcrumbSchema, ServiceSchema } from "@/components/seo";
 import { getCurrency } from "@/lib/get-currency";
 import { CurrencyProvider } from "@/components/providers/currency-provider";
-
-// Icon type for mapping
-type IconName =
-  | "globe"
-  | "smartphone"
-  | "layers"
-  | "shopping-cart"
-  | "share2"
-  | "lightbulb";
+import { WorkPage } from "@/components/v2/work/work-page";
 
 // Service data with all 6 services
 interface ServiceData {
@@ -22,9 +14,6 @@ interface ServiceData {
   longDescription: string;
   features: string[];
   technologies: string[];
-  iconName: IconName;
-  gradient: string;
-  iconColor: string;
   /**
    * SEO overrides. `title`/`description` above are on-page display copy and are
    * intentionally short and brand-led; these carry the keyword targeting.
@@ -61,9 +50,6 @@ const services: Record<string, ServiceData> = {
       "Node.js",
       "PostgreSQL",
     ],
-    iconName: "globe",
-    gradient: "from-coral-500/20 via-coral-400/10 to-transparent",
-    iconColor: "text-coral-400",
     seoTitle: "Custom Web Development Services",
     seoDescription:
       "Custom web development services from Invenex Solutions — Next.js, React and TypeScript websites and web apps built for speed, SEO and scale. India-based, working worldwide.",
@@ -93,9 +79,6 @@ const services: Record<string, ServiceData> = {
       "Offline-first architecture",
     ],
     technologies: ["React Native", "Swift", "Kotlin", "Firebase", "Expo"],
-    iconName: "smartphone",
-    gradient: "from-coral-500/20 via-coral-400/10 to-transparent",
-    iconColor: "text-coral-400",
     seoTitle: "Mobile App Development Services",
     seoDescription:
       "iOS and Android app development with React Native and native code. Invenex Solutions builds, ships and maintains mobile apps for startups and businesses in India and worldwide.",
@@ -125,9 +108,6 @@ const services: Record<string, ServiceData> = {
       "Scalable infrastructure",
     ],
     technologies: ["Next.js", "Node.js", "PostgreSQL", "Redis", "AWS", "Docker"],
-    iconName: "layers",
-    gradient: "from-coral-500/20 via-coral-400/10 to-transparent",
-    iconColor: "text-coral-400",
     seoTitle: "Custom SaaS & Platform Development",
     seoDescription:
       "Custom SaaS platform development: multi-tenant architecture, dashboards, user management and integrations. Invenex Solutions builds internal tools and SaaS products that scale.",
@@ -157,9 +137,6 @@ const services: Record<string, ServiceData> = {
       "Analytics and reporting",
     ],
     technologies: ["Shopify", "WooCommerce", "Next.js", "Stripe", "PayPal"],
-    iconName: "shopping-cart",
-    gradient: "from-coral-500/20 via-coral-400/10 to-transparent",
-    iconColor: "text-coral-400",
     seoTitle: "Ecommerce Website Development",
     seoDescription:
       "Ecommerce website development on Shopify, WooCommerce and headless Next.js — payment gateways, inventory and order tracking. Online stores that convert, built in India.",
@@ -194,9 +171,6 @@ const services: Record<string, ServiceData> = {
       "Google Ads",
       "Hootsuite",
     ],
-    iconName: "share2",
-    gradient: "from-coral-500/20 via-coral-400/10 to-transparent",
-    iconColor: "text-coral-400",
     seoTitle: "Social Media Marketing Services",
     seoDescription:
       "Social media marketing services from Invenex Solutions: content, community management and paid campaigns on Meta, Instagram and LinkedIn — with reporting you can act on.",
@@ -225,9 +199,6 @@ const services: Record<string, ServiceData> = {
       "Change management",
     ],
     technologies: ["Project Management", "Business Analysis", "Data Analytics"],
-    iconName: "lightbulb",
-    gradient: "from-coral-500/20 via-coral-400/10 to-transparent",
-    iconColor: "text-coral-400",
     seoTitle: "Digital Transformation Consulting",
     seoDescription:
       "Digital transformation consulting: technology assessment, roadmaps, vendor selection and process automation. Invenex Solutions turns digital strategy into a delivery plan.",
@@ -314,12 +285,14 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         ]}
       />
       <CurrencyProvider initialCurrency={currency}>
-        <ServiceDetailClient
-          service={{
-            ...service,
-            slug,
-          }}
-        />
+        <WorkPage id={`service-${slug}`}>
+          <ServiceDetailClient
+            service={{
+              ...service,
+              slug,
+            }}
+          />
+        </WorkPage>
       </CurrencyProvider>
     </>
   );

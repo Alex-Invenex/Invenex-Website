@@ -2,6 +2,7 @@ import { generatePageMetadata } from '@/lib/metadata'
 import { getCurrency } from '@/lib/get-currency'
 import { CurrencyProvider } from '@/components/providers/currency-provider'
 import { PricingClient } from './pricing-client'
+import { WorkPage } from '@/components/v2/work/work-page'
 
 export const metadata = generatePageMetadata({
   title: 'Pricing',
@@ -33,7 +34,9 @@ export default async function PricingPage() {
 
   return (
     <CurrencyProvider initialCurrency={currency}>
-      <PricingClient />
+      <WorkPage id="pricing">
+        <PricingClient />
+      </WorkPage>
     </CurrencyProvider>
   )
 }

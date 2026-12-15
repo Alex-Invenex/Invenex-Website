@@ -16,6 +16,11 @@ export default defineConfig({
     command: 'npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: true,
+    // Blank the email and file-storage keys so form tests never send real
+    // email or upload to the live blob store. Next keeps variables that are
+    // already set over .env.local, and the actions treat blank as "not
+    // configured" and only log the submission.
+    env: { RESEND_API_KEY: '', BLOB_READ_WRITE_TOKEN: '' },
   },
   projects: [
     {

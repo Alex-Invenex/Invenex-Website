@@ -76,7 +76,8 @@ test.describe('Story 6-4: Job Application Form', () => {
 
       // Should have browse button/text
       await expect(page.getByText(/browse files/i)).toBeVisible();
-      await expect(page.getByText(/Drag and drop/i)).toBeVisible();
+      // The redesign's drop zone reads "Drop your resume here".
+      await expect(page.getByText(/Drop your resume here/i)).toBeVisible();
     });
 
     test('should show error for file too large', async ({ page }) => {
@@ -138,7 +139,7 @@ test.describe('Story 6-4: Job Application Form', () => {
       await removeButton.click();
 
       // File should be removed, drop zone visible again
-      await expect(page.getByText(/Drag and drop/i)).toBeVisible();
+      await expect(page.getByText(/Drop your resume here/i)).toBeVisible();
       await expect(page.getByText('my-resume.pdf')).not.toBeVisible();
     });
   });
@@ -252,8 +253,8 @@ test.describe('Story 6-4: Job Application Form', () => {
     test('Apply Now button should link to application page', async ({ page }) => {
       await page.goto('/careers/senior-frontend-developer');
 
-      // Find Apply Now button
-      const applyButton = page.getByRole('link', { name: /Apply Now/i });
+      // Find Apply Now button (the page has one in the head and one in the sticky panel)
+      const applyButton = page.getByRole('link', { name: /Apply Now/i }).first();
       await expect(applyButton).toBeVisible();
 
       // Click and verify navigation

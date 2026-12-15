@@ -18,13 +18,7 @@ export function SlotCounter({ className }: { className?: string } = {}) {
   }
 
   return (
-    <p
-      data-testid="slots"
-      className={cn(
-        "font-mono text-body-sm uppercase tracking-[0.14em] text-foreground-muted",
-        className
-      )}
-    >
+    <p data-testid="slots" className={cn("pc-slots", className)}>
       {quarter} — {slotsRemaining} of {slotsTotal} build slots remaining.
     </p>
   );

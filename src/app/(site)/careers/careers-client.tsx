@@ -1,308 +1,261 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Monitor, Home, BookOpen, Wallet, Building } from 'lucide-react'
-import { SubpageHero, HeadlineWord } from '@/components/sections/subpage-hero'
-import { SubpageCTA } from '@/components/sections/subpage-cta'
-import { GSAPStaggerContainer, GSAPStaggerItem } from '@/components/ui/gsap-stagger-container'
-import { JobListings } from '@/components/sections/job-listings'
-import { Button } from '@/components/ui/button'
-import gsap from 'gsap'
+import Image from 'next/image'
+import { useRef } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
+import { PageHead } from '@/components/v2/page/page-head'
+import { ContactSky } from '@/components/v2/home/contact-sky'
+import { SmartLink } from '@/components/v2/smart-link'
+import { ArrowIcon } from '@/components/v2/icons'
+import { JobRows } from '@/components/v2/careers/job-rows'
+import { workByKey } from '@/lib/v2/home-data'
+import { getJobListings } from '@/lib/jobs'
 
-gsap.registerPlugin(useGSAP)
+/*
+ * Careers (Dec 2026 redesign). The head, then a strip of the studio's recent
+ * work that slides as the page scrolls; life at Invenex beside the four
+ * founders; four reasons to join; the stack as a wall of words; the open
+ * roles with their department filters, and a card for anyone whose role is
+ * not listed. Job data comes from lib/jobs, as before.
+ */
 
-const benefits = [
-  { icon: Monitor, title: 'Modern Tech Stack', description: 'Work with Next.js, TypeScript, React, and more' },
-  { icon: Home, title: 'Flexible Work', description: 'Remote-friendly with flexible hours' },
-  { icon: BookOpen, title: 'Learning Budget', description: 'Annual budget for courses and conferences' },
-  { icon: Wallet, title: 'Competitive Pay', description: 'Market-rate compensation + bonuses' },
+const jobs = getJobListings()
+
+const SHOTS = ['belljem', 'rootmade', 'alshahama', 'ahazz', 'sebans', 'grabtogo', 'qbyrayeesa']
+
+const BENEFITS = [
+  { title: 'Modern Tech Stack', text: 'Work with Next.js, TypeScript, React, and more.' },
+  { title: 'Flexible Work', text: 'Remote-friendly with flexible hours.' },
+  { title: 'Learning Budget', text: 'Annual budget for courses and conferences.' },
+  { title: 'Competitive Pay', text: 'Market-rate compensation plus bonuses.' },
 ]
 
-const techStack = ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Sanity', 'Vercel']
+const TECH = ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Sanity', 'Vercel']
+
+const FOUNDERS = [
+  { name: 'Lijo Varghese', role: 'Founder & Mentor', image: '/team/lijo-varghese.jpg' },
+  { name: 'Alex Sebastian', role: 'Marketing Lead', image: '/team/alex-sebastian.jpg' },
+  { name: 'Vishnu Manoj', role: 'Senior Developer', image: '/team/vishnu-manoj.jpg' },
+  { name: 'Jeffrey Jaison', role: 'Operational Manager', image: '/team/jeffrey-jaison.jpg' },
+]
 
 export function CareersClient() {
+  const root = useRef<HTMLDivElement>(null)
+
+  useGSAP(
+    () => {
+      gsap.registerPlugin(ScrollTrigger)
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // the work strip slides left as the page scrolls past it
+        const strip = root.current!.querySelector<HTMLElement>('.cr-strip-in')
+        if (strip) {
+          gsap.fromTo(
+            strip,
+            { x: () => window.innerWidth * 0.04 },
+            {
+              x: () => -(strip.scrollWidth - window.innerWidth) * 0.7,
+              ease: 'none',
+              scrollTrigger: { trigger: '.cr-strip', start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true },
+            },
+          )
+        }
+        // founders' squares drift at two speeds
+        gsap.utils.toArray<HTMLElement>('.cr-mosaic figure').forEach((f, i) => {
+          gsap.fromTo(f, { y: i % 2 ? 90 : 30 }, { y: i % 2 ? 10 : -20, ease: 'none', scrollTrigger: { trigger: '.cr-mosaic', start: 'top bottom', end: 'bottom top', scrub: true } })
+        })
+        // the stack words rise one after another
+        gsap.from('.cr-stack span, .cr-stack i', {
+          yPercent: 60,
+          opacity: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: 0.05,
+          scrollTrigger: { trigger: '.cr-stack', start: 'top 85%', once: true },
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
   return (
-    <>
-      {/* Hero */}
-      <SubpageHero
+    <div ref={root}>
+      <PageHead
         id="careers-hero-title"
-        tag="// We're Hiring"
-        headline={
+        eyebrow="Careers, we're hiring"
+        title={
           <>
-            <HeadlineWord thin>JOIN</HeadlineWord>
-            <HeadlineWord coral>OUR TEAM.</HeadlineWord>
+            Join our team. <em>Build what businesses run on.</em>
           </>
         }
-        subtitle="Software jobs in Thrissur, Kerala and remote — frontend, full-stack, mobile and design roles on a modern Next.js and TypeScript stack."
+        lede="Software jobs in Thrissur, Kerala and remote: frontend, full-stack, mobile, design and marketing roles on a modern Next.js and TypeScript stack."
+        actions={
+          <>
+            <SmartLink className="btn btn-pri" href="#positions">
+              View open positions <ArrowIcon />
+            </SmartLink>
+            <SmartLink className="btn btn-line" href="/portfolio">
+              See our work
+            </SmartLink>
+          </>
+        }
       >
-        <Button asChild size="lg" className="bg-coral-500 hover:bg-coral-600 text-white shadow-[0_0_20px_rgba(255,106,55,0.3)]">
-          <Link href="#positions">View Open Positions</Link>
-        </Button>
-      </SubpageHero>
-
-      {/* Life at Invenex */}
-      <LifeSection />
-
-      {/* Benefits */}
-      <BenefitsSection />
-
-      {/* Tech Stack */}
-      <TechStackSection />
-
-      {/* Open Positions */}
-      <PositionsSection />
-
-      {/* CTA */}
-      <SubpageCTA
-        headline="DON'T SEE"
-        highlightedText="YOUR ROLE"
-        subtitle="We're always looking for talented people. Send us your resume and we'll keep you in mind."
-        primaryCTA={{ label: 'Send Your Resume', href: '/contact' }}
-        secondaryCTA={{ label: 'View Our Work', href: '/portfolio' }}
-      />
-    </>
-  )
-}
-
-/* ─── Life Section ─────────────────────────────────────── */
-function LifeSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => { setMounted(true) }, [])
-
-  useGSAP(
-    () => {
-      if (!mounted) return
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.set('[data-life]', { opacity: 1, y: 0 })
-        return
-      }
-
-      const init = async () => {
-        const { registerScrollTrigger } = await import('@/lib/gsap')
-        await registerScrollTrigger()
-        const section = sectionRef.current
-        if (!section) return
-
-        gsap.fromTo(section.querySelectorAll('[data-life]'), { opacity: 0, y: 40 }, {
-          opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
-          scrollTrigger: { trigger: section, start: 'top 75%' },
-        })
-      }
-      init()
-    },
-    { scope: sectionRef, dependencies: [mounted] }
-  )
-
-  return (
-    <section ref={sectionRef} className="py-24 bg-background-secondary relative overflow-hidden" aria-labelledby="careers-life-title" data-testid="careers-life-section">
-      {/* Grain */}
-      <div className="absolute inset-0 pointer-events-none z-[1]" aria-hidden="true" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, opacity: 0.03 }} />
-
-      <div className="container mx-auto px-6 md:px-12 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <h2 id="careers-life-title" className="text-3xl font-bold mb-6" data-life>Life at Invenex</h2>
-            <div className="space-y-4 text-foreground-muted">
-              <p data-life>
-                We&apos;re a small, focused team that believes in doing meaningful work. With remote team members, we combine the best of in-person collaboration with the flexibility of remote work.
-              </p>
-              <p data-life>
-                Our culture is built on trust, ownership, and continuous learning. We ship fast, learn from our users, and iterate quickly.
-              </p>
-            </div>
-          </div>
-
-          {/* Glassmorphic culture card */}
-          <div data-life>
-            <div className="rounded-2xl overflow-hidden relative backdrop-blur-xl border border-surface-border" style={{ background: 'var(--color-surface-overlay)' }}>
-              <div className="absolute inset-0" aria-hidden="true">
-                <div className="absolute top-0 right-0 rounded-full blur-[80px]" style={{ width: 300, height: 300, background: 'rgba(255,106,55,0.08)' }} />
-                <div className="absolute bottom-0 left-0 rounded-full blur-[60px]" style={{ width: 200, height: 200, background: 'rgba(255,106,55,0.05)' }} />
-              </div>
-              <div className="relative z-10 flex flex-col items-center justify-center p-8 min-h-[250px] gap-6">
-                <div className="w-16 h-16 rounded-2xl bg-coral-500/20 border border-coral-500/30 flex items-center justify-center">
-                  <Building className="w-8 h-8 text-coral-400" aria-hidden="true" />
-                </div>
-                <div className="flex flex-wrap justify-center gap-3">
-                  {['Remote-Friendly', 'Modern Stack', 'Growth Culture'].map((tag) => (
-                    <span key={tag} className="px-4 py-1.5 rounded-full backdrop-blur-xl border border-surface-border text-sm text-foreground-muted" style={{ background: 'var(--color-surface-overlay)' }}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Benefits Section ─────────────────────────────────── */
-function BenefitsSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => { setMounted(true) }, [])
-
-  useGSAP(
-    () => {
-      if (!mounted) return
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.set('[data-ben]', { opacity: 1, y: 0 })
-        return
-      }
-
-      const init = async () => {
-        const { registerScrollTrigger } = await import('@/lib/gsap')
-        await registerScrollTrigger()
-
-        gsap.fromTo('[data-ben="head"]', { opacity: 0, y: 30 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' },
-        })
-      }
-      init()
-    },
-    { scope: sectionRef, dependencies: [mounted] }
-  )
-
-  return (
-    <section ref={sectionRef} id="benefits" className="py-24 bg-background" aria-labelledby="careers-benefits-title" data-testid="careers-benefits-section">
-      <div className="container mx-auto px-6 md:px-12">
-        <div className="text-center mb-16">
-          <h2 id="careers-benefits-title" className="text-3xl font-bold" data-ben="head">Why Join Us?</h2>
-          <p className="mt-4 text-foreground-muted max-w-2xl mx-auto" data-ben="head">We offer competitive benefits and a culture that supports your growth</p>
-        </div>
-
-        <GSAPStaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {benefits.map((benefit) => {
-            const Icon = benefit.icon
-            return (
-              <GSAPStaggerItem key={benefit.title}>
-                <div
-                  data-testid="benefit-card"
-                  className="p-6 text-center h-full rounded-2xl backdrop-blur-xl border border-surface-border transition-all duration-300 hover:border-coral-500/20 group relative overflow-hidden"
-                  style={{ background: 'var(--color-surface-overlay)' }}
-                >
-                  {/* Hover accent bar */}
-                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-coral-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
-                  <div className="w-14 h-14 rounded-xl bg-coral-500/10 border border-coral-500/20 flex items-center justify-center mx-auto mb-4">
-                    <Icon className="w-7 h-7 text-coral-500" aria-hidden="true" />
+        <div className="cr-strip" aria-label="Recent client work by the team">
+          <div className="cr-strip-in">
+            {SHOTS.map((k) => {
+              const w = workByKey(k)
+              return (
+                <figure className="cr-shot" key={k}>
+                  <div className="pic">
+                    <Image src={`/home/work/${k}-s.jpg`} alt={`${w.name} website in a studio shot`} fill sizes="(max-width: 760px) 72vw, 30vw" />
                   </div>
-                  <h3 className="font-semibold mb-2">{benefit.title}</h3>
-                  <p className="text-sm text-foreground-muted">{benefit.description}</p>
-                </div>
-              </GSAPStaggerItem>
-            )
-          })}
-        </GSAPStaggerContainer>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Tech Stack Section ───────────────────────────────── */
-function TechStackSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => { setMounted(true) }, [])
-
-  useGSAP(
-    () => {
-      if (!mounted) return
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.set('[data-tss]', { opacity: 1, y: 0 })
-        return
-      }
-
-      const init = async () => {
-        const { registerScrollTrigger } = await import('@/lib/gsap')
-        await registerScrollTrigger()
-
-        gsap.fromTo('[data-tss="head"]', { opacity: 0, y: 30 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' },
-        })
-      }
-      init()
-    },
-    { scope: sectionRef, dependencies: [mounted] }
-  )
-
-  return (
-    <section ref={sectionRef} className="py-24 bg-background-secondary" aria-labelledby="careers-tech-title" data-testid="careers-tech-section">
-      <div className="container mx-auto px-6 md:px-12">
-        <div className="text-center mb-12">
-          <h2 id="careers-tech-title" className="text-3xl font-bold" data-tss="head">Our Tech Stack</h2>
-          <p className="mt-4 text-foreground-muted" data-tss="head">Work with modern, industry-leading tools</p>
+                  <figcaption>
+                    <b>{w.name}</b>
+                    <span>{w.label}</span>
+                  </figcaption>
+                </figure>
+              )
+            })}
+          </div>
         </div>
-
-        <GSAPStaggerContainer className="flex flex-wrap justify-center gap-3">
-          {techStack.map((tech) => (
-            <GSAPStaggerItem key={tech}>
-              <span className="inline-block px-4 py-2 text-base rounded-full backdrop-blur-xl border border-surface-border text-foreground-muted transition-all duration-300 hover:border-coral-500/20 hover:text-foreground hover:shadow-[0_0_15px_rgba(255,106,55,0.1)]" style={{ background: 'var(--color-surface-overlay)' }}>
-                {tech}
-              </span>
-            </GSAPStaggerItem>
-          ))}
-        </GSAPStaggerContainer>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Positions Section ────────────────────────────────── */
-function PositionsSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => { setMounted(true) }, [])
-
-  useGSAP(
-    () => {
-      if (!mounted) return
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.set('[data-pos]', { opacity: 1, y: 0 })
-        return
-      }
-
-      const init = async () => {
-        const { registerScrollTrigger } = await import('@/lib/gsap')
-        await registerScrollTrigger()
-
-        gsap.fromTo('[data-pos="head"]', { opacity: 0, y: 30 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' },
-        })
-
-        gsap.fromTo('[data-pos="list"]', { opacity: 0, y: 20 }, {
-          opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 65%' },
-        })
-      }
-      init()
-    },
-    { scope: sectionRef, dependencies: [mounted] }
-  )
-
-  return (
-    <section ref={sectionRef} id="positions" className="py-24 bg-background" aria-labelledby="careers-positions-title" data-testid="careers-positions-section">
-      <div className="container mx-auto px-6 md:px-12">
-        <div className="text-center mb-16">
-          <h2 id="careers-positions-title" className="text-3xl font-bold" data-pos="head">Open Positions</h2>
-          <p className="mt-4 text-foreground-muted" data-pos="head">Find your next opportunity</p>
+        <div className="wrap" style={{ marginTop: 'clamp(40px,4vw,64px)' }}>
+          <div className="istats rv">
+            <div>
+              <b>{jobs.length}</b>
+              <span>Open roles right now</span>
+            </div>
+            <div>
+              <b>16</b>
+              <span>Client projects live in India and the UAE</span>
+            </div>
+            <div>
+              <b>2</b>
+              <span>Products of our own, CaterFlow and NeemChat</span>
+            </div>
+            <div>
+              <b>2024</b>
+              <span>The year the studio opened in Kerala</span>
+            </div>
+          </div>
         </div>
-        <div data-pos="list">
-          <JobListings />
+      </PageHead>
+
+      <section className="blk" aria-labelledby="careers-life-title" data-testid="careers-life-section">
+        <div className="wrap cr-life">
+          <div className="txt">
+            <p className="eyebrow">Life at Invenex</p>
+            <h2 id="careers-life-title">A small team that does meaningful work.</h2>
+            <p>
+              We&apos;re a small, focused team that believes in doing meaningful work. With remote team members, we combine the best of in-person collaboration
+              with the flexibility of remote work.
+            </p>
+            <p>Our culture is built on trust, ownership, and continuous learning. We ship fast, learn from our users, and iterate quickly.</p>
+            <div className="tags">
+              <span>Remote-friendly</span>
+              <span>Modern stack</span>
+              <span>Growth culture</span>
+            </div>
+          </div>
+          <div>
+            <div className="cr-mosaic">
+              {FOUNDERS.map((m) => (
+                <figure key={m.name}>
+                  <div className="ph-img">
+                    <Image src={m.image} alt={`${m.name}, ${m.role} at Invenex Solutions`} fill sizes="(max-width: 900px) 50vw, 25vw" />
+                  </div>
+                  <figcaption>
+                    <b>{m.name}</b>
+                    {m.role}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="cr-cap">The four founders run every project themselves, so you work with them directly.</p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="blk" id="benefits" aria-labelledby="careers-benefits-title" data-testid="careers-benefits-section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="ph">
+            <div>
+              <p className="eyebrow">Why join us</p>
+              <h2 className="disp" id="careers-benefits-title">
+                What you get working here.
+              </h2>
+            </div>
+            <p className="lede">Competitive benefits and a culture that supports your growth.</p>
+          </div>
+          <div className="icards">
+            {BENEFITS.map((b, i) => (
+              <article className="icard rv" key={b.title} data-testid="benefit-card">
+                <span className="n">0{i + 1}</span>
+                <h3>{b.title}</h3>
+                <p>{b.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="blk" aria-labelledby="careers-tech-title" data-testid="careers-tech-section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="ph">
+            <div>
+              <p className="eyebrow">Our tech stack</p>
+              <h2 className="disp" id="careers-tech-title">
+                The tools you will use every day.
+              </h2>
+            </div>
+            <p className="lede">Modern, industry-leading tools on every project.</p>
+          </div>
+          <p className="cr-stack">
+            {TECH.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+            <i aria-hidden="true">+</i>
+          </p>
+        </div>
+      </section>
+
+      <section className="blk" id="positions" aria-labelledby="careers-positions-title" data-testid="careers-positions-section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="ph">
+            <div>
+              <p className="eyebrow">Open positions</p>
+              <h2 className="disp" id="careers-positions-title">
+                Find your next role.
+              </h2>
+            </div>
+            <p className="lede">Pick a role to read the full ad and apply online in a few minutes.</p>
+          </div>
+          <JobRows jobs={jobs} />
+
+          <div className="cr-ask rv">
+            <div>
+              <h2>
+                Don&apos;t see <em>your role?</em>
+              </h2>
+            </div>
+            <div>
+              <p>We&apos;re always looking for talented people. Send us your resume and we&apos;ll keep you in mind.</p>
+              <div className="act">
+                <SmartLink className="btn btn-wh" href="/contact">
+                  Send your resume <ArrowIcon />
+                </SmartLink>
+                <SmartLink className="btn btn-line" href="/portfolio">
+                  View our work
+                </SmartLink>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <ContactSky />
+    </div>
   )
 }

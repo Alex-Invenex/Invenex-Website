@@ -8,8 +8,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Check, RotateCcw, SearchX } from 'lucide-react';
-import { SubpageHero, HeadlineWord } from '@/components/sections/subpage-hero';
+import { ArrowDown, RotateCcw, SearchX } from 'lucide-react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PageHead } from '@/components/v2/page/page-head';
+import { SmartLink } from '@/components/v2/smart-link';
+import { ContactSky } from '@/components/v2/home/contact-sky';
 import { TrackPicker } from '@/components/scope/track-picker';
 import { FeatureGroup } from '@/components/scope/feature-group';
 import { FeatureFilter, type TierFilter } from '@/components/scope/feature-filter';
@@ -18,6 +21,7 @@ import { StepNav } from '@/components/scope/step-nav';
 import { SummaryRail, SummaryBar, type TrackTally } from '@/components/scope/summary-rail';
 import { ScopeForm } from '@/components/scope/scope-form';
 import { contactInfo } from '@/lib/constants';
+import { getLenis } from '@/lib/v2/scroll';
 import {
   scopeTracks,
   featureIdsForTrack,
@@ -34,12 +38,41 @@ import {
   stripScopeFromLocation,
 } from '@/lib/scope-share';
 
-/** Scrolls an element into view in a way that survives Lenis smooth scroll. */
+/*
+ * Build your project (Dec 2026 redesign). The same three-step scope builder,
+ * in the white design: services as big pick cards, features as tick rows in
+ * soft folding groups, a sticky ink summary rail on desktop and a fixed bar on
+ * phones, then the review and the details form. All the selection, sharing,
+ * saving and sending logic below is unchanged.
+ */
+
+const HOW = [
+  { n: '01', t: 'Choose', p: 'Start with the services you need. Everything else stays hidden until you do.' },
+  { n: '02', t: 'Refine', p: 'Tick features on and off. Items marked Core stay in, the build will not work without them.' },
+  { n: '03', t: 'Send', p: 'Add your details. Your list reaches us instantly and we reply with pricing and a timeline.' },
+];
+
+/**
+ * Scrolls the page to a y position through Lenis when it is running (desktop
+ * with motion allowed), otherwise natively. A native smooth scroll fights
+ * Lenis, so the two must not be mixed.
+ */
+function scrollToY(top: number, immediate = false) {
+  const lenis = getLenis();
+  if (lenis) {
+    lenis.scrollTo(top, immediate ? { immediate: true } : { duration: 1.2 });
+    return;
+  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top, behavior: immediate || reduce ? 'auto' : 'smooth' });
+}
+
+/** Scrolls an element into view, clear of the site nav and the sticky step bar. */
 function scrollToRef(ref: React.RefObject<HTMLElement | null>) {
-  const el = ref.current;
+  // aim at the step's heading rather than the section's top padding
+  const el = ref.current?.querySelector('.bp-sh') ?? ref.current;
   if (!el) return;
-  const top = el.getBoundingClientRect().top + window.scrollY - 80;
-  window.scrollTo({ top, behavior: 'smooth' });
+  scrollToY(el.getBoundingClientRect().top + window.scrollY - 150);
 }
 
 /** Where a returning selection came from, so the notice can say so. */
@@ -197,7 +230,7 @@ export function ScopeClient() {
     setSelectedOnly(false);
     clearStoredScope();
     stripScopeFromLocation();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToY(0);
   }, []);
 
   const clearFilters = useCallback(() => {
@@ -326,6 +359,7 @@ export function ScopeClient() {
 
   const [activeStep, setActiveStep] = useState(1);
   const [reachedFeatures, setReachedFeatures] = useState(false);
+  const [pastForm, setPastForm] = useState(false);
 
   useEffect(() => {
     // Nothing to track until steps 02 and 03 exist. Whatever the last reading
@@ -348,6 +382,11 @@ export function ScopeClient() {
       setReachedFeatures(
         featuresTop !== undefined && featuresTop < window.innerHeight * 0.5
       );
+
+      // Past the end of the form the bar has nothing left to offer, and on a
+      // phone it would sit over the contact block and the footer.
+      const formBottom = formRef.current?.getBoundingClientRect().bottom;
+      setPastForm(formBottom !== undefined && formBottom < window.innerHeight * 0.85);
     };
 
     measure();
@@ -363,6 +402,27 @@ export function ScopeClient() {
     scrollToRef(step === 1 ? tracksRef : step === 2 ? featuresRef : formRef);
   }, []);
 
+  /* ── Keep scroll effects in step ─────────────────────────
+     Steps 02 and 03 add and remove hundreds of rows, which moves everything
+     below them (the sky block's scroll triggers included). Re-measure once
+     the page settles after a change. */
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const ro = new ResizeObserver(() => {
+      if (t) clearTimeout(t);
+      t = setTimeout(() => ScrollTrigger.refresh(), 250);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      if (t) clearTimeout(t);
+    };
+  }, []);
+
   /* ── Success screen ──────────────────────────────────────── */
 
   if (submitted) {
@@ -370,55 +430,44 @@ export function ScopeClient() {
   }
 
   return (
-    <>
-      <SubpageHero
+    <div ref={rootRef}>
+      <PageHead
         id="scope-hero-heading"
-        tag="// Build Your Project"
-        variant="left-aligned"
-        headline={
+        eyebrow="Build your project"
+        title={
           <>
-            <HeadlineWord thin>TELL US WHAT</HeadlineWord>
-            <HeadlineWord coral>YOU NEED.</HeadlineWord>
+            Tell us what <em>you need.</em>
           </>
         }
-        subtitle="Pick your services, tick the features you want, and send it over. We price exactly what you selected — and nothing you didn't ask for."
+        lede="Pick your services, tick the features you want, and send it over. We price exactly what you selected, and nothing you didn't ask for."
+        actions={
+          <>
+            <button type="button" className="btn btn-pri bp-dn" onClick={() => jumpToStep(1)}>
+              Start with your services <ArrowDown aria-hidden="true" />
+            </button>
+            <SmartLink className="btn btn-line" href="/pricing">
+              See pricing
+            </SmartLink>
+          </>
+        }
       >
-        <div className="mt-7 grid gap-3 sm:mt-10 sm:gap-6 sm:grid-cols-3">
-          {[
-            {
-              step: '01 / CHOOSE',
-              text: 'Start with the services you need. Everything else stays hidden until you do.',
-            },
-            {
-              step: '02 / REFINE',
-              text: 'Tick features on and off. Items marked Core stay in — the build will not work without them.',
-            },
-            {
-              step: '03 / SEND',
-              text: 'Add your details. Your list reaches us instantly and we reply with pricing and a timeline.',
-            },
-          ].map((item, i) => (
-            <div
-              key={item.step}
-              className="scope-rise border-t border-surface-border-hover pt-2.5 sm:pt-4"
-              style={{ animationDelay: `${240 + i * 70}ms` }}
-            >
-              <p className="font-mono text-[11px] tracking-[0.16em] text-coral-500">
-                {item.step}
-              </p>
-              <p className="mt-1 text-[13px] leading-snug text-foreground-muted sm:mt-2 sm:text-sm sm:leading-relaxed">
-                {item.text}
-              </p>
-            </div>
-          ))}
+        <div className="wrap">
+          <ol className="bp-how">
+            {HOW.map((h) => (
+              <li key={h.n}>
+                <span className="bp-hn">
+                  {h.n} <b>{h.t}</b>
+                </span>
+                <p>{h.p}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-      </SubpageHero>
+      </PageHead>
 
-      <div className="container mx-auto px-6 pb-24 md:px-12">
-        {/* Progress rule — only once there are steps to move between.
-            A direct child of the container so it stays stuck for all three
-            sections; nested in a wrapper it could only stick within that
-            wrapper's own height, which is to say not at all. */}
+      <div className="wrap bp-body">
+        {/* Progress, only once there are steps to move between. A direct child
+            of the body so it stays stuck across all three sections. */}
         {hasTracks && (
           <StepNav
             items={[
@@ -441,32 +490,20 @@ export function ScopeClient() {
           />
         )}
 
-        {/* ── Step 01 — services ─────────────────────────── */}
-        <section
-          ref={tracksRef}
-          className="scroll-mt-24 pt-16"
-          aria-labelledby="step-services"
-        >
+        {/* ── Step 01, services ─────────────────────────── */}
+        <section ref={tracksRef} className="bp-step" aria-labelledby="step-services">
           <StepHeading
             eyebrow="Step 01"
             id="step-services"
             title="What are you looking for?"
             desc="Choose as many as apply. Each one opens its own list of features below."
           />
-          <TrackPicker
-            tracks={scopeTracks}
-            selected={selectedTracks}
-            onToggle={toggleTrack}
-          />
+          <TrackPicker tracks={scopeTracks} selected={selectedTracks} onToggle={toggleTrack} />
         </section>
 
-        {/* ── Step 02 — features ─────────────────────────── */}
+        {/* ── Step 02, features ─────────────────────────── */}
         {hasTracks && (
-          <section
-            ref={featuresRef}
-            className="scroll-mt-24 pt-20"
-            aria-labelledby="step-features"
-          >
+          <section ref={featuresRef} className="bp-step bp-in" aria-labelledby="step-features">
             <StepHeading
               eyebrow="Step 02"
               id="step-features"
@@ -474,9 +511,8 @@ export function ScopeClient() {
               desc="We have pre-ticked what we would recommend. Untick anything you do not want, or search for something specific."
             />
 
-            <div className="grid items-start gap-12 lg:grid-cols-[1fr_320px]">
-              {/* Feature groups */}
-              <div>
+            <div className="bp-two">
+              <div className="bp-main">
                 <FeatureFilter
                   query={query}
                   onQueryChange={setQuery}
@@ -493,32 +529,22 @@ export function ScopeClient() {
                 {visibleTracks.length === 0 ? (
                   <NoMatches query={query} onClear={clearFilters} />
                 ) : (
-                  <div className="flex flex-col gap-8 sm:gap-12">
+                  <div className="bp-panels">
                     {visibleTracks.map(({ track, groups }, index) => (
-                      <div
-                        key={track.id}
-                        data-testid={`track-panel-${track.id}`}
-                        className="scope-rise"
-                      >
-                        <div className="mb-4 flex items-end justify-between gap-4 border-b border-surface-border-hover pb-3 sm:mb-5">
+                      <div key={track.id} data-testid={`track-panel-${track.id}`} className="bp-panel bp-in">
+                        <div className="bp-ph">
                           <div>
-                            <p className="font-mono text-[11px] tracking-[0.14em] text-coral-500">
+                            <p className="bp-code">
                               {String(index + 1).padStart(2, '0')} / {track.code}
                             </p>
-                            <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">
-                              {track.title}
-                            </h3>
+                            <h3>{track.title}</h3>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleTrack(track.id)}
-                            className="shrink-0 rounded-md border border-surface-border-hover px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-subtle transition-colors duration-200 hover:border-error hover:text-error"
-                          >
+                          <button type="button" className="bp-mini" onClick={() => toggleTrack(track.id)}>
                             Remove
                           </button>
                         </div>
 
-                        <div className="flex flex-col gap-3">
+                        <div className="bp-groups">
                           {groups.map(({ group, features }) => (
                             <FeatureGroup
                               key={group.id}
@@ -542,8 +568,8 @@ export function ScopeClient() {
                 )}
               </div>
 
-              {/* Sticky rail — parked below the step nav so the two never collide */}
-              <aside className="sticky top-[154px] hidden lg:block">
+              {/* Sticky rail, parked below the step nav so the two never collide */}
+              <aside className="bp-rail" aria-label="Your selection">
                 <SummaryRail
                   tallies={tallies}
                   selectedCount={selectedCount}
@@ -558,13 +584,9 @@ export function ScopeClient() {
           </section>
         )}
 
-        {/* ── Step 03 — details ──────────────────────────── */}
+        {/* ── Step 03, details ──────────────────────────── */}
         {hasTracks && (
-          <section
-            ref={formRef}
-            className="scroll-mt-24 pt-20"
-            aria-labelledby="step-details"
-          >
+          <section ref={formRef} className="bp-step bp-in" aria-labelledby="step-details">
             <StepHeading
               eyebrow="Step 03"
               id="step-details"
@@ -576,69 +598,53 @@ export function ScopeClient() {
               }.`}
             />
 
-            <ReviewPanel
-              summary={summary}
-              onRemove={toggleFeature}
-              onCoreAttempt={handleCoreAttempt}
-              onEdit={() => scrollToRef(featuresRef)}
-              shareUrl={shareUrl}
-              onCopyLink={copyLink}
-              copied={copied}
-            />
-
-            <div
-              className="rounded-2xl border border-surface-border p-6 md:p-8"
-              style={{ background: 'var(--color-surface-overlay)' }}
-            >
-              <ScopeForm
-                selectedTracks={selectedTracks}
-                selectedFeatures={[...selectedFeatures]}
-                onSuccess={() => {
-                  // The scope has been sent; resuming it on the next visit
-                  // would only invite a duplicate enquiry.
-                  clearStoredScope();
-                  stripScopeFromLocation();
-                  setSubmitted(true);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+            <div className="bp-send">
+              <ReviewPanel
+                summary={summary}
+                onRemove={toggleFeature}
+                onCoreAttempt={handleCoreAttempt}
+                onEdit={() => scrollToRef(featuresRef)}
+                shareUrl={shareUrl}
+                onCopyLink={copyLink}
+                copied={copied}
               />
+
+              <div className="bp-formwrap">
+                <ScopeForm
+                  selectedTracks={selectedTracks}
+                  selectedFeatures={[...selectedFeatures]}
+                  onSuccess={() => {
+                    // The scope has been sent; resuming it on the next visit
+                    // would only invite a duplicate enquiry.
+                    clearStoredScope();
+                    stripScopeFromLocation();
+                    setSubmitted(true);
+                  }}
+                />
+              </div>
             </div>
           </section>
         )}
       </div>
 
-      {/* Mobile action bar — only while there is something to send */}
+      <ContactSky />
+
+      {/* Phone action bar, only while there is something to send */}
       {hasTracks && (
         <SummaryBar
           selectedCount={selectedCount}
           totalCount={totalCount}
           label={reachedFeatures ? 'Continue' : 'Pick features'}
-          onContinue={() =>
-            scrollToRef(reachedFeatures ? formRef : featuresRef)
-          }
+          onContinue={() => scrollToRef(reachedFeatures ? formRef : featuresRef)}
+          away={pastForm}
         />
       )}
 
       {/* Toast */}
-      <div
-        role="status"
-        aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 lg:bottom-8"
-      >
-        <div
-          className="max-w-[90vw] rounded-lg border border-surface-border-hover px-5 py-3 text-sm text-foreground shadow-2xl"
-          style={{
-            background: 'var(--color-background-tertiary)',
-            borderLeft: '3px solid var(--color-coral-500)',
-            transform: toast ? 'translateY(0)' : 'translateY(180%)',
-            opacity: toast ? 1 : 0,
-            transition: 'transform 400ms cubic-bezier(0.2,0.8,0.3,1), opacity 300ms',
-          }}
-        >
-          {toast ?? ''}
-        </div>
+      <div role="status" aria-live="polite" className={'bp-toast' + (hasTracks && !pastForm ? ' lift' : '')}>
+        <div className={toast ? 'on' : undefined}>{toast ?? ''}</div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -656,27 +662,12 @@ function StepHeading({
   id: string;
 }) {
   return (
-    <div className="mb-8 max-w-2xl">
-      <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-coral-500">
-        {eyebrow}
-        <span
-          aria-hidden="true"
-          className="h-px w-16"
-          style={{
-            background:
-              'linear-gradient(90deg, var(--color-coral-500), transparent)',
-          }}
-        />
-      </p>
-      <h2
-        id={id}
-        className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl"
-      >
-        {title}
-      </h2>
-      <p className="mt-3 text-base leading-relaxed text-foreground-muted">
-        {desc}
-      </p>
+    <div className="bp-sh">
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h2 id={id}>{title}</h2>
+      </div>
+      <p className="lede">{desc}</p>
     </div>
   );
 }
@@ -699,40 +690,19 @@ function RestoreNotice({
   onStartOver: () => void;
 }) {
   return (
-    <div
-      // Stacked on phones: side by side, the buttons leave the sentence a
-      // column so narrow it wraps to one or two words a line.
-      className="mt-6 flex flex-col gap-3 rounded-xl border border-surface-border p-4 sm:flex-row sm:items-center sm:gap-4"
-      style={{
-        background: 'var(--color-surface-overlay)',
-        borderLeft: '3px solid var(--color-coral-500)',
-      }}
-      data-testid="restore-notice"
-    >
-      <p className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-foreground-muted sm:pr-2">
-        <span className="font-semibold text-foreground">
-          {source === 'link'
-            ? 'Opened from a shared link.'
-            : 'Picked up where you left off.'}
-        </span>{' '}
-        {featureCount} feature{featureCount === 1 ? '' : 's'} across {trackCount}{' '}
-        service{trackCount === 1 ? '' : 's'} are already ticked. Change anything
-        you like — nothing is sent until you fill in step 03.
+    <div className="note bp-restore" data-testid="restore-notice">
+      <p>
+        <b>{source === 'link' ? 'Opened from a shared link.' : 'Picked up where you left off.'}</b>{' '}
+        {featureCount} feature{featureCount === 1 ? '' : 's'} across {trackCount} service
+        {trackCount === 1 ? '' : 's'} are already ticked. Change anything you like, nothing is sent until you fill
+        in step 03.
       </p>
-      <div className="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={onStartOver}
-          className="inline-flex items-center gap-2 rounded-md border border-surface-border-hover px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-subtle transition-colors duration-200 hover:border-coral-500 hover:text-coral-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500"
-        >
-          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+      <div className="bp-ra">
+        <button type="button" className="bp-mini" onClick={onStartOver}>
+          <RotateCcw aria-hidden="true" />
           Start over
         </button>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="rounded-md px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-subtle transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500"
-        >
+        <button type="button" className="bp-mini ghost" onClick={onDismiss}>
           Dismiss
         </button>
       </div>
@@ -740,38 +710,18 @@ function RestoreNotice({
   );
 }
 
-function NoMatches({
-  query,
-  onClear,
-}: {
-  query: string;
-  onClear: () => void;
-}) {
+function NoMatches({ query, onClear }: { query: string; onClear: () => void }) {
   return (
-    <div
-      className="rounded-xl border border-surface-border px-6 py-14 text-center"
-      style={{ background: 'var(--color-surface-overlay)' }}
-      data-testid="no-matches"
-    >
-      <SearchX
-        className="mx-auto h-6 w-6 text-foreground-subtle"
-        aria-hidden="true"
-      />
-      <p className="mt-4 text-[15px] text-foreground">
-        {query.trim() === ''
-          ? 'Nothing matches those filters.'
-          : `Nothing matches “${query.trim()}”.`}
+    <div className="bp-none" data-testid="no-matches">
+      <SearchX aria-hidden="true" />
+      <p className="bp-nt">
+        {query.trim() === '' ? 'Nothing matches those filters.' : `Nothing matches “${query.trim()}”.`}
       </p>
-      <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-foreground-subtle">
-        Try a plainer word, or clear the filters to see every feature again. If
-        we do not list what you need, describe it in step 03 — we build it
-        either way.
+      <p>
+        Try a plainer word, or clear the filters to see every feature again. If we do not list what you need,
+        describe it in step 03. We build it either way.
       </p>
-      <button
-        type="button"
-        onClick={onClear}
-        className="mt-5 rounded-lg border border-surface-border-hover px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-muted transition-colors duration-200 hover:border-coral-500 hover:text-coral-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500"
-      >
+      <button type="button" className="btn btn-line" onClick={onClear}>
         Reset filters
       </button>
     </div>
@@ -779,33 +729,33 @@ function NoMatches({
 }
 
 function ScopeSuccess() {
+  // The page just lost its three steps; start the thank-you at the top.
+  useEffect(() => {
+    scrollToY(0, true);
+  }, []);
+
   return (
-    <section className="flex min-h-[70dvh] items-center justify-center px-6 py-24">
-      <div className="max-w-xl text-center">
-        <div
-          className="mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-full border border-coral-500"
-          style={{ background: 'rgba(255,106,55,0.14)' }}
-        >
-          <Check className="h-6 w-6 text-coral-500" strokeWidth={2.4} />
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-          Received. Thank you.
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-foreground-muted">
-          Your requirements are with the Invenex team, and a copy is on its way
-          to your inbox. We will come back within two working days with pricing
-          and a timeline built against exactly what you chose.
-        </p>
-        <p className="mt-6 text-sm text-foreground-subtle">
-          Need us sooner?{' '}
-          <a
-            href={`mailto:${contactInfo.email}`}
-            className="text-coral-500 underline underline-offset-4"
-          >
-            {contactInfo.email}
+    <PageHead
+      id="scope-done-heading"
+      eyebrow="Sent"
+      title={
+        <>
+          Received. <em>Thank you.</em>
+        </>
+      }
+      lede="Your requirements are with the Invenex team, and a copy is on its way to your inbox. We will come back within two working days with pricing and a timeline built against exactly what you chose."
+      actions={
+        <>
+          <a className="btn btn-pri" href={`mailto:${contactInfo.email}`}>
+            Need us sooner? {contactInfo.email}
           </a>
-        </p>
-      </div>
-    </section>
+          <SmartLink className="btn btn-line" href="/portfolio">
+            See our work
+          </SmartLink>
+        </>
+      }
+    >
+      <div className="bp-donegap" />
+    </PageHead>
   );
 }

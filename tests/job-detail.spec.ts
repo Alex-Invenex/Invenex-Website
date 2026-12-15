@@ -57,10 +57,8 @@ test.describe('Story 6-3: Job Detail Pages', () => {
       const requirementsHeading = page.getByRole('heading', { name: /Requirements/i });
       await expect(requirementsHeading).toBeVisible();
 
-      // `job-detail-client.tsx` renders each requirement as a
-      // `<GSAPStaggerItem><div>` row (icon + text), not a `<ul>/<li>` list —
-      // needed for the GSAP stagger-in animation. Match the actual row shape.
-      const requirementsList = page.locator('[data-testid="job-requirements"] > div > div');
+      // The redesign renders requirements as a real <ul>/<li> list inside .prose.
+      const requirementsList = page.locator('[data-testid="job-requirements"] li');
       const count = await requirementsList.count();
       expect(count).toBeGreaterThan(0);
     });
@@ -71,8 +69,8 @@ test.describe('Story 6-3: Job Detail Pages', () => {
       const responsibilitiesHeading = page.getByRole('heading', { name: /Responsibilities/i });
       await expect(responsibilitiesHeading).toBeVisible();
 
-      // Same non-<li> row shape as requirements, see comment above.
-      const responsibilitiesList = page.locator('[data-testid="job-responsibilities"] > div > div');
+      // Same <ul>/<li> list as requirements.
+      const responsibilitiesList = page.locator('[data-testid="job-responsibilities"] li');
       const count = await responsibilitiesList.count();
       expect(count).toBeGreaterThan(0);
     });
@@ -98,18 +96,22 @@ test.describe('Story 6-3: Job Detail Pages', () => {
     test('should display Apply CTA button', async ({ page }) => {
       await page.goto('/careers/senior-frontend-developer');
 
-      const applyButton = page.getByRole('link', { name: /Apply Now|Apply for this Position/i });
-      await expect(applyButton).toBeVisible();
-      // Story 6-4 implemented: Apply Now links to application page
-      await expect(applyButton).toHaveAttribute('href', '/careers/senior-frontend-developer/apply');
+      // The redesign has an Apply link in the head, in the sticky panel and at the
+      // end of the ad; every one of them must go to the application page.
+      const applyButtons = page.getByRole('link', { name: /Apply Now|Apply for this (Position|role)/i });
+      await expect(applyButtons.first()).toBeVisible();
+      const hrefs = await applyButtons.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+      expect(hrefs.length).toBeGreaterThan(0);
+      for (const href of hrefs) expect(href).toBe('/careers/senior-frontend-developer/apply');
     });
 
     test('should display back link to careers page', async ({ page }) => {
       await page.goto('/careers/senior-frontend-developer');
 
-      const backLink = page.getByRole('link', { name: /Back to Careers/i });
+      // The back link now reads "All open roles" and lands on the roles list.
+      const backLink = page.getByRole('link', { name: /All open roles/i });
       await expect(backLink).toBeVisible();
-      await expect(backLink).toHaveAttribute('href', '/careers');
+      await expect(backLink).toHaveAttribute('href', '/careers#positions');
     });
   });
 
@@ -139,8 +141,9 @@ test.describe('Story 6-3: Job Detail Pages', () => {
         await expect(responsibilitiesHeading).toBeVisible();
 
         // Should have Apply CTA
-        const applyButton = page.getByRole('link', { name: /Apply Now|Apply for this Position/i });
+        const applyButton = page.getByRole('link', { name: /Apply Now|Apply for this (Position|role)/i }).first();
         await expect(applyButton).toBeVisible();
+        await expect(applyButton).toHaveAttribute('href', `/careers/${job.slug}/apply`);
       });
     }
   });
@@ -183,10 +186,11 @@ test.describe('Story 6-3: Job Detail Pages', () => {
     test('back link should navigate to careers page', async ({ page }) => {
       await page.goto('/careers/senior-frontend-developer');
 
-      const backLink = page.getByRole('link', { name: /Back to Careers/i });
+      const backLink = page.getByRole('link', { name: /All open roles/i });
       await backLink.click();
 
-      await expect(page).toHaveURL('/careers');
+      await expect(page).toHaveURL(/\/careers(#positions)?$/);
+      await expect(page.getByRole('heading', { level: 1, name: /join our team/i })).toBeVisible();
     });
   });
 
@@ -207,7 +211,7 @@ test.describe('Story 6-3: Job Detail Pages', () => {
       await page.goto('/careers/senior-frontend-developer');
 
       // Tab through page to reach Apply button
-      const applyButton = page.getByRole('link', { name: /Apply Now|Apply for this Position/i });
+      const applyButton = page.getByRole('link', { name: /Apply Now|Apply for this (Position|role)/i }).first();
       await applyButton.focus();
 
       // Apply button should have visible focus

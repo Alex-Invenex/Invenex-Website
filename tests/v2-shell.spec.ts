@@ -207,8 +207,10 @@ test.describe('v2 Work links and light nav', () => {
     })
   }
 
-  test('nav stays dark-page on /about', async ({ page }) => {
-    await page.goto('/about')
-    await expect(page.locator('#fx')).toHaveClass(/pg-dark/)
+  test('nav is light on the redesigned inner pages', async ({ page }) => {
+    for (const path of ['/about', '/services', '/pricing', '/contact', '/careers']) {
+      await page.goto(path)
+      await expect(page.locator('#fx')).not.toHaveClass(/pg-dark/)
+    }
   })
 })

@@ -52,10 +52,11 @@ test.describe("Job Listings - Desktop", () => {
       // Experience level
       await expect(firstCard.locator('[data-testid="job-experience"]')).toBeVisible();
 
-      // View Position button (entire card is clickable link to detail page)
-      await expect(
-        firstCard.getByRole("button", { name: /View Position/i })
-      ).toBeVisible();
+      // The old "View Position" button inside the link was removed on purpose
+      // (a button inside a link is invalid HTML); the whole row is the link.
+      const cardLink = firstCard.locator('xpath=ancestor::a[1]');
+      await expect(cardLink).toBeVisible();
+      await expect(cardLink).toHaveAttribute('href', /^\/careers\/[a-z-]+$/);
     });
 
     test("displays tech stack tags on job cards", async ({ page }) => {
@@ -128,9 +129,13 @@ test.describe("Job Listings - Desktop", () => {
         name: /Engineering/i,
       });
 
-      // Should contain a number in parentheses
+      // The count now sits after the label in its own small element
+      // (e.g. "Engineering 3") and must match the Engineering rows shown.
       const buttonText = await engineeringButton.textContent();
-      expect(buttonText).toMatch(/Engineering\s*\(\d+\)/i);
+      expect(buttonText).toMatch(/Engineering\s*\d+/i);
+      const shown = Number(buttonText!.replace(/\D/g, ''));
+      await engineeringButton.click();
+      await expect(positionsSection.locator('[data-testid="job-card"]')).toHaveCount(shown);
     });
 
     test("clicking filter changes active state", async ({ page }) => {

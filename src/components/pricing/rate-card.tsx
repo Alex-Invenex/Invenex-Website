@@ -5,13 +5,10 @@ import { Price } from "./price";
 import type { PriceSet } from "@/lib/pricing";
 
 /**
- * One published price, as a card rather than a spreadsheet row.
- *
- * The four "everything else" sheets used to be full-width tables: eight-word
- * rows stretched across 1400px with the price marooned on the far right. A
- * card keeps the name, the scope and the number inside one glance, and three
- * of them across a row read as a comparable set — which is what a price sheet
- * is for.
+ * One published price as a line in a price list: the name, its term and scope
+ * on the left, the number on the right, so a column of them reads like a menu
+ * and compares top to bottom on any screen. Sits inside `.pc-rates`
+ * (v2-products.css).
  */
 export function RateCard({
   name,
@@ -23,7 +20,7 @@ export function RateCard({
   className,
 }: {
   name: string;
-  /** Mono line above the name — a timeline, a cadence, a minimum term. */
+  /** Small line above the name: a timeline, a cadence, a minimum term. */
   eyebrow?: string;
   /** One line of scope. */
   detail?: string;
@@ -33,46 +30,22 @@ export function RateCard({
   className?: string;
 }) {
   return (
-    <article
-      className={cn(
-        "pr-rate glass flex flex-col rounded-2xl border border-white/10 p-4 sm:p-5",
-        className
-      )}
-    >
-      {eyebrow && (
-        <p className="pr-eyebrow font-mono uppercase text-foreground-muted">
-          {eyebrow}
-        </p>
-      )}
-
-      <div className="mt-1.5 flex items-start justify-between gap-4">
-        <h4 className="pr-display text-base font-medium leading-snug text-foreground">
-          {name}
-        </h4>
-        <Price
-          amount={price}
-          suffix={suffix}
-          animate
-          className="pr-display shrink-0 whitespace-nowrap text-lg font-light text-gradient-orange"
-        />
+    <article className={cn("pc-rate", className)}>
+      <div className="pc-rate-t">
+        {eyebrow && <p className="pc-when">{eyebrow}</p>}
+        <h4>{name}</h4>
+        {detail && <p className="pc-rate-d">{detail}</p>}
+        {chips && chips.length > 0 && (
+          <ul className="pc-chiplist">
+            {chips.map((chip) => (
+              <li key={chip}>{chip}</li>
+            ))}
+          </ul>
+        )}
       </div>
-
-      {detail && (
-        <p className="mt-2.5 pr-item text-foreground-muted">{detail}</p>
-      )}
-
-      {chips && chips.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {chips.map((chip) => (
-            <li
-              key={chip}
-              className="pr-tag rounded-full border border-white/10 bg-surface-overlay px-2.5 py-1 text-foreground-muted"
-            >
-              {chip}
-            </li>
-          ))}
-        </ul>
-      )}
+      <p className="pc-rate-p">
+        <Price amount={price} suffix={suffix} animate />
+      </p>
     </article>
   );
 }

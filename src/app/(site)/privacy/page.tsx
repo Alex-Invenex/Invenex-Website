@@ -1,4 +1,7 @@
 import { generatePageMetadata } from "@/lib/metadata";
+import { WorkPage } from "@/components/v2/work/work-page";
+import { PageHead } from "@/components/v2/page/page-head";
+import { LegalDoc, type LegalSection } from "@/components/v2/careers/legal-doc";
 
 export const metadata = generatePageMetadata({
   title: "Privacy Policy",
@@ -7,65 +10,73 @@ export const metadata = generatePageMetadata({
   path: "/privacy",
 });
 
+// The policy text is word for word from the previous page; only the layout changed.
+const SECTIONS: LegalSection[] = [
+  {
+    id: "information-we-collect",
+    n: "1",
+    title: "Information We Collect",
+    body: (
+      <p>
+        We collect information you provide directly when you use our contact
+        forms, subscribe to newsletters, or communicate with us. This may
+        include your name, email address, phone number, and project details.
+      </p>
+    ),
+  },
+  {
+    id: "how-we-use-your-information",
+    n: "2",
+    title: "How We Use Your Information",
+    body: (
+      <p>
+        We use the information we collect to respond to your inquiries,
+        provide our services, improve our website, and communicate updates
+        about our services.
+      </p>
+    ),
+  },
+  {
+    id: "data-protection",
+    n: "3",
+    title: "Data Protection",
+    body: (
+      <p>
+        We implement appropriate technical and organizational measures to
+        protect your personal data against unauthorized access, alteration,
+        disclosure, or destruction.
+      </p>
+    ),
+  },
+  {
+    id: "contact-us",
+    n: "4",
+    title: "Contact Us",
+    body: (
+      <p>
+        If you have questions about this Privacy Policy, please contact us at{" "}
+        <a href="mailto:hello@invenexsolutions.com">hello@invenexsolutions.com</a>.
+      </p>
+    ),
+  },
+];
+
 export default function PrivacyPage() {
   return (
-    <section className="pt-32 pb-24" aria-labelledby="privacy-title">
-      <div className="container mx-auto px-6 max-w-3xl">
-        <h1
+    <WorkPage id="privacy">
+      <div className="cr-small">
+        <PageHead
           id="privacy-title"
-          className="text-4xl md:text-5xl font-bold mb-8"
-        >
-          Privacy Policy
-        </h1>
-        <div className="prose prose-invert prose-gray max-w-none space-y-6 text-foreground-muted">
-          <p>
-            <strong className="text-foreground">Last updated:</strong> February
-            2026
-          </p>
-
-          <h2 className="text-xl font-semibold text-foreground mt-8">
-            1. Information We Collect
-          </h2>
-          <p>
-            We collect information you provide directly when you use our contact
-            forms, subscribe to newsletters, or communicate with us. This may
-            include your name, email address, phone number, and project details.
-          </p>
-
-          <h2 className="text-xl font-semibold text-foreground mt-8">
-            2. How We Use Your Information
-          </h2>
-          <p>
-            We use the information we collect to respond to your inquiries,
-            provide our services, improve our website, and communicate updates
-            about our services.
-          </p>
-
-          <h2 className="text-xl font-semibold text-foreground mt-8">
-            3. Data Protection
-          </h2>
-          <p>
-            We implement appropriate technical and organizational measures to
-            protect your personal data against unauthorized access, alteration,
-            disclosure, or destruction.
-          </p>
-
-          <h2 className="text-xl font-semibold text-foreground mt-8">
-            4. Contact Us
-          </h2>
-          <p>
-            If you have questions about this Privacy Policy, please contact us
-            at{" "}
-            <a
-              href="mailto:hello@invenexsolutions.com"
-              className="text-coral-500 hover:text-coral-400 transition-colors"
-            >
-              hello@invenexsolutions.com
-            </a>
-            .
-          </p>
-        </div>
+          eyebrow="Legal"
+          title="Privacy Policy"
+          lede={
+            <>
+              <strong>Last updated:</strong> February 2026
+            </>
+          }
+        />
+        <LegalDoc sections={SECTIONS} label="Privacy Policy" />
       </div>
-    </section>
+    </WorkPage>
   );
 }

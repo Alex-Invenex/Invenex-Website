@@ -2,6 +2,7 @@ import { generatePageMetadata } from '@/lib/metadata'
 import { getCurrency } from '@/lib/get-currency'
 import { CurrencyProvider } from '@/components/providers/currency-provider'
 import { BlueprintClient } from './blueprint-client'
+import { WorkPage } from '@/components/v2/work/work-page'
 
 export const metadata = generatePageMetadata({
   title: 'The Blueprint',
@@ -22,7 +23,9 @@ export default async function BlueprintPage() {
 
   return (
     <CurrencyProvider initialCurrency={currency}>
-      <BlueprintClient />
+      <WorkPage id="blueprint">
+        <BlueprintClient />
+      </WorkPage>
     </CurrencyProvider>
   )
 }

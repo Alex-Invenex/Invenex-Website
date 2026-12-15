@@ -121,9 +121,9 @@ export function AboutClient() {
             </div>
             <p className="lede">No account managers in between. The founders run every project themselves.</p>
           </div>
-          <div className="team">
+          <div className="team" data-testid="team-grid">
             {TEAM.map((m) => (
-              <figure className="tm rv" key={m.name}>
+              <figure className="tm rv" key={m.name} data-testid="team-member-card">
                 <div className="ph-img">
                   <Image src={m.image} alt={`${m.name}, ${m.role} at Invenex Solutions`} fill sizes="(max-width: 760px) 50vw, 25vw" />
                 </div>

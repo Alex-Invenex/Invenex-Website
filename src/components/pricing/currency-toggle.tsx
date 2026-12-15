@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { CURRENCIES, type Currency } from "@/lib/currency";
 import { useCurrency } from "@/components/providers/currency-provider";
@@ -13,31 +14,36 @@ const CURRENCY_LABELS: Record<Currency, string> = {
 // Note: stored-choice-beats-initial and corrupt-value-falls-back are both
 // guaranteed by `CurrencyProvider`'s own mount-time reconciliation effect,
 // which runs regardless of whether a toggle is mounted anywhere in the tree.
-// Duplicating that reconciliation here would just be a second, redundant
-// policy racing the provider's -- the toggle only needs to read and write
-// context.
-export function CurrencyToggle({ className }: { className?: string }) {
+// The toggle only reads and writes context.
+//
+// Dec 2026 redesign: a white segmented switch. The ink pill slides between the
+// three options; it is decorative, `aria-pressed` is what assistive tech uses.
+// Styles live in v2-products.css (.pc-cur / .pc-seg).
+export function CurrencyToggle({
+  className,
+  label = "Prices in",
+}: {
+  className?: string;
+  /** Short words before the switch; pass "" to hide them. */
+  label?: string;
+}) {
   const { currency, setCurrency } = useCurrency();
   const activeIndex = Math.max(0, CURRENCIES.indexOf(currency));
 
   return (
-    <div className={cn("flex items-center gap-3", className)}>
-      <span className="font-mono text-body-sm text-foreground-muted">
-        Showing prices in
-      </span>
+    <div className={cn("pc-cur", className)}>
+      {label && (
+        <span className="pc-cur-l" aria-hidden="true">
+          {label}
+        </span>
+      )}
       <div
         role="group"
         aria-label="Currency"
-        className="pr-seg border border-white/10 bg-surface-overlay"
+        className="pc-seg"
+        style={{ "--i": activeIndex } as CSSProperties}
       >
-        {/* The active state is a pill that slides between the three options,
-            so the toggle reads as one control rather than three buttons. It
-            is decorative: `aria-pressed` below is what assistive tech uses. */}
-        <span
-          aria-hidden="true"
-          className="pr-seg-pill"
-          style={{ transform: `translateX(${activeIndex * 100}%)` }}
-        />
+        <span aria-hidden="true" className="pc-seg-pill" />
         {CURRENCIES.map((c) => {
           const active = c === currency;
           return (
@@ -46,13 +52,7 @@ export function CurrencyToggle({ className }: { className?: string }) {
               type="button"
               aria-pressed={active}
               onClick={() => setCurrency(c)}
-              className={cn(
-                "relative z-10 rounded-full px-3 py-1.5 font-mono text-body-sm font-medium transition-colors duration-normal",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                active
-                  ? "text-white"
-                  : "text-foreground-muted hover:text-foreground"
-              )}
+              className={active ? "on" : undefined}
             >
               {CURRENCY_LABELS[c]}
             </button>

@@ -117,19 +117,12 @@ export function CostOfDelayCalculator({
   }
 
   return (
-    <div
-      className={cn(
-        "glass grid gap-6 rounded-2xl border border-white/10 p-5 md:p-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10",
-        className
-      )}
-    >
+    <div className={cn("pc-cod", className)}>
       {/* ── Inputs ──────────────────────────────────────── */}
-      <div>
-        <h3 className="pr-display text-h5 font-medium text-foreground">
-          What is your current site costing you?
-        </h3>
+      <div className="pc-cod-in">
+        <h3>What is your current site costing you?</h3>
 
-        <div className="mt-5 flex flex-col gap-5">
+        <div className="pc-cod-fields">
           {/* Explicit ids: a derived id would change every time the currency
               unit changes and break the label/field association mid-session. */}
           <Field
@@ -172,24 +165,19 @@ export function CostOfDelayCalculator({
       </div>
 
       {/* ── Output ──────────────────────────────────────── */}
-      <div className="flex flex-col justify-center rounded-2xl border border-coral-500/25 bg-coral-500/[0.04] p-5 md:p-6">
-        <p className="pr-eyebrow font-mono uppercase text-foreground-muted">
-          The monthly gap
-        </p>
+      <div className="pc-cod-out">
+        <p className="pc-cod-l">The monthly gap</p>
 
         {gap !== null ? (
-          <p
-            data-testid="cod-output"
-            className="mt-4 text-body-lg leading-relaxed text-foreground"
-          >
+          <p data-testid="cod-output" className="pc-cod-say">
             {gap > 0 ? (
               <>
                 Your site may be leaving approximately{" "}
-                <strong className="font-normal text-coral-500">
+                <strong>
                   <span
                     ref={gapRef}
                     data-count-final={gapText}
-                    className="pr-display block text-h3 font-light leading-none"
+                    className="pc-cod-n"
                   >
                     {gapText}
                   </span>{" "}
@@ -206,20 +194,15 @@ export function CostOfDelayCalculator({
             )}
           </p>
         ) : (
-          <div className="mt-4">
-            <span
-              aria-hidden="true"
-              className="pr-display block text-h3 font-light leading-none text-foreground-subtle/40"
-            >
+          <div className="pc-cod-say">
+            <span aria-hidden="true" className="pc-cod-n dim">
               &mdash;
             </span>
-            <p className="mt-3 text-body-lg leading-relaxed text-foreground-subtle">
-              Put your three numbers in and the estimate appears here.
-            </p>
+            <p>Put your three numbers in and the estimate appears here.</p>
           </div>
         )}
 
-        <p className="mt-6 border-t border-white/10 pt-4 text-body-sm text-foreground-subtle">
+        <p className="pc-cod-fine">
           3% is a general benchmark for e-commerce and lead-generation sites.
           Your industry may differ. This is an estimate to think with, not a
           promise.
@@ -264,16 +247,11 @@ function Field({
   const fill = slider ? (sliderValue / slider.max) * 100 : 0;
 
   return (
-    <div>
+    <div className="pc-fld">
       {/* Never wraps: on a 375px screen a wrapped number field reads as an
           empty pill floating under a sentence. */}
-      <div className="flex items-center gap-4">
-        <label
-          htmlFor={id}
-          className="min-w-0 flex-1 text-body-sm font-medium leading-snug text-foreground"
-        >
-          {label}
-        </label>
+      <div className="pc-fld-row">
+        <label htmlFor={id}>{label}</label>
         <input
           id={id}
           type="number"
@@ -283,10 +261,6 @@ function Field({
           value={value}
           placeholder={placeholder}
           onChange={onChange}
-          className={cn(
-            "w-24 shrink-0 rounded-lg border border-border bg-background-secondary px-3 py-2 text-right text-body font-medium text-foreground placeholder:text-foreground-subtle",
-            "transition-colors duration-normal focus:border-coral-500 focus:outline-none focus:ring-2 focus:ring-coral-500/30"
-          )}
         />
       </div>
 
@@ -299,14 +273,12 @@ function Field({
           step={slider.step}
           value={sliderValue}
           onChange={onChange}
-          className="pr-range mt-1 w-full"
-          style={{ "--pr-fill": `${fill}%` } as CSSProperties}
+          className="pc-range"
+          style={{ "--fill": `${fill}%` } as CSSProperties}
         />
       )}
 
-      {hint && (
-        <p className="mt-1 pr-item text-foreground-subtle">{hint}</p>
-      )}
+      {hint && <p className="pc-fld-hint">{hint}</p>}
     </div>
   );
 }
