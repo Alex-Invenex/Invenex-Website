@@ -379,51 +379,6 @@ export const WORK_CASES: WorkCase[] = [
       "/portfolio/emergence-2.webp"
     ],
     "feat": false
-  },
-  {
-    "key": "qbyrayeesa",
-    "slug": "q-by-rayeesa",
-    "name": "Q by Rayeesa",
-    "what": "Ethnic fashion store",
-    "url": "https://qbyrayeesa.com",
-    "type": "shop",
-    "label": "Fashion store",
-    "bg": "#C0D4D0",
-    "dark": false,
-    "full": true,
-    "excerpt": "Fashion and lifestyle e-commerce boutique with elegant product displays and seamless shopping experience.",
-    "challenge": "Q by Rayeesa, a luxury fashion boutique, needed an e-commerce platform that would provide a premium shopping experience matching the quality of their products. They required features like size guides, wishlist functionality, and a loyalty program.",
-    "solution": "We created a visually stunning e-commerce site with high-quality product photography, detailed size guides, and a personalized shopping experience. The platform includes a loyalty program, wishlist, and seamless integration with Instagram for shoppable posts.",
-    "results": [
-      {
-        "metric": "180%",
-        "label": "Revenue Increase"
-      },
-      {
-        "metric": "65%",
-        "label": "Mobile Sales"
-      },
-      {
-        "metric": "4.8/5",
-        "label": "Customer Rating"
-      }
-    ],
-    "tech": [
-      "Shopify",
-      "Liquid",
-      "JavaScript",
-      "Klaviyo"
-    ],
-    "gallery": [
-      "/portfolio/qbyrayeesa.webp",
-      "/portfolio/qbyrayeesa-2.webp"
-    ],
-    "quote": {
-      "quote": "Invenex understood our brand vision perfectly. The online store they created is as luxurious as our physical boutique.",
-      "author": "Rayeesa Absal",
-      "role": "Founder, Q by Rayeesa"
-    },
-    "feat": false
   }
 ]
 

@@ -64,7 +64,7 @@ const SERVICES = [
 const BRANDS = ['cooltech', 'lamirage', 'grabtogo', 'ziera']
 
 const STATS = [
-  { b: '13', span: 'Client projects live in India and the UAE' },
+  { b: '12', span: 'Client projects live in India and the UAE' },
   { b: '12', span: 'Five-star reviews on Google' },
   { b: '2', span: 'Products of our own, CaterFlow and NeemChat' },
   { b: '2024', span: 'The year the studio opened in Kerala' },
@@ -175,7 +175,7 @@ export function ProfileClient() {
               </h2>
             </div>
             <SmartLink className="btn btn-line" href="/portfolio">
-              See all 13 projects <ArrowIcon />
+              See all 12 projects <ArrowIcon />
             </SmartLink>
           </div>
           <div className="cr-brands">

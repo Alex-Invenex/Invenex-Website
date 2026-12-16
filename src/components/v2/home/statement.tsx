@@ -12,7 +12,7 @@ import { useGSAP } from '@gsap/react'
 const TEXT =
   'We design, build and look after websites, online stores and apps for businesses across India and the UAE, from the first sketch to years after launch.'
 const FACTS = [
-  { b: '13', span: 'Client projects live, from villa stays to marine stores' },
+  { b: '12', span: 'Client projects live, from villa stays to marine stores' },
   { b: 'India + UAE', span: 'Kerala base, clients from Thrissur to Dubai and Sharjah' },
   { b: 'One team', span: 'Design, code and support under one roof, start to finish' },
 ]

@@ -23,7 +23,7 @@ import { getJobListings } from '@/lib/jobs'
 
 const jobs = getJobListings()
 
-const SHOTS = ['belljem', 'rootmade', 'alshahama', 'ahazz', 'sebans', 'grabtogo', 'qbyrayeesa']
+const SHOTS = ['belljem', 'rootmade', 'alshahama', 'ahazz', 'sebans', 'grabtogo', 'lamirage']
 
 const BENEFITS = [
   { title: 'Modern Tech Stack', text: 'Work with Next.js, TypeScript, React, and more.' },
@@ -128,7 +128,7 @@ export function CareersClient() {
               <span>Open roles right now</span>
             </div>
             <div>
-              <b>13</b>
+              <b>12</b>
               <span>Client projects live in India and the UAE</span>
             </div>
             <div>

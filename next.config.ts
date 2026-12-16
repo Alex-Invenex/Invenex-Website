@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
       },
       {
         // OnMyWay, Auto Assist and Ginger Designs were taken off the site (Dec 2026)
-        source: "/portfolio/:slug(onmyway-ai|aa-rentacar|ginger-designs)",
+        source: "/portfolio/:slug(onmyway-ai|aa-rentacar|ginger-designs|q-by-rayeesa)",
         destination: "/portfolio",
         permanent: true,
       },

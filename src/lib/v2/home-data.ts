@@ -148,14 +148,6 @@ export const WORK: WorkItem[] = [
     "url": "https://emergence.ae",
     "type": "web",
     "label": "Services"
-  },
-  {
-    "key": "qbyrayeesa",
-    "name": "Q by Rayeesa",
-    "what": "Ethnic fashion store",
-    "url": "https://qbyrayeesa.com",
-    "type": "shop",
-    "label": "Fashion store"
   }
 ]
 
@@ -348,12 +340,6 @@ export const VOICES = [
     "quote": "Invenex transformed our digital presence. The new website perfectly captures our brand identity and has significantly improved our lead generation.",
     "name": "Mathews Jacob",
     "company": "CoolTech International"
-  },
-  {
-    "key": "qbyrayeesa",
-    "quote": "Invenex understood our brand vision perfectly. The online store they created is as luxurious as our physical boutique.",
-    "name": "Rayeesa Absal",
-    "company": "Q by Rayeesa"
   }
 ] as const
 

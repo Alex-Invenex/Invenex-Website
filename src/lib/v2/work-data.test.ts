@@ -4,12 +4,12 @@ import { WORK_CASES, caseByKey, caseBySlug, nextCase, heroShot } from './work-da
 import { WORK, VOICES } from './home-data'
 
 const SHORT = ['belljem','rootmade','sebans','lamirage','cooltech','babbage']
-const QUOTED = ['grabtogo','lamirage','cooltech','qbyrayeesa']
+const QUOTED = ['grabtogo','lamirage','cooltech']
 
-test('13 cases in homepage order, unique slugs, none of the removed projects', () => {
+test('12 cases in homepage order, unique slugs, none of the removed projects', () => {
   expect(WORK_CASES.map(c => c.key)).toEqual(WORK.map(w => w.key))
-  expect(new Set(WORK_CASES.map(c => c.slug)).size).toBe(13)
-  for (const s of ['easemyfly', 'onmyway-ai', 'aa-rentacar', 'ginger-designs']) expect(caseBySlug(s)).toBeUndefined()
+  expect(new Set(WORK_CASES.map(c => c.slug)).size).toBe(12)
+  for (const s of ['easemyfly', 'onmyway-ai', 'aa-rentacar', 'ginger-designs', 'q-by-rayeesa']) expect(caseBySlug(s)).toBeUndefined()
 })
 test('the six short pages carry no old case text', () => {
   for (const c of WORK_CASES) {
@@ -28,7 +28,7 @@ test('quotes only where approved, word for word with the homepage', () => {
   }
 })
 test('next wraps, and every picture exists on disk', () => {
-  expect(nextCase('q-by-rayeesa').key).toBe('belljem')
+  expect(nextCase(WORK_CASES[WORK_CASES.length - 1].slug).key).toBe(WORK_CASES[0].key)
   for (const c of WORK_CASES) for (const p of [heroShot(c), `/home/work/${c.key}-s.jpg`, ...c.gallery]) expect(existsSync('public' + p)).toBe(true)
 })
 test('every case has an excerpt, Sebans exactly as approved', () => {

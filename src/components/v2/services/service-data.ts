@@ -200,8 +200,8 @@ export const SERVICE_PICS: Record<ServiceSlug, { head: Pic[]; work: string[] }> 
     work: [],
   },
   ecommerce: {
-    head: [{ src: '/home/stage/qbyrayeesa.jpg', alt: 'The Q by Rayeesa fashion store on a laptop', w: 2400, h: 1500, name: 'Q by Rayeesa', label: 'Fashion store', href: '/portfolio/q-by-rayeesa' }],
-    work: ['rootmade', 'alshahama', 'ziera'],
+    head: [{ src: '/home/stage/rootmade.jpg', alt: 'The Rootmade spice store on a phone in a hand', w: 2400, h: 1500, name: 'Rootmade', label: 'Spice store', href: '/portfolio/rootmade' }],
+    work: ['alshahama', 'ziera'],
   },
   'social-media': { head: [], work: [] },
   'digital-strategy': { head: [], work: [] },
