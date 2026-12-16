@@ -191,12 +191,11 @@ export const SERVICE_PICS: Record<ServiceSlug, { head: Pic[]; work: string[] }> 
   },
   'web-development': {
     head: [{ src: '/home/stage/belljem.jpg', alt: 'The Belljem Homes website on a laptop and a phone', w: 2360, h: 1320, name: 'Belljem Homes', label: 'Villa stays', href: '/portfolio/belljem-homes' }],
-    work: ['ahazz', 'sebans', 'aarentacar', 'ginger'],
+    work: ['ahazz', 'sebans', 'lamirage', 'cooltech'],
   },
   'mobile-development': {
     head: [
       { src: '/home/work/grabtogo.jpg', alt: 'The GrabToGo app on two phones', w: 1600, h: 1000, name: 'GrabToGo', label: 'Deals app', href: '/portfolio/grabtogo' },
-      { src: '/home/work/onmyway.jpg', alt: 'The OnMyWay car wash app on two phones', w: 1600, h: 1000, name: 'OnMyWay', label: 'Car wash app', href: '/portfolio/onmyway-ai' },
     ],
     work: [],
   },

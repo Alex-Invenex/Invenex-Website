@@ -10,9 +10,9 @@ describe('home data', () => {
     expect(GOOGLE_REVIEWS.length).toBe(5)
     expect(GOOGLE_RATING).toEqual({ score: 5, count: 12, url: 'https://maps.google.com/?cid=18255033184029148284' })
   })
-  it('has five testimonials and sixteen projects', () => {
-    expect(VOICES.length).toBe(5)
-    expect(WORK.length).toBe(16)
+  it('has four testimonials and thirteen projects', () => {
+    expect(VOICES.length).toBe(4)
+    expect(WORK.length).toBe(13)
   })
   it('shows no prices anywhere', () => {
     expect(JSON.stringify(data)).not.toMatch(/₹|AED|\$\d/)

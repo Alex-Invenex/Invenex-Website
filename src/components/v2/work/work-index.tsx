@@ -14,12 +14,12 @@ import { TYPE_FILTER, WORK_CASES, type WorkCase, type WorkType } from '@/lib/v2/
 /*
  * The /portfolio index, after two references the owner picked (Dec 2026):
  *   head   Lusion: "Work" across the full width with the project count beside it
- *   reel   Exo Ape: four featured projects, each filling the screen in its client colour;
+ *   reel   Exo Ape: three featured projects, each filling the screen in its client colour;
  *          each one slides up over the last (CSS sticky, no scroll-jacking)
- *   cards  Lusion: the other twelve as big rounded cards, with the type filters
+ *   cards  Lusion: the other ten as big rounded cards, with the type filters
  */
 
-const REEL_KEYS = ['belljem', 'lamirage', 'aarentacar', 'qbyrayeesa']
+const REEL_KEYS = ['belljem', 'lamirage', 'qbyrayeesa']
 const REEL = REEL_KEYS.map((k) => WORK_CASES.find((c) => c.key === k)!)
 const REST = WORK_CASES.filter((c) => !REEL_KEYS.includes(c.key))
 
@@ -250,7 +250,7 @@ export function WorkIndex() {
               <ArrowIcon />
             </div>
           </div>
-          <p className="wk-lede">Sixteen websites, online stores and apps for businesses in India and the UAE, made by our team in Kochi. Open any of them to see what we built.</p>
+          <p className="wk-lede">Thirteen websites, online stores and apps for businesses in India and the UAE, made by our team in Kochi. Open any of them to see what we built.</p>
         </div>
       </section>
 

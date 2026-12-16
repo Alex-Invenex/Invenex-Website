@@ -18,7 +18,7 @@ import { ArrowIcon } from '@/components/v2/icons'
 
 const STATS = [
   { b: '2024', span: 'The year the studio opened in Kerala' },
-  { b: '16', span: 'Client projects live in India and the UAE' },
+  { b: '13', span: 'Client projects live in India and the UAE' },
   { b: '2', span: 'Products of our own, CaterFlow and NeemChat' },
   { b: '4', span: 'Founders, all of them on client work' },
 ]

@@ -121,7 +121,7 @@ export function Featured() {
                   </div>
                 </div>
                 <div className="vis">
-                  <Image src={`/home/feat/${f.key}.jpg`} alt={`${w.name} website on a laptop and a phone`} width={1600} height={895} sizes="(max-width: 900px) 100vw, 84vw" />
+                  <Image src={`/home/feat/${f.key}.jpg`} alt={`${w.name} on a device in a studio shot`} width={1600} height={895} sizes="(max-width: 900px) 100vw, 84vw" />
                 </div>
               </article>
             )

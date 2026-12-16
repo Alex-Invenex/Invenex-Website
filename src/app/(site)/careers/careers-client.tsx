@@ -128,7 +128,7 @@ export function CareersClient() {
               <span>Open roles right now</span>
             </div>
             <div>
-              <b>16</b>
+              <b>13</b>
               <span>Client projects live in India and the UAE</span>
             </div>
             <div>

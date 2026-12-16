@@ -282,65 +282,6 @@ export const WORK_CASES: WorkCase[] = [
     "feat": false
   },
   {
-    "key": "onmyway",
-    "slug": "onmyway-ai",
-    "name": "OnMyWay",
-    "what": "Mobile car wash app · UAE",
-    "url": "https://onmyway.ai",
-    "type": "app",
-    "label": "Car wash app",
-    "bg": "#293565",
-    "dark": true,
-    "full": false,
-    "excerpt": "The app for OnMyWay, a mobile car wash service in the UAE.",
-    "gallery": [
-      "/portfolio/onmyway-ai.webp",
-      "/portfolio/onmyway-2.webp"
-    ],
-    "feat": false
-  },
-  {
-    "key": "aarentacar",
-    "slug": "aa-rentacar",
-    "name": "Auto Assist",
-    "what": "Car rental and limousine · Dubai",
-    "url": "https://aa-rentacar.com",
-    "type": "web",
-    "label": "Car rental",
-    "bg": "#15181D",
-    "dark": true,
-    "full": true,
-    "excerpt": "Car rental booking platform with vehicle catalog, availability calendar, and online reservation system.",
-    "challenge": "Auto Assist needed a booking platform that could display real-time vehicle availability, handle complex pricing rules based on duration and season, and provide a seamless reservation experience across devices.",
-    "solution": "We built a comprehensive car rental platform with an interactive vehicle gallery, real-time availability calendar, and dynamic pricing engine. The booking system supports add-ons like insurance and GPS, and integrates with their fleet management software.",
-    "results": [
-      {
-        "metric": "80%",
-        "label": "Online Bookings"
-      },
-      {
-        "metric": "50%",
-        "label": "Less Phone Calls"
-      },
-      {
-        "metric": "35%",
-        "label": "Revenue Growth"
-      }
-    ],
-    "tech": [
-      "Next.js",
-      "Node.js",
-      "PostgreSQL",
-      "Stripe",
-      "Google Maps API"
-    ],
-    "gallery": [
-      "/portfolio/aa-rentacar.webp",
-      "/portfolio/aa-rentacar-2.webp"
-    ],
-    "feat": true
-  },
-  {
     "key": "molvexa",
     "slug": "molvexa",
     "name": "Molvexa",
@@ -437,51 +378,6 @@ export const WORK_CASES: WorkCase[] = [
       "/portfolio/emergence.webp",
       "/portfolio/emergence-2.webp"
     ],
-    "feat": false
-  },
-  {
-    "key": "ginger",
-    "slug": "ginger-designs",
-    "name": "Ginger Designs",
-    "what": "Interior design · Dubai",
-    "url": "https://gingerdesigns.ae",
-    "type": "web",
-    "label": "Interiors",
-    "bg": "#D3CCC3",
-    "dark": false,
-    "full": true,
-    "excerpt": "Creative agency website showcasing interior design and branding services in the UAE market.",
-    "challenge": "Ginger Designs' portfolio didn't match the luxury and elegance of the interior design work it was meant to sell, and it wasn't landing with the high-end UAE clients they wanted to attract.",
-    "solution": "An immersive, full-screen project gallery with a minimalist layout that lets the work speak for itself, backed by a custom CMS for easy updates and a refined inquiry form for lead capture.",
-    "results": [
-      {
-        "metric": "120%",
-        "label": "More Inquiries"
-      },
-      {
-        "metric": "4.5min",
-        "label": "Avg. Session Duration"
-      },
-      {
-        "metric": "45%",
-        "label": "Increase in Leads"
-      }
-    ],
-    "tech": [
-      "Next.js",
-      "Tailwind CSS",
-      "Sanity CMS",
-      "GSAP"
-    ],
-    "gallery": [
-      "/portfolio/ginger-designs.webp",
-      "/portfolio/ginger-designs-2.webp"
-    ],
-    "quote": {
-      "quote": "The website Invenex built for us is a work of art. It perfectly showcases our design aesthetic and has helped us attract premium clients.",
-      "author": "Gayannas Merlaz",
-      "role": "Founder, Ginger Designs"
-    },
     "feat": false
   },
   {

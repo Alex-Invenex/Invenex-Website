@@ -3,15 +3,15 @@ import { existsSync } from 'node:fs'
 import { WORK_CASES, caseByKey, caseBySlug, nextCase, heroShot } from './work-data'
 import { WORK, VOICES } from './home-data'
 
-const SHORT = ['belljem','rootmade','sebans','lamirage','cooltech','onmyway','babbage']
-const QUOTED = ['grabtogo','lamirage','cooltech','ginger','qbyrayeesa']
+const SHORT = ['belljem','rootmade','sebans','lamirage','cooltech','babbage']
+const QUOTED = ['grabtogo','lamirage','cooltech','qbyrayeesa']
 
-test('16 cases in homepage order, unique slugs, no EaseMyFly', () => {
+test('13 cases in homepage order, unique slugs, none of the removed projects', () => {
   expect(WORK_CASES.map(c => c.key)).toEqual(WORK.map(w => w.key))
-  expect(new Set(WORK_CASES.map(c => c.slug)).size).toBe(16)
-  expect(caseBySlug('easemyfly')).toBeUndefined()
+  expect(new Set(WORK_CASES.map(c => c.slug)).size).toBe(13)
+  for (const s of ['easemyfly', 'onmyway-ai', 'aa-rentacar', 'ginger-designs']) expect(caseBySlug(s)).toBeUndefined()
 })
-test('the seven short pages carry no old case text', () => {
+test('the six short pages carry no old case text', () => {
   for (const c of WORK_CASES) {
     expect(c.full).toBe(!SHORT.includes(c.key))
     if (!c.full) expect([c.challenge, c.solution, c.results, c.tech]).toEqual([undefined, undefined, undefined, undefined])

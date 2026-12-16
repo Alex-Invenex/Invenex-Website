@@ -100,7 +100,7 @@ export function ServicesClient() {
           </>
         }
       >
-        <StudioFan keys={['sebans', 'rootmade', 'grabtogo', 'ziera', 'aarentacar']} label="Client websites, stores and apps in studio shots" />
+        <StudioFan keys={['sebans', 'rootmade', 'grabtogo', 'ziera', 'alshahama']} label="Client websites, stores and apps in studio shots" />
         <div className="wrap" style={{ marginTop: 'clamp(24px,3vw,48px)' }}>
           <nav className="sv-jump" aria-label="Jump to a service">
             {SERVICES.map((s) => (

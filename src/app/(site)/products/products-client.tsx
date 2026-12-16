@@ -143,7 +143,7 @@ export function ProductsClient() {
         facts={[
           { b: '2', span: 'Products of our own, live and in use: CaterFlow and NeemChat' },
           { b: '1', span: 'More on the way: Invenex ERP, for catering and food service' },
-          { b: '16', span: 'Client projects live in India and the UAE, built by the same team' },
+          { b: '13', span: 'Client projects live in India and the UAE, built by the same team' },
         ]}
       />
 

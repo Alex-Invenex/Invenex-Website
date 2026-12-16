@@ -126,22 +126,6 @@ export const WORK: WorkItem[] = [
     "label": "Deals app"
   },
   {
-    "key": "onmyway",
-    "name": "OnMyWay",
-    "what": "Mobile car wash app · UAE",
-    "url": "https://onmyway.ai",
-    "type": "app",
-    "label": "Car wash app"
-  },
-  {
-    "key": "aarentacar",
-    "name": "Auto Assist",
-    "what": "Car rental and limousine · Dubai",
-    "url": "https://aa-rentacar.com",
-    "type": "web",
-    "label": "Car rental"
-  },
-  {
     "key": "molvexa",
     "name": "Molvexa",
     "what": "Mould design and engineering",
@@ -164,14 +148,6 @@ export const WORK: WorkItem[] = [
     "url": "https://emergence.ae",
     "type": "web",
     "label": "Services"
-  },
-  {
-    "key": "ginger",
-    "name": "Ginger Designs",
-    "what": "Interior design · Dubai",
-    "url": "https://gingerdesigns.ae",
-    "type": "web",
-    "label": "Interiors"
   },
   {
     "key": "qbyrayeesa",
@@ -200,9 +176,7 @@ export const CLIENT_WALL: string[] = [
   "ziera",
   "cooltech",
   "grabtogo",
-  "aarentacar",
-  "molvexa",
-  "ginger"
+  "molvexa"
 ]
 
 export const FEATURED = [
@@ -225,11 +199,11 @@ export const FEATURED = [
     "blurb": "An architecture studio in Dubai, where the projects do the talking."
   },
   {
-    "key": "aarentacar",
-    "bg": "#15181D",
+    "key": "alshahama",
+    "bg": "#0D3D85",
     "fg": "#FFFFFF",
-    "blurb": "Car rental and limousines in Dubai, with the whole fleet, prices and booking on one page."
-  }
+    "blurb": "A fishing and marine store in the UAE, with the whole catalogue online and ready to order."
+  },
 ] as const
 
 export const MEGA_SERVICES = [
@@ -374,12 +348,6 @@ export const VOICES = [
     "quote": "Invenex transformed our digital presence. The new website perfectly captures our brand identity and has significantly improved our lead generation.",
     "name": "Mathews Jacob",
     "company": "CoolTech International"
-  },
-  {
-    "key": "ginger",
-    "quote": "The website Invenex built for us is a work of art. It perfectly showcases our design aesthetic and has helped us attract premium clients.",
-    "name": "Gayannas Merlaz",
-    "company": "Ginger Designs"
   },
   {
     "key": "qbyrayeesa",
