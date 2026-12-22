@@ -32,11 +32,10 @@ test.describe('Homepage', () => {
 
   test('has every section in order', async ({ page }) => {
     const ids = await page.locator('.v2-page section[id]').evaluateAll((els) => els.map((e) => e.id));
-    expect(ids).toEqual(['pin', 'featured', 'work', 'services', 'products', 'process', 'voices', 'reviews', 'reels', 'contact']);
+    expect(ids).toEqual(['pin', 'work', 'services', 'products', 'process', 'voices', 'reviews', 'reels', 'contact']);
     for (const name of [
-      'Featured projects',
-      'More work for teams in India and the UAE.',
-      'Four things, done properly.',
+      'Selected work',
+      'What we do',
       'We build our own software too.',
       'From first call to launch day, and after.',
       'In their own words.',
@@ -44,7 +43,7 @@ test.describe('Homepage', () => {
       'Short films from the studio.',
       'Have a project in mind? Tell us about it.',
     ]) {
-      await expect(page.getByRole('heading', { level: 2, name })).toHaveCount(1);
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toHaveCount(1);
     }
   });
 

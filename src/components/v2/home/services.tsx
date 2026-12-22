@@ -1,98 +1,119 @@
 'use client'
 
 import Image from 'next/image'
-import { SmartLink } from '../smart-link'
-import { useRef } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ONGOING, SERVICES } from '@/lib/v2/home-data'
 import { ArrowIcon } from '../icons'
+import { SmartLink } from '../smart-link'
 
 /*
- * Four services, each with a studio render in an evenly rounded frame.
- * Cards rise as they enter, each picture unmasks from the bottom and settles
- * from a slight zoom; on a mouse, cards tilt toward the pointer.
+ * What we do: four giant names, one active at a time, with a picture and a line
+ * of text that follow it. Wide screens hold the section and step through the
+ * names with the scroll (or the pointer). Phones run through them once by
+ * themselves; a tap picks a name, and a tap on the active name opens it.
  */
-const R = '26px'
+const PHONE = '(max-width: 760px)'
 
 export function Services() {
   const ref = useRef<HTMLElement>(null)
+  // the outgoing picture stays under the incoming one while it wipes in
+  const [{ on, was }, setActive] = useState({ on: 0, was: -1 })
+  const [touched, setTouched] = useState(false)
+  // pictures that are clipped away never count as visible, so load them all as the section nears
+  const [near, setNear] = useState(false)
+  const pick = (i: number) => setActive((s) => (s.on === i ? s : { on: i, was: s.on }))
+
   useGSAP(
     () => {
       gsap.registerPlugin(ScrollTrigger)
-      const E = 'expo.out'
+      ScrollTrigger.create({ trigger: ref.current, start: 'top 250%', once: true, onEnter: () => setNear(true) })
       const mm = gsap.matchMedia()
-      mm.add({ motion: '(prefers-reduced-motion: no-preference)', fine: '(hover:hover) and (pointer:fine)' }, (ctx) => {
-        const { motion, fine } = ctx.conditions as { motion: boolean; fine: boolean }
-        if (!motion) return
-        gsap.set('.sc', { opacity: 0, y: 80 })
-        gsap.set('.sc .pic', { clipPath: `inset(100% 0% 0% 0% round ${R})` })
-        ScrollTrigger.batch('.sc', {
-          start: 'top 90%',
-          once: true,
-          onEnter: (b) =>
-            b.forEach((c, i) => {
-              const d = i * 0.11
-              gsap.to(c, { opacity: 1, y: 0, duration: 1.2, ease: E, delay: d })
-              gsap.to(c.querySelector('.pic'), { clipPath: `inset(0% 0% 0% 0% round ${R})`, duration: 1.4, ease: 'expo.inOut', delay: d + 0.1 })
-              gsap.from(c.querySelector('.pic img'), { scale: 1.35, duration: 1.8, ease: E, delay: d + 0.1, clearProps: 'transform' })
-            }),
+      mm.add('(min-width:761px)', () => {
+        let step = 0
+        ScrollTrigger.create({
+          trigger: '.svhold',
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (s) => {
+            const i = Math.min(SERVICES.length - 1, Math.floor(s.progress * SERVICES.length))
+            if (i !== step) pick((step = i))
+          },
         })
-        if (fine)
-          gsap.utils.toArray<HTMLElement>('.sc').forEach((c) => {
-            gsap.set(c, { transformPerspective: 1000 })
-            const rx = gsap.quickTo(c, 'rotationX', { duration: 0.7, ease: 'power3' })
-            const ry = gsap.quickTo(c, 'rotationY', { duration: 0.7, ease: 'power3' })
-            c.addEventListener('pointermove', (e) => {
-              const r = c.getBoundingClientRect()
-              ry(((e.clientX - r.left) / r.width - 0.5) * 7)
-              rx(-((e.clientY - r.top) / r.height - 0.5) * 7)
-            })
-            c.addEventListener('pointerleave', () => {
-              rx(0)
-              ry(0)
-            })
-          })
       })
       return () => mm.revert()
     },
     { scope: ref },
   )
+
+  // phones: one pass through the names while they are in view, ending on the first
+  useEffect(() => {
+    const pics = ref.current?.querySelector('.svpics')
+    if (!pics || touched || !window.matchMedia(PHONE).matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let seen = false
+    let turns = 0
+    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.5 })
+    io.observe(pics)
+    const timer = window.setInterval(() => {
+      if (!seen) return
+      turns += 1
+      pick(turns % SERVICES.length)
+      if (turns === SERVICES.length) window.clearInterval(timer)
+    }, 2800)
+    return () => {
+      io.disconnect()
+      window.clearInterval(timer)
+    }
+  }, [touched])
+
+  const tap = (e: MouseEvent, i: number) => {
+    if (!window.matchMedia(PHONE).matches) return
+    setTouched(true)
+    if (i === on) return
+    e.preventDefault()
+    pick(i)
+  }
+
   return (
-    <section ref={ref} className="blk" id="services" aria-labelledby="s-t" style={{ paddingTop: 0 }}>
-      <div className="wrap">
-        <div className="ph">
-          <div>
-            <p className="eyebrow">What we do</p>
-            <h2 className="disp" id="s-t">
-              Four things, done properly.
-            </h2>
-          </div>
-          <p className="lede">From a first website to a platform your whole business runs on, the same team designs it, builds it and looks after it.</p>
-        </div>
-        <div className="svc">
-          {SERVICES.map((s) => (
-            <SmartLink className="sc" href={s.href} key={s.title}>
-              <div className="pic">
-                <Image src={s.img} alt="" width={1000} height={800} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 25vw" />
-              </div>
-              <div className="body">
-                <small>{s.sub}</small>
-                <h3>{s.title}</h3>
-                <p>{s.blurb}</p>
-                <div className="tags">
-                  {s.tags.map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
+    <section ref={ref} className="sv" id="services" aria-labelledby="s-t">
+      <div className="svhold">
+        <div className="svpin wrap">
+          <div className="svl">
+            <h2 id="s-t">What we do</h2>
+            <ul className="svnames">
+              {SERVICES.map((s, i) => (
+                <li key={s.title}>
+                  <SmartLink href={s.href} className={i === on ? 'on' : undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && pick(i)} onFocus={(e) => e.currentTarget.matches(':focus-visible') && pick(i)} onClick={(e) => tap(e, i)}>
+                    <svg viewBox="0 0 24 21" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
+                      <path d="M1 10.5h21M13 1.5l9 9-9 9" />
+                    </svg>
+                    {s.title}
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+            <div className="svd" aria-live={touched ? 'polite' : 'off'}>
+              {SERVICES.map((s, i) => (
+                <div key={s.title} className={i === on ? 'on' : undefined}>
+                  <p>{s.blurb}</p>
+                  <SmartLink href={s.href}>See {s.title.toLowerCase()}</SmartLink>
                 </div>
-              </div>
-              <span className="go">
-                <ArrowIcon />
-              </span>
-            </SmartLink>
-          ))}
+              ))}
+            </div>
+          </div>
+          <div className="svpics">
+            {SERVICES.map((s, i) => (
+              <figure key={s.title} className={i === on ? 'on' : i === was ? 'was' : undefined} style={{ '--op': s.focus } as React.CSSProperties}>
+                <Image src={s.img} alt="" fill sizes="(max-width: 760px) 700px, 1400px" loading={near ? 'eager' : 'lazy'} />
+                <figcaption>{s.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
+      </div>
+      <div className="wrap">
         <div className="ongoing rv">
           <p>Ongoing, every month</p>
           <div>

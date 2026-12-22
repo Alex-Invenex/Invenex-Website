@@ -242,15 +242,15 @@ test.describe('Services Overview Page — restructure (Task 11)', () => {
   });
 });
 
-// Redesign (project 1): four build services as cards, the two monthly services
+// Redesign (project 1): four build services as giant names, the two monthly services
 // demoted to a compact "Ongoing" row. No prices on the homepage.
 test.describe('Homepage services — four build services, two ongoing', () => {
-  test('the cards hold exactly the 4 build services', async ({ page }) => {
+  test('the names are exactly the 4 build services', async ({ page }) => {
     await page.goto('/');
-    const cards = page.locator('#services .sc');
-    await expect(cards).toHaveCount(4);
-    await expect(page.locator('#services .svc')).not.toContainText('Social Media Marketing');
-    await expect(page.locator('#services .svc')).not.toContainText('Digital Strategy');
+    const names = page.locator('#services .svnames a');
+    await expect(names).toHaveCount(4);
+    await expect(page.locator('#services .svnames')).not.toContainText('Social Media Marketing');
+    await expect(page.locator('#services .svnames')).not.toContainText('Digital Strategy');
   });
 
   test('Social Media Marketing and Digital Strategy sit in the compact "Ongoing" row, without prices', async ({ page }) => {

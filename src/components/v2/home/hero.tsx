@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { TrustLine } from '../page/trust-line'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -157,6 +157,16 @@ export function Hero() {
     else window.scrollTo({ top: y, behavior: 'smooth' })
   }
 
+  // the work section fills the window, so it lands on its top edge instead of the
+  // nav offset Lenis gives other in-page links; touch keeps the native jump
+  const toWork = (e: MouseEvent) => {
+    const l = getLenis()
+    if (!l || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    e.stopPropagation()
+    l.scrollTo('#work')
+  }
+
   const w = workByKey(HERO_SETS[client].key)
 
   return (
@@ -183,7 +193,7 @@ export function Hero() {
               <a className="btn btn-pri" href="#contact">
                 Start a project
               </a>
-              <a className="btn btn-line" href="#work">
+              <a className="btn btn-line" href="#work" onClick={toWork}>
                 See our work
               </a>
             </div>

@@ -168,34 +168,22 @@ export const CLIENT_WALL: string[] = [
   "ziera",
   "cooltech",
   "grabtogo",
-  "molvexa"
+  "molvexa",
+  "babbage",
+  "emergence"
 ]
 
-export const FEATURED = [
-  {
-    "key": "belljem",
-    "bg": "#DBD1C3",
-    "fg": "#1A1612",
-    "blurb": "Private villa stays in Thrissur, booked online, with live dates and a stay that sells itself."
-  },
-  {
-    "key": "rootmade",
-    "bg": "#1F3525",
-    "fg": "#F4EFE4",
-    "blurb": "A spice store from Kerala, with every product, price and pack size ready for checkout."
-  },
-  {
-    "key": "ahazz",
-    "bg": "#CDD2D8",
-    "fg": "#0E141A",
-    "blurb": "An architecture studio in Dubai, where the projects do the talking."
-  },
-  {
-    "key": "alshahama",
-    "bg": "#0D3D85",
-    "fg": "#FFFFFF",
-    "blurb": "A fishing and marine store in the UAE, with the whole catalogue online and ready to order."
-  },
+/**
+ * Selected work, one project a screen. `width` widens the picture on large
+ * screens so the subject clears the text on the left; `focus` is the part of
+ * it a phone keeps in frame; `text` narrows the title where the subject sits close.
+ */
+export const SLIDES = [
+  { key: 'rootmade', bg: '#26170d', width: '100%', text: '46vw', focus: '62% 50%', w: 2200, h: 1237, alt: 'The Rootmade spice store on a phone held in one hand', blurb: 'A spice store from Kerala, with every product, price and pack size ready for checkout.' },
+  { key: 'alshahama', bg: '#262626', width: '100%', text: '46vw', focus: '71% 50%', w: 2400, h: 1350, alt: 'The Al Shahama Marine store on a phone lying on black and white paper', blurb: 'A fishing and marine store in the UAE, with the whole catalogue online and ready to order.' },
+  { key: 'belljem', bg: '#17130e', width: '116%', text: '30vw', focus: '52% 50%', w: 2400, h: 1600, alt: 'The Belljem Homes website on a tablet against a slatted wood wall', blurb: 'Private villa stays in Thrissur, booked online, with live dates and a stay that sells itself.' },
+  { key: 'lamirage', bg: '#17183a', width: '132%', text: '46vw', focus: '52% 50%', w: 1920, h: 818, alt: 'The lit entrance of the La Mirage venue at dusk', blurb: 'A wedding and events venue in Thrissur.' },
+  { key: 'ahazz', bg: '#173a86', width: '100%', text: '46vw', focus: '70% 50%', w: 1920, h: 1280, alt: 'The Museum of the Future in Dubai, from the Ahazz Designs website', blurb: 'An architecture studio in Dubai, where the projects do the talking.' },
 ] as const
 
 export const MEGA_SERVICES = [
@@ -226,58 +214,10 @@ export const MEGA_SERVICES = [
 ] as const
 
 export const SERVICES = [
-  {
-    "num": "01",
-    "title": "Platform Development",
-    "sub": "Enterprise SaaS",
-    "blurb": "The system your business runs on: bookings, orders, staff, payments and reports in one place.",
-    "tags": [
-      "Next.js",
-      "Node.js",
-      "PostgreSQL"
-    ],
-    "img": "/home/work/svc-caterflow.jpg",
-    "href": "/services/platform-development"
-  },
-  {
-    "num": "02",
-    "title": "Web Development",
-    "sub": "Next.js + React",
-    "blurb": "Custom websites and web applications built with Next.js, React and TypeScript. Fast, search-friendly, and designed to convert.",
-    "tags": [
-      "Next.js",
-      "React",
-      "TypeScript"
-    ],
-    "img": "/home/work/svc-belljem.jpg",
-    "href": "/services/web-development"
-  },
-  {
-    "num": "03",
-    "title": "Mobile Apps",
-    "sub": "iOS & Android",
-    "blurb": "Native and cross-platform apps for iOS and Android, with smooth, responsive interfaces.",
-    "tags": [
-      "React Native",
-      "iOS",
-      "Android"
-    ],
-    "img": "/home/work/svc-grabtogo.jpg",
-    "href": "/services/mobile-development"
-  },
-  {
-    "num": "04",
-    "title": "E-Commerce",
-    "sub": "Online stores",
-    "blurb": "End-to-end online stores and marketplaces, from product catalogue to checkout.",
-    "tags": [
-      "Shopify",
-      "WooCommerce",
-      "Stripe"
-    ],
-    "img": "/home/work/svc-rootmade.jpg",
-    "href": "/services/ecommerce"
-  }
+  { title: 'Platforms', blurb: 'The system your business runs on: bookings, orders, staff, payments and reports in one place.', img: '/home/services/neemchat.jpg', caption: 'NeemChat, our own product', focus: '54% 50%', href: '/services/platform-development' },
+  { title: 'Websites', blurb: 'Custom websites and web applications built with Next.js, React and TypeScript. Fast, search-friendly, and designed to convert.', img: '/home/services/emergence.jpg', caption: 'Emergence, Dubai', focus: '59% 50%', href: '/services/web-development' },
+  { title: 'Mobile apps', blurb: 'Native and cross-platform apps for iOS and Android, with smooth, responsive interfaces.', img: '/home/services/grabtogo.jpg', caption: 'GrabToGo, deals app', focus: '66% 50%', href: '/services/mobile-development' },
+  { title: 'Online stores', blurb: 'End-to-end online stores and marketplaces, from product catalogue to checkout.', img: '/home/services/ziera.jpg', caption: 'Ziera Inc, lighting store in Sharjah', focus: '62% 50%', href: '/services/ecommerce' },
 ] as const
 
 export const ONGOING = [

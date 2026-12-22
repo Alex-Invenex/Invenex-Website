@@ -8,8 +8,7 @@ import { useGSAP } from '@gsap/react'
 import { Hero } from './hero'
 import { ClientWall } from './client-wall'
 import { Statement } from './statement'
-import { Featured } from './featured'
-import { WorkRows } from './work-rows'
+import { WorkSlides } from './work-slides'
 import { Services } from './services'
 import { Products } from './products'
 import { Process } from './process'
@@ -93,7 +92,8 @@ export function HomePage() {
           // without telling Lenis, so its own idea of the position can be stale
           // a pinned section (Process) lands where its pin starts, so it shows centred from its first step
           const pin = ScrollTrigger.getAll().find((t) => t.pin === el)
-          const y = pin ? pin.start : el.getBoundingClientRect().top + window.scrollY - 90
+          // the full-screen sections fill the window from its top edge; the rest clear the nav
+          const y = pin ? pin.start : el.getBoundingClientRect().top + window.scrollY - (el.matches('.wslides,.sv') ? 0 : 90)
           const l = getLenis()
           if (l) l.scrollTo(y, { immediate: true, force: true })
           else window.scrollTo(0, y)
@@ -143,8 +143,7 @@ export function HomePage() {
       <Hero />
       <ClientWall />
       <Statement />
-      <Featured />
-      <WorkRows />
+      <WorkSlides />
       <Services />
       <Products />
       <Process />

@@ -103,7 +103,7 @@ test.describe('v2 frame across client-side navigation', () => {
     await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
     await page.locator('#services').scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
-    await page.locator('#services .sc').first().click()
+    await page.locator('#services .svnames a').first().click()
     await expect(page).toHaveURL(/\/services\/platform-development$/)
     await page.waitForTimeout(800)
     await expect(page.locator('#fx')).toHaveClass(/\bshow\b/)

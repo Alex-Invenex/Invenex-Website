@@ -12,8 +12,6 @@
   .v2 .ph{margin-bottom:24px}
 
   /* ---------- shared swipe row ---------- */
-  .v2 .feat .track,
-  .v2 .svc,
   .v2 .rvs,
   .v2 .prod,
   .v2 .icards,
@@ -23,9 +21,9 @@
     overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
     margin-inline:-20px;padding:2px 20px 6px;scroll-padding-inline:20px;scrollbar-width:none;
   }
-  .v2 .feat .track::-webkit-scrollbar,.v2 .svc::-webkit-scrollbar,.v2 .rvs::-webkit-scrollbar,.v2 .prod::-webkit-scrollbar,
+  .v2 .rvs::-webkit-scrollbar,.v2 .prod::-webkit-scrollbar,
   .v2 .icards::-webkit-scrollbar,.v2 .steps::-webkit-scrollbar,.v2 .sv-on::-webkit-scrollbar{display:none}
-  .v2 .feat .track>*,.v2 .svc>*,.v2 .rvs>*,.v2 .prod>*,.v2 .icards>*,.v2 .steps>*,.v2 .sv-on>*{
+  .v2 .rvs>*,.v2 .prod>*,.v2 .icards>*,.v2 .steps>*,.v2 .sv-on>*{
     flex:0 0 84%;min-width:0;scroll-snap-align:start;break-inside:auto;margin:0
   }
 
@@ -37,8 +35,6 @@
   .v2 .facts div{padding:14px 12px 12px;border-radius:16px}
   .v2 .facts b{font-size:22px}
   .v2 .facts span{margin-top:6px;font-size:12px;line-height:1.35}
-  /* featured projects: a swipe row of cards */
-  .v2 .feat .track{padding-top:4px}
   .v2 .pan{width:auto}
   .v2 .pan .vis{height:clamp(200px,56vw,320px)}
   /* products: keep the pitch and the button, drop the feature lists */

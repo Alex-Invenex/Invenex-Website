@@ -357,7 +357,7 @@ test.describe("Reduced Motion Support", () => {
     await expect(page.locator("#pre")).toBeHidden();
     expect(await page.locator(".v2-page section[id]").count()).toBeGreaterThan(5);
     // the contact block's chat bubbles are hidden on phones to keep the page short
-    for (const sel of ["#services .sc", "#names a", "#reviews .rv1", ...(isMobile ? [] : ["#contact .msg"])]) {
+    for (const sel of ["#services .svnames a", "#names a", "#reviews .rv1", ...(isMobile ? [] : ["#contact .msg"])]) {
       const el = page.locator(sel).first();
       await el.scrollIntoViewIfNeeded();
       await expect(el).toHaveCSS("opacity", "1");

@@ -22,7 +22,7 @@ export function Statement({
   text = TEXT,
   highlight = ['India', 'UAE'],
   facts = FACTS,
-  title = 'What we do',
+  title = 'About Invenex',
 }: {
   text?: string
   highlight?: string[]

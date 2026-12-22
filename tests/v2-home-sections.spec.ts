@@ -10,41 +10,73 @@ async function open(page: Page) {
 test.describe('v2 homepage, first half', () => {
   test('has the section headings from the approved design', async ({ page }) => {
     await open(page)
-    for (const h of ['Featured projects', 'More work for teams in India and the UAE.', 'Four things, done properly.']) {
-      await expect(page.getByRole('heading', { level: 2, name: h })).toHaveCount(1)
+    for (const h of ['Selected work', 'What we do']) {
+      await expect(page.getByRole('heading', { level: 2, name: h, exact: true })).toHaveCount(1)
     }
     await expect(page.locator('#names a')).toHaveCount(12)
   })
 
-  test('shows four featured projects, each linking to its project page', async ({ page }) => {
+  test('shows five projects, each linking to its project page', async ({ page }) => {
     await open(page)
-    const pans = page.locator('.pan')
-    await expect(pans).toHaveCount(4)
-    const urls = ['/portfolio/belljem-homes', '/portfolio/rootmade', '/portfolio/ahazz-designs', '/portfolio/aa-rentacar']
-    for (let i = 0; i < 4; i++) {
-      // the link stays hidden until its panel travels in, so find it by place, not by role
-      await expect(pans.nth(i).locator('.tx a')).toHaveAttribute('href', urls[i])
-      await expect(pans.nth(i).locator('.tx a')).toContainText('See the project')
-      await expect(pans.nth(i).locator('.tx a')).not.toHaveAttribute('target', /.*/)
+    const slides = page.locator('#work .wsl')
+    const urls = ['rootmade', 'alshahama-marine', 'belljem-homes', 'la-mirage', 'ahazz-designs']
+    await expect(slides).toHaveCount(urls.length)
+    for (let i = 0; i < urls.length; i++) {
+      // a slide stays hidden until it travels in, so find its link by place, not by role
+      await expect(slides.nth(i).locator('.txt a')).toHaveAttribute('href', `/portfolio/${urls[i]}`)
+    }
+    await expect(page.locator('#work .wtop a')).toHaveAttribute('href', '/portfolio')
+  })
+
+  test('scrolling brings each project over the last', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones get a swipe row')
+    await open(page)
+    const slides = page.locator('#work .wsl')
+    for (const i of [2, 4, 0]) {
+      await page.evaluate((i) => {
+        const r = document.querySelector<HTMLElement>('#work')!
+        window.scrollTo(0, r.getBoundingClientRect().top + scrollY + ((r.offsetHeight - innerHeight) * i) / 4)
+      }, i)
+      await expect(slides.nth(i)).toBeInViewport({ ratio: 0.98 })
+      for (let j = 0; j < 5; j++) if (j !== i) await expect(slides.nth(j)).toBeHidden()
     }
   })
 
-  test('work cards open the project pages while the client wall stays on live sites', async ({ page }) => {
+  test('the hero button lands with the first project filling the screen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones use the native jump')
     await open(page)
-    expect(await page.locator('.rows .c').first().getAttribute('href')).toMatch(/^\/portfolio\//)
+    await page.locator('#pin .copy').getByRole('link', { name: 'See our work' }).click()
+    await expect.poll(() => page.locator('#work').evaluate((e) => Math.round(Math.abs(e.getBoundingClientRect().top))), { timeout: 8000 }).toBeLessThan(3)
+  })
+
+  test('the client wall links to live sites', async ({ page }) => {
+    await open(page)
     const hrefs = await page.locator('#names a').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
     expect(hrefs.length).toBeGreaterThan(0)
     for (const h of hrefs) expect(h).toMatch(/^https:\/\//)
   })
 
-  test('gives service pictures evenly rounded corners and real service links', async ({ page }) => {
+  test('service names follow the scroll and link to their pages', async ({ page, isMobile }) => {
     await open(page)
-    const pic = page.locator('.sc .pic').first()
-    for (const c of ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius']) {
-      await expect(pic).toHaveCSS(c, '26px')
-    }
-    await expect(page.locator('.sc').first()).toHaveAttribute('href', '/services/platform-development')
+    const names = page.locator('#services .svnames a')
+    await expect(names).toHaveText(['Platforms', 'Websites', 'Mobile apps', 'Online stores'])
+    await expect(names.first()).toHaveAttribute('href', '/services/platform-development')
     await expect(page.locator('.ongoing a', { hasText: 'See pricing' })).toHaveAttribute('href', '/pricing')
+    if (isMobile) {
+      // the first tap picks a name, the second opens it
+      await names.nth(3).tap()
+      await expect(names.nth(3)).toHaveClass(/on/)
+      await expect(page).toHaveURL(/\/$/)
+      await names.nth(3).tap()
+      await expect(page).toHaveURL(/\/services\/ecommerce$/)
+      return
+    }
+    await page.evaluate(() => {
+      const r = document.querySelector<HTMLElement>('.svhold')!
+      window.scrollTo(0, r.getBoundingClientRect().top + scrollY + (r.offsetHeight - innerHeight) * 0.6)
+    })
+    await expect(names.nth(2)).toHaveClass(/on/)
+    await expect(page.locator('#services figure.on figcaption')).toHaveText('GrabToGo, deals app')
   })
 
   test('does not scroll sideways on a phone', async ({ page }) => {
@@ -69,7 +101,7 @@ test.describe('v2 homepage, second half', () => {
   test('lets the keyboard reach links before their reveal has played', async ({ page, isMobile }) => {
     await open(page)
     // the contact block's chat bubbles are hidden on phones to keep the page short
-    for (const sel of ['#names a', '.sc', '#vt0', ...(isMobile ? [] : ['.msg']), '.skt .btn', '#work .ph .btn']) {
+    for (const sel of ['#names a', '.svnames a', '#vt0', ...(isMobile ? [] : ['.msg']), '.skt .btn', '#work .wtop a']) {
       const el = page.locator(sel).first()
       await el.focus()
       await expect(el).toBeFocused()
@@ -79,12 +111,12 @@ test.describe('v2 homepage, second half', () => {
   test('switches testimonials by tab and arrow key', async ({ page }) => {
     await open(page)
     await page.locator('#voices').scrollIntoViewIfNeeded()
-    await page.locator('#vt3').click()
-    await expect(page.locator('#vqc')).toContainText('Gayannas Merlaz')
+    await page.locator('#vt1').click()
+    await expect(page.locator('#vqc')).toContainText('Lijo Varghese')
     await page.keyboard.press('ArrowRight')
-    await expect(page.locator('#vqc')).toContainText('Rayeesa Absal')
-    await expect(page.locator('#vt4')).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('#vt4')).toBeFocused()
+    await expect(page.locator('#vqc')).toContainText('Mathews Jacob')
+    await expect(page.locator('#vt2')).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('#vt2')).toBeFocused()
   })
 
   test('shows the real Google rating and five reviews', async ({ page }) => {
@@ -169,8 +201,8 @@ test.describe('v2 homepage, layout stability', () => {
     await page.waitForTimeout(1000)
     const atLoad = await page.evaluate(() => (window as unknown as { __cls: number }).__cls)
     await page.mouse.move(640, 360)
-    // wheel through the featured pin and the process pin
-    for (let i = 0; i < 140; i++) {
+    // wheel through the project slides, the service names and the process pin
+    for (let i = 0; i < 170; i++) {
       await page.mouse.wheel(0, 100)
       await page.waitForTimeout(30)
     }
@@ -182,7 +214,9 @@ test.describe('v2 homepage, layout stability', () => {
 
 test.describe('v2 homepage, moving content', () => {
   test('a work card holds still while it has keyboard focus', async ({ page }) => {
-    await open(page)
+    // the moving rows now live on the About page
+    await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+    await page.goto('/about')
     const card = page.locator('#work .row .c:not([aria-hidden])').first()
     await card.focus()
     await page.waitForTimeout(300)

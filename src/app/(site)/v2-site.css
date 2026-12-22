@@ -59,12 +59,6 @@ html.js:not(.gs) .v2 .rv{animation:v2-rv-safe .6s ease 4s forwards}
 .v2 .score .btn-pri:hover{background:#E9EBEE}
 
 /* featured projects: a counter beside a longer, heavier progress line */
-.v2 .feat .fprog{display:flex;align-items:center;gap:16px;padding-bottom:10px}
-.v2 .feat .fc{font:400 15px/1 var(--text);color:var(--mute);font-variant-numeric:tabular-nums}
-.v2 .feat .fc b{font-weight:500;color:var(--ink)}
-.v2 .feat .bar{width:220px;height:4px}
-html:not(.gs) .v2 .feat .fprog{display:none}
-@media (max-width:900px){.v2 .feat .fprog{display:none}}
 
 /* client wall: what each business is stays visible; a studio shot follows the pointer */
 .v2 .names{position:relative}
@@ -119,7 +113,9 @@ html:not(.gs) .v2 .feat .fprog{display:none}
 .v2 .nojs picture{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
 .v2 .nojs picture.on{opacity:1}
 .v2 .nojs img{width:100%;height:100%;object-fit:cover;object-position:100% 50%}
-@media (max-width:900px){.v2 .nojs img{object-position:50% 100%}}
+/* the extra height hangs below the frame, which drops the phones toward the caption; the rating line would sit on them, so it goes */
+@media (max-width:900px){.v2 .nojs img{height:calc(100% + 26px);max-width:none;object-position:50% 100%}
+.v2 .nojs~.copy .trust{display:none}}
 
 /* ---- Dec 15 (2) ---- */
 /* the footer ends on its bottom bar now that the giant name is gone */
