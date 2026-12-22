@@ -15,7 +15,7 @@ export function LocalBusinessSchema() {
     "@type": "ProfessionalService",
     "@id": `${siteUrl}/#localbusiness`,
     name: "Invenex Solutions",
-    image: `${siteUrl}/og-image.png`,
+    image: `${siteUrl}/og/invenex.jpg`,
     url: siteUrl,
     telephone: contactInfo.phone,
     email: contactInfo.email,

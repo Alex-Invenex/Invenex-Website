@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const url = `${siteUrl}/careers/${slug}`;
+  const ogImage = `${siteUrl}/og/careers.jpg`;
   const description = `Join Invenex as a ${job.title}. ${job.location}, ${job.type}. ${job.experience} experience required. Apply now!`;
 
   return {
@@ -47,10 +48,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${job.title} at Invenex Solutions`,
       description,
       url,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: "Careers at Invenex Solutions" }],
     },
     twitter: {
       title: `${job.title} at Invenex Solutions`,
       description,
+      images: [ogImage],
     },
   };
 }

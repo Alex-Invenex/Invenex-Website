@@ -52,7 +52,7 @@ test.describe("Metadata Utilities", () => {
       expect(ogTitle).toBeTruthy();
       expect(ogDescription).toBeTruthy();
       expect(ogImage).toBeTruthy();
-      expect(ogImage).toContain("og-image");
+      expect(ogImage).toContain("/og/");
       expect(ogUrl).toBeTruthy();
     });
 
@@ -220,12 +220,12 @@ test.describe("Metadata Utilities", () => {
         .getAttribute("content");
 
       expect(ogImage).toBeTruthy();
-      expect(ogImage).toContain("og-image");
+      expect(ogImage).toContain("/og/");
 
       // Verify the image is accessible via direct request to the local path
-      const imageResponse = await page.request.get("/og-image.png");
+      const imageResponse = await page.request.get("/og/invenex.jpg");
       expect(imageResponse.ok()).toBe(true);
-      expect(imageResponse.headers()["content-type"]).toContain("image/png");
+      expect(imageResponse.headers()["content-type"]).toContain("image/jpeg");
     });
 
     test("OG image has correct dimensions metadata", async ({ page }) => {

@@ -1,5 +1,6 @@
 // One-off generator: design/site-mockup/work-data.js -> src/lib/v2/work-data.ts
-// Run: node scripts/gen-work-data.mjs
+// Retired 2026-12-22: the mockup data holds claims we took down. Edit src/lib/v2/work-data.ts instead.
+throw new Error('Retired: edit src/lib/v2/work-data.ts by hand')
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const src = readFileSync('design/site-mockup/work-data.js', 'utf8')

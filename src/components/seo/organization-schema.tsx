@@ -17,7 +17,7 @@ export function OrganizationSchema() {
     name: "Invenex Solutions",
     alternateName: ["Invenex", "Invenex Solutions Pvt Ltd"],
     url: siteUrl,
-    logo: `${siteUrl}/og-image.png`,
+    logo: `${siteUrl}/og/invenex.jpg`,
     description:
       "Web and mobile app development company based in Koratty, Thrissur, Kerala, India. Invenex Solutions builds custom websites, mobile apps, ecommerce stores and SaaS platforms for clients in India and worldwide.",
     slogan: "We craft digital experiences",

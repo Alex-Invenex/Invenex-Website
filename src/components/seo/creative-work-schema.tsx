@@ -23,7 +23,7 @@ export function CreativeWorkSchema({
   datePublished,
 }: CreativeWorkSchemaProps) {
   const siteUrl = getSiteUrl();
-  const ogImage = image || `${siteUrl}/og-image.png`;
+  const ogImage = image || `${siteUrl}/og/invenex.jpg`;
 
   const creativeWorkData = {
     "@context": "https://schema.org",

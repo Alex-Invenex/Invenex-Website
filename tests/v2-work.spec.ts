@@ -8,19 +8,19 @@ async function open(page: Page, path: string) {
 }
 
 test.describe('v2 /portfolio', () => {
-  test('shows the head, the four featured projects and the other twelve', async ({ page }) => {
+  test('shows the head, the three featured projects and the other nine', async ({ page }) => {
     await open(page, '/portfolio')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work')
-    await expect(page.locator('.wk-n')).toContainText('16')
+    await expect(page.locator('.wk-n')).toContainText('12')
     const slides = page.locator('.wreel .sl')
-    await expect(slides).toHaveCount(4)
-    await expect(slides.locator('h2')).toHaveText(['Belljem Homes', 'La Mirage', 'Auto Assist', 'Q by Rayeesa'])
+    await expect(slides).toHaveCount(3)
+    await expect(slides.locator('h2')).toHaveText(['Belljem Homes', 'La Mirage', 'Rootmade'])
     await expect(slides.first().locator('.sl-link')).toHaveAttribute('href', '/portfolio/belljem-homes')
-    await expect(slides.nth(3).locator('.sl-n')).toHaveText('04 / 04')
-    for (let i = 0; i < 4; i++) expect(await slides.nth(i).getAttribute('style')).toContain('--pb')
+    await expect(slides.nth(2).locator('.sl-n')).toHaveText('03 / 03')
+    for (let i = 0; i < 3; i++) expect(await slides.nth(i).getAttribute('style')).toContain('--pb')
     const items = page.locator('.wgrid > *')
-    await expect(items).toHaveCount(12)
-    await expect(items.first().locator('a')).toHaveAttribute('href', '/portfolio/rootmade')
+    await expect(items).toHaveCount(9)
+    await expect(items.first().locator('a')).toHaveAttribute('href', '/portfolio/sebans')
   })
 
   test('"All projects" on a slide jumps to the cards', async ({ page }) => {
@@ -41,14 +41,14 @@ test.describe('v2 /portfolio', () => {
     }
     const stores = await press('Online stores')
     await expect(stores).toHaveAttribute('aria-pressed', 'true')
-    await expect(items).toHaveCount(3)
-    await expect(live).toHaveText('3 projects')
-    await press('Apps')
     await expect(items).toHaveCount(2)
+    await expect(live).toHaveText('2 projects')
+    await press('Apps')
+    await expect(items).toHaveCount(1)
     await press('Websites')
-    await expect(items).toHaveCount(7)
+    await expect(items).toHaveCount(6)
     await press('All')
-    await expect(items).toHaveCount(12)
+    await expect(items).toHaveCount(9)
   })
 
   test('cards are visible without scripts', async ({ browser }, testInfo) => {
@@ -127,8 +127,7 @@ test.describe('v2 case study', () => {
     await open(page, '/portfolio/grabtogo')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('GrabToGo')
     const h2s = await page.getByRole('heading', { level: 2 }).allTextContents()
-    expect(h2s.slice(0, 4)).toEqual(['The brief', 'What we built', 'What changed for GrabToGo.', 'The live site, page by page.'])
-    await expect(page.locator('.cres .facts > *')).toHaveCount(3)
+    expect(h2s.slice(0, 3)).toEqual(['The brief', 'What we built', 'The live site, page by page.'])
     await expect(page.locator('blockquote')).toContainText('go-to app for deals')
     const visit = page.getByRole('link', { name: 'Visit the live site' })
     await expect(visit).toHaveAttribute('target', '_blank')
@@ -136,13 +135,12 @@ test.describe('v2 case study', () => {
     await expect(page.getByRole('link', { name: 'Start a project like this' })).toHaveAttribute('href', '#contact')
   })
 
-  test('short page: onmyway', async ({ page }) => {
-    await open(page, '/portfolio/onmyway-ai')
+  test('short page: emergence, without the claims we took down', async ({ page }) => {
+    await open(page, '/portfolio/emergence')
     await expect(page.getByRole('heading', { name: 'The brief' })).toHaveCount(0)
-    await expect(page.locator('.cres')).toHaveCount(0)
     await expect(page.locator('blockquote')).toHaveCount(0)
-    await expect(page.getByText("We designed and built OnMyWay's app.")).toBeVisible()
-    expect(await page.locator('main, .v2-work').first().innerText()).not.toMatch(/logistics/i)
+    await expect(page.getByText("We designed and built Emergence's website.")).toBeVisible()
+    expect(await page.locator('main, .v2-work').first().innerText()).not.toMatch(/arabic|bilingual|\d+%/i)
   })
 
   test('short page with approved quote: la-mirage', async ({ page }) => {
@@ -153,12 +151,12 @@ test.describe('v2 case study', () => {
   })
 
   test('next project wraps and re-runs the hero', async ({ page }) => {
-    await open(page, '/portfolio/q-by-rayeesa')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Q by Rayeesa')
+    await open(page, '/portfolio/emergence')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Emergence')
     await page.locator('.next .pan > a').click()
     await expect(page).toHaveURL(/\/portfolio\/belljem-homes$/)
     const h1 = page.getByRole('heading', { level: 1 })
-    await expect(h1).not.toContainText('Q by Rayeesa')
+    await expect(h1).not.toContainText('Emergence')
     await expect(h1).toHaveText('Belljem Homes')
     // every SplitText line must settle at its natural position (the lines animate by yPercent behind a mask)
     await expect

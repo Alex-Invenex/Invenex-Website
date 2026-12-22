@@ -68,7 +68,7 @@ export const defaultMetadata: Metadata = {
       "Custom websites, mobile apps and SaaS platforms built by Invenex Solutions — a web development company in Kerala, India, serving clients worldwide.",
     images: [
       {
-        url: `${siteUrl}/og-image.png`,
+        url: `${siteUrl}/og/invenex.jpg`,
         width: 1200,
         height: 630,
         alt: "Invenex Solutions — web and mobile app development company in India",
@@ -80,7 +80,7 @@ export const defaultMetadata: Metadata = {
     title: "Web Development Company in India | Invenex Solutions",
     description:
       "Custom websites, mobile apps and SaaS platforms built by Invenex Solutions — a web development company in Kerala, India, serving clients worldwide.",
-    images: [`${siteUrl}/og-image.png`],
+    images: [`${siteUrl}/og/invenex.jpg`],
     creator: "@invenex",
   },
   robots: {
@@ -136,7 +136,7 @@ export function generatePageMetadata({
   keywords,
 }: PageMetadataOptions): Metadata {
   const url = `${siteUrl}${path}`;
-  const ogImage = image || `${siteUrl}/og-image.png`;
+  const ogImage = image || `${siteUrl}/og/invenex.jpg`;
 
   return {
     title,

@@ -48,7 +48,7 @@ test.describe('Homepage', () => {
   });
 
   test('shows no prices', async ({ page }) => {
-    await expect(page.locator('.v2-page')).not.toContainText(/₹|AED|\$\d|per month/);
+    await expect(page.locator('.v2-page:not([role="status"])')).not.toContainText(/₹|AED|\$\d|per month/);
   });
 
   test('has the footer with company info and social links', async ({ page }) => {

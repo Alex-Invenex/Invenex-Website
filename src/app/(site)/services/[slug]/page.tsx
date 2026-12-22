@@ -210,6 +210,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const url = `${siteUrl}/services/${slug}`;
+  const ogImage = `${siteUrl}/og/${slug}.jpg`;
 
   return {
     title: service.seoTitle,
@@ -226,10 +227,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: service.seoTitle,
       description: service.seoDescription,
       url,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${service.title} by Invenex Solutions` }],
     },
     twitter: {
       title: service.seoTitle,
       description: service.seoDescription,
+      images: [ogImage],
     },
   };
 }

@@ -1,23 +1,39 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import SiteLayout from "./(site)/layout";
+import { PageHead } from "@/components/v2/page/page-head";
+import { SmartLink } from "@/components/v2/smart-link";
+import { ArrowIcon } from "@/components/v2/icons";
+import { StudioFan } from "@/components/v2/page/studio-fan";
 
+export const metadata: Metadata = { title: "Page not found" };
+
+// Unknown addresses land outside the (site) group, so the page brings the site's shell with it.
 export default function NotFound() {
   return (
-    <div className="min-h-dvh bg-background flex items-center justify-center px-6">
-      <div className="text-center max-w-lg">
-        <p className="text-8xl font-bold text-gradient-orange mb-6">404</p>
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-          Page Not Found
-        </h1>
-        <p className="text-foreground-muted mb-8 text-lg">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved.
-        </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white font-semibold transition-colors"
+    <SiteLayout>
+      <div className="v2 v2-page">
+        <PageHead
+          eyebrow="Error 404"
+          title={
+            <>
+              This page <em>isn&apos;t here.</em>
+            </>
+          }
+          lede="The link may be old, or the address may have a typo. Everything on the site is one click away from the homepage."
+          actions={
+            <>
+              <SmartLink className="btn btn-pri" href="/">
+                Back to the homepage <ArrowIcon />
+              </SmartLink>
+              <SmartLink className="btn btn-line" href="/portfolio">
+                See our work
+              </SmartLink>
+            </>
+          }
         >
-          Back to Home
-        </Link>
+          <StudioFan keys={["ahazz", "lamirage", "rootmade", "belljem", "alshahama"]} />
+        </PageHead>
       </div>
-    </div>
+    </SiteLayout>
   );
 }

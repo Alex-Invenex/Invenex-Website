@@ -4,7 +4,7 @@ import { OutIcon } from '../icons'
 import { TYPE_NOUN, type WorkCase } from '@/lib/v2/work-data'
 
 /* The case study body: the story (brief and what we built, or the short
-   version), results, screens of the live site and the client quote. */
+   version), screens of the live site and the client quote. */
 const hostOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 function Gallery({ c, host }: { c: WorkCase; host: string }) {
@@ -41,35 +41,20 @@ export function CaseBody({ c }: { c: WorkCase }) {
   return (
     <>
       {c.full ? (
-        <>
-          <section className="blk" aria-label="The project">
-            <div className="wrap story">
-              <div className="srow">
-                <h2 className="disp rv">The brief</h2>
-                <p className="rv">{c.challenge}</p>
-              </div>
-              <div className="srow">
-                <h2 className="disp rv">What we built</h2>
-                <div>
-                  <p className="rv">{c.solution}</p>
-                </div>
+        <section className="blk" aria-label="The project">
+          <div className="wrap story">
+            <div className="srow">
+              <h2 className="disp rv">The brief</h2>
+              <p className="rv">{c.challenge}</p>
+            </div>
+            <div className="srow">
+              <h2 className="disp rv">What we built</h2>
+              <div>
+                <p className="rv">{c.solution}</p>
               </div>
             </div>
-          </section>
-          <section className="say cres" aria-labelledby="r-h">
-            <div className="wrap">
-              <h2 id="r-h">What changed for {c.name}.</h2>
-              <div className="facts">
-                {c.results?.map((r) => (
-                  <div className="rv" key={r.label}>
-                    <b>{r.metric}</b>
-                    <span>{r.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        </>
+          </div>
+        </section>
       ) : (
         <section className="blk" aria-label="The project">
           <div className="wrap story">

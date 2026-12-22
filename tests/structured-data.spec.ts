@@ -103,7 +103,7 @@ test.describe("Structured Data (JSON-LD)", () => {
       expect(localBusinessSchema).toBeTruthy();
       const address = localBusinessSchema.address as Record<string, unknown>;
       expect(address).toHaveProperty("@type", "PostalAddress");
-      expect(address).toHaveProperty("addressLocality", "Kochi");
+      expect(address).toHaveProperty("addressLocality", "Thrissur");
       expect(address).toHaveProperty("addressRegion", "Kerala");
       expect(address).toHaveProperty("addressCountry", "IN");
     });

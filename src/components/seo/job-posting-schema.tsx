@@ -60,7 +60,7 @@ export function JobPostingSchema({
       "@type": "Organization",
       name: "Invenex Solutions",
       sameAs: siteUrl,
-      logo: `${siteUrl}/og-image.png`,
+      logo: `${siteUrl}/og/invenex.jpg`,
     },
     jobLocation: {
       "@type": "Place",
