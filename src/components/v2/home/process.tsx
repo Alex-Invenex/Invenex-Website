@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -24,7 +25,7 @@ export function Process() {
         const { motion, huge } = ctx.conditions as { motion: boolean; huge: boolean }
         const light = (v: number) => sts.forEach((s, i) => s.classList.toggle('on', v >= i / 4 - 0.001))
         if (huge && motion) {
-          gsap.set(sts.slice(1), { opacity: 0.22, y: 26 })
+          gsap.set(sts.slice(1), { opacity: 0.4, y: 26 })
           const tl = gsap.timeline({
             defaults: { ease: 'power2.out' },
             scrollTrigger: { trigger: proc, pin: true, pinType: wantsSmoothScroll() ? 'transform' : 'fixed', scrub: 0.6, invalidateOnRefresh: true, start: () => 'top ' + Math.max(96, (window.innerHeight - proc.offsetHeight) / 2), end: '+=130%' },
@@ -63,9 +64,12 @@ export function Process() {
             Book a 15-minute call
           </a>
         </div>
-        <ol className="steps">
+        <ol className="steps pics">
           {STEPS.map((s) => (
             <li className="st" key={s.num}>
+              <div className="pic">
+                <Image src={s.img} alt={s.alt} fill sizes="(max-width: 760px) 84vw, (max-width: 1100px) 50vw, 25vw" />
+              </div>
               <h3>{s.title}</h3>
               <em>{s.sub}</em>
               <p>{s.blurb}</p>

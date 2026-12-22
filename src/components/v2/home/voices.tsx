@@ -45,6 +45,8 @@ export function Voices() {
         b.style.setProperty('--t', '0')
       })
       q.setAttribute('aria-labelledby', 'vt' + i)
+      q.style.setProperty('--vb', v.bg)
+      q.style.setProperty('--vf', v.fg)
       split?.revert()
       qt.textContent = '“' + v.quote + '”'
       qc.innerHTML = ''
@@ -154,7 +156,7 @@ export function Voices() {
           <p className="lede">Founders we have designed and built for, on what changed after launch.</p>
         </div>
         <div className="vox">
-          <figure className="vq" id="vq" role="tabpanel" aria-live="off" aria-labelledby="vt0">
+          <figure className="vq" id="vq" role="tabpanel" aria-live="off" aria-labelledby="vt0" style={{ '--vb': first.bg, '--vf': first.fg } as React.CSSProperties}>
             <blockquote id="vqt">{'“' + first.quote + '”'}</blockquote>
             <figcaption id="vqc">
               <b>{first.name}</b>

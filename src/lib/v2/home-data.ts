@@ -158,20 +158,21 @@ export const workByKey = (key: string): WorkItem => {
 }
 
 /** Client wall, in order. */
-export const CLIENT_WALL: string[] = [
-  "belljem",
-  "rootmade",
-  "sebans",
-  "alshahama",
-  "ahazz",
-  "lamirage",
-  "ziera",
-  "cooltech",
-  "grabtogo",
-  "molvexa",
-  "babbage",
-  "emergence"
-]
+/** The client slider: each logo in one ink, with its pixel size (public/home/logos). */
+export const CLIENT_LOGOS = [
+  { key: 'belljem', w: 754, h: 118 },
+  { key: 'sebans', w: 597, h: 170 },
+  { key: 'ziera', w: 471, h: 125 },
+  { key: 'rootmade', w: 596, h: 119 },
+  { key: 'alshahama', w: 590, h: 166 },
+  { key: 'lamirage', w: 636, h: 118 },
+  { key: 'ahazz', w: 254, h: 236 },
+  { key: 'grabtogo', w: 539, h: 120 },
+  { key: 'emergence', w: 459, h: 126 },
+  { key: 'cooltech', w: 541, h: 62 },
+  { key: 'babbage', w: 440, h: 127 },
+  { key: 'molvexa', w: 757, h: 110 },
+] as const
 
 /**
  * Selected work, one project a screen. `width` widens the picture on large
@@ -179,11 +180,11 @@ export const CLIENT_WALL: string[] = [
  * it a phone keeps in frame; `text` narrows the title where the subject sits close.
  */
 export const SLIDES = [
-  { key: 'rootmade', bg: '#26170d', width: '100%', text: '46vw', focus: '62% 50%', w: 2200, h: 1237, alt: 'The Rootmade spice store on a phone held in one hand', blurb: 'A spice store from Kerala, with every product, price and pack size ready for checkout.' },
-  { key: 'alshahama', bg: '#262626', width: '100%', text: '46vw', focus: '71% 50%', w: 2400, h: 1350, alt: 'The Al Shahama Marine store on a phone lying on black and white paper', blurb: 'A fishing and marine store in the UAE, with the whole catalogue online and ready to order.' },
-  { key: 'belljem', bg: '#17130e', width: '116%', text: '30vw', focus: '52% 50%', w: 2400, h: 1600, alt: 'The Belljem Homes website on a tablet against a slatted wood wall', blurb: 'Private villa stays in Thrissur, booked online, with live dates and a stay that sells itself.' },
-  { key: 'lamirage', bg: '#17183a', width: '132%', text: '46vw', focus: '52% 50%', w: 1920, h: 818, alt: 'The lit entrance of the La Mirage venue at dusk', blurb: 'A wedding and events venue in Thrissur.' },
-  { key: 'ahazz', bg: '#173a86', width: '100%', text: '46vw', focus: '70% 50%', w: 1920, h: 1280, alt: 'The Museum of the Future in Dubai, from the Ahazz Designs website', blurb: 'An architecture studio in Dubai, where the projects do the talking.' },
+  { key: 'rootmade', img: '/home/slides/rootmade.jpg', bg: '#26170d', width: '100%', text: '46vw', focus: '62% 50%', w: 2200, h: 1237, alt: 'The Rootmade spice store on a phone held in one hand', blurb: 'A spice store from Kerala, with every product, price and pack size ready for checkout.' },
+  { key: 'alshahama', img: '/home/slides/alshahama.jpg', bg: '#262626', width: '100%', text: '46vw', focus: '71% 50%', w: 2400, h: 1350, alt: 'The Al Shahama Marine store on a phone lying on black and white paper', blurb: 'A fishing and marine store in the UAE, with the whole catalogue online and ready to order.' },
+  { key: 'belljem', img: '/home/slides/belljem-villa.jpg', bg: '#23211f', width: '100%', text: '46vw', focus: '44% 50%', w: 2400, h: 1350, alt: 'A modern villa with lit rooms beside a pool at dusk', blurb: 'Private villa stays in Thrissur, booked online, with live dates and a stay that sells itself.' },
+  { key: 'lamirage', img: '/home/slides/lamirage.jpg', bg: '#17183a', width: '132%', text: '46vw', focus: '52% 50%', w: 1920, h: 818, alt: 'The lit entrance of the La Mirage venue at dusk', blurb: 'A wedding and events venue in Thrissur.' },
+  { key: 'ahazz', img: '/home/slides/ahazz.jpg', bg: '#173a86', width: '100%', text: '46vw', focus: '70% 50%', w: 1920, h: 1280, alt: 'The Museum of the Future in Dubai, from the Ahazz Designs website', blurb: 'An architecture studio in Dubai, where the projects do the talking.' },
 ] as const
 
 export const MEGA_SERVICES = [
@@ -239,24 +240,32 @@ export const STEPS = [
   {
     "num": "01",
     "title": "Discovery",
+    "img": "/home/process/discovery-talk.jpg",
+    "alt": "Two people talking across a small table by a window",
     "sub": "Research & strategy",
     "blurb": "We get to know your business, your customers and your goals, and agree on what the first version has to do."
   },
   {
     "num": "02",
     "title": "Design",
+    "img": "/home/process/design.jpg",
+    "alt": "A website design shown on two phones",
     "sub": "UI/UX & prototyping",
     "blurb": "From wireframes to high-fidelity prototypes, interfaces that are easy to use and look like your brand."
   },
   {
     "num": "03",
     "title": "Develop",
+    "img": "/home/process/develop.jpg",
+    "alt": "A finished store on a laptop and a phone",
     "sub": "Engineering & QA",
     "blurb": "Clean, scalable code with Next.js, React and modern tools. Every feature is tested before it ships."
   },
   {
     "num": "04",
     "title": "Deliver",
+    "img": "/home/process/deliver-launch.jpg",
+    "alt": "Two people pleased with what they see on a laptop",
     "sub": "Launch & growth",
     "blurb": "Launch day is the start. We stay on for support, analytics and steady improvements."
   }
@@ -265,18 +274,24 @@ export const STEPS = [
 export const VOICES = [
   {
     "key": "grabtogo",
+    "bg": "#FF6A2B",
+    "fg": "#0E0E0E",
     "quote": "The platform Invenex built has become the go-to app for deals in our city. Their technical expertise and understanding of our market was exceptional.",
     "name": "Sebin Mathew",
     "company": "GrabToGo"
   },
   {
     "key": "lamirage",
+    "bg": "#2A1626",
+    "fg": "#FFFFFF",
     "quote": "Our online bookings have skyrocketed since launching the new website. Invenex delivered exactly what we needed.",
     "name": "Lijo Varghese",
     "company": "La Mirage"
   },
   {
     "key": "cooltech",
+    "bg": "#123B6B",
+    "fg": "#FFFFFF",
     "quote": "Invenex transformed our digital presence. The new website perfectly captures our brand identity and has significantly improved our lead generation.",
     "name": "Mathews Jacob",
     "company": "CoolTech International"

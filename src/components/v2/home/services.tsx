@@ -10,7 +10,7 @@ import { ArrowIcon } from '../icons'
 import { SmartLink } from '../smart-link'
 
 /*
- * What we do: four giant names, one active at a time, with a picture and a line
+ * What we do: four names, one active at a time, with a picture and a line
  * of text that follow it. Wide screens hold the section and step through the
  * names with the scroll (or the pointer). Phones run through them once by
  * themselves; a tap picks a name, and a tap on the active name opens it.
@@ -81,7 +81,7 @@ export function Services() {
       <div className="svhold">
         <div className="svpin wrap">
           <div className="svl">
-            <h2 id="s-t">What we do</h2>
+            <h2 className="disp" id="s-t">What we do</h2>
             <ul className="svnames">
               {SERVICES.map((s, i) => (
                 <li key={s.title}>
@@ -106,7 +106,7 @@ export function Services() {
           <div className="svpics">
             {SERVICES.map((s, i) => (
               <figure key={s.title} className={i === on ? 'on' : i === was ? 'was' : undefined} style={{ '--op': s.focus } as React.CSSProperties}>
-                <Image src={s.img} alt="" fill sizes="(max-width: 760px) 700px, 1400px" loading={near ? 'eager' : 'lazy'} />
+                <Image src={s.img} alt="" fill sizes="(max-width: 760px) 100vw, 60vw" loading={near ? 'eager' : 'lazy'} />
                 <figcaption>{s.caption}</figcaption>
               </figure>
             ))}

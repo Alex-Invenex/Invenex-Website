@@ -14,7 +14,7 @@ import { test, expect } from '@playwright/test'
 test.describe('Bug fixes — CaterFlow credibility (B1, B2, B6)', () => {
   // Redesign: the homepage CaterFlow card states no count at all, so it cannot
   // disagree with /products; /products keeps the verified figure.
-  test('homepage CaterFlow card states no count; /products keeps 50+ catering businesses', async ({ page }) => {
+  test('neither the homepage nor /products states a CaterFlow customer count', async ({ page }) => {
     await page.goto('/')
     const homeSection = page.locator('#products .cf')
     await expect(homeSection).toContainText('CaterFlow')
@@ -22,8 +22,8 @@ test.describe('Bug fixes — CaterFlow credibility (B1, B2, B6)', () => {
 
     await page.goto('/products')
     const productsSection = page.getByTestId('caterflow-section')
-    await expect(productsSection.getByText('50+')).toBeVisible()
-    await expect(productsSection.getByText(/catering business/i).first()).toBeVisible()
+    await expect(productsSection).toBeVisible()
+    await expect(productsSection.getByText('50+')).toHaveCount(0)
   })
 
   // Scoped to the CaterFlow surfaces, which is what B1 is about. The homepage
@@ -143,6 +143,6 @@ test.describe('Homepage — redesign', () => {
     const html = await (await page.request.get('/')).text()
     expect(html).not.toMatch(/Most chosen|3,85,000|28,400|12,900/)
     await page.goto('/')
-    await expect(page.locator('.v2-page')).not.toContainText(/₹\s?\d|AED\s?\d|\$\d/)
+    await expect(page.locator('.v2-page:not([role="status"])')).not.toContainText(/₹\s?\d|AED\s?\d|\$\d/)
   })
 })

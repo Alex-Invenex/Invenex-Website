@@ -305,7 +305,8 @@ test.describe("Link Types", () => {
       // External links should open in new tab without triggering page transition
       const [newPage] = await Promise.all([
         page.waitForEvent("popup"),
-        externalLink.click(),
+        // the logos drift, so open it by keyboard: focus holds the slider still
+        externalLink.press("Enter"),
       ]);
 
       // Original page should still be on homepage

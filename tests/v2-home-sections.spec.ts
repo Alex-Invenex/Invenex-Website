@@ -13,7 +13,7 @@ test.describe('v2 homepage, first half', () => {
     for (const h of ['Selected work', 'What we do']) {
       await expect(page.getByRole('heading', { level: 2, name: h, exact: true })).toHaveCount(1)
     }
-    await expect(page.locator('#names a')).toHaveCount(12)
+    await expect(page.locator('#names a:not([aria-hidden])')).toHaveCount(12)
   })
 
   test('shows five projects, each linking to its project page', async ({ page }) => {
@@ -51,7 +51,7 @@ test.describe('v2 homepage, first half', () => {
 
   test('the client wall links to live sites', async ({ page }) => {
     await open(page)
-    const hrefs = await page.locator('#names a').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    const hrefs = await page.locator('#names a:not([aria-hidden])').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
     expect(hrefs.length).toBeGreaterThan(0)
     for (const h of hrefs) expect(h).toMatch(/^https:\/\//)
   })
@@ -101,7 +101,7 @@ test.describe('v2 homepage, second half', () => {
   test('lets the keyboard reach links before their reveal has played', async ({ page, isMobile }) => {
     await open(page)
     // the contact block's chat bubbles are hidden on phones to keep the page short
-    for (const sel of ['#names a', '.svnames a', '#vt0', ...(isMobile ? [] : ['.msg']), '.skt .btn', '#work .wtop a']) {
+    for (const sel of ['#names a:not([aria-hidden])', '.svnames a', '#vt0', ...(isMobile ? [] : ['.msg']), '.skt .btn', '#work .wtop a']) {
       const el = page.locator(sel).first()
       await el.focus()
       await expect(el).toBeFocused()

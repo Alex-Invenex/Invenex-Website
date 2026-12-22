@@ -52,7 +52,7 @@ export function GoogleReviews() {
     { scope: ref },
   )
   return (
-    <section ref={ref} className="blk" id="reviews" aria-labelledby="g-t" style={{ paddingTop: 0 }}>
+    <section ref={ref} className="blk band" id="reviews" aria-labelledby="g-t">
       <div className="wrap">
         <div className="ph">
           <div>

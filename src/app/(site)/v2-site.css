@@ -48,7 +48,7 @@ html.js:not(.gs) .v2 .rv{animation:v2-rv-safe .6s ease 4s forwards}
 /* statement band: the copy sits inside the band while it opens out from a card */
 .v2 .say .wrap{padding-inline:clamp(0px,3vw,48px)}
 @media (max-width:900px){.v2 .say .wrap{padding-inline:0}}
-.v2 .say{margin-top:clamp(64px,7vw,110px)!important}
+.v2 .say{margin-top:clamp(48px,4.5vw,72px)!important}
 
 /* the hero frame's canvas stays inside the rounded corners while the frame scales */
 .v2 .frame{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
@@ -59,16 +59,6 @@ html.js:not(.gs) .v2 .rv{animation:v2-rv-safe .6s ease 4s forwards}
 .v2 .score .btn-pri:hover{background:#E9EBEE}
 
 /* featured projects: a counter beside a longer, heavier progress line */
-
-/* client wall: what each business is stays visible; a studio shot follows the pointer */
-.v2 .names{position:relative}
-.v2 .names a small{opacity:1;transform:none}
-.v2 .names a.hot{color:var(--ink);background:var(--soft)}
-.v2 .peek{position:absolute;left:0;top:0;z-index:3;width:clamp(240px,22vw,320px);aspect-ratio:16/10;margin:22px 0 0 22px;border-radius:16px;overflow:hidden;
-  pointer-events:none;opacity:0;visibility:hidden;transform:scale(.6);background:var(--soft);box-shadow:0 30px 60px -26px rgba(15,17,20,.45)}
-.v2 .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
-.v2 .peek img.on{opacity:1}
-@media (hover:none),(pointer:coarse){.v2 .peek{display:none}}
 
 /* ---- footer (Dec 15 rework) ---- */
 /* the white page shows round the black card, so its corners read on every page */

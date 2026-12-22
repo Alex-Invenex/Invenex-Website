@@ -14,7 +14,7 @@ test.describe("Testimonials", () => {
   test("shows the section with one tab per client", async ({ page }) => {
     const section = page.locator("#voices");
     await expect(section.getByRole("heading", { level: 2 })).toHaveText("In their own words.");
-    await expect(section.getByRole("tab")).toHaveCount(5);
+    await expect(section.getByRole("tab")).toHaveCount(3);
     await expect(page.locator("#vq")).toHaveAttribute("role", "tabpanel");
   });
 

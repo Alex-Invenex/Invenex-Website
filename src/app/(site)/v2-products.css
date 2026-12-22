@@ -17,9 +17,9 @@
 /* ================================================================
    /pricing
    ================================================================ */
-.v2 section.pc-sec{padding:clamp(88px,8.4vw,136px) 0 0;scroll-margin-top:140px}
+.v2 section.pc-sec{padding:clamp(64px,6.4vw,100px) 0 0;scroll-margin-top:140px}
 .v2 section.pc-first{padding-top:clamp(48px,5vw,80px)}
-.v2 #faq.pc-sec{padding-bottom:clamp(88px,8.4vw,136px)}
+.v2 #faq.pc-sec{padding-bottom:clamp(64px,6.4vw,100px)}
 
 /* sticky bar: the section map and the currency switch */
 .v2 .pc-body{position:relative}
@@ -225,8 +225,8 @@
 /* ================================================================
    /products
    ================================================================ */
-.v2 section.pd-prod{padding:clamp(88px,8.4vw,136px) 0 0;scroll-margin-top:90px}
-.v2 section.pd-last{padding-bottom:clamp(88px,8.4vw,136px)}
+.v2 section.pd-prod{padding:clamp(64px,6.4vw,100px) 0 0;scroll-margin-top:90px}
+.v2 section.pd-last{padding-bottom:clamp(64px,6.4vw,100px)}
 .v2 .pd-prod .ph h2{font-size:clamp(56px,7vw,120px);line-height:.95;letter-spacing:-.05em}
 .v2 .pd-pan{position:absolute;inset:-7% 0;will-change:transform}
 .v2 .pd-pan img,.v2 .pd-zoom img{width:100%;height:100%;object-fit:cover}
@@ -321,9 +321,9 @@
    ================================================================ */
 .v2 [data-work="blueprint"] .ihead h1{font-size:clamp(44px,5.8vw,100px);max-width:17ch}
 .v2 .bp-stats b{white-space:nowrap}
-.v2 section.bp-sec{padding:clamp(88px,8.4vw,136px) 0 0}
-.v2 section.bp-last{padding-bottom:clamp(88px,8.4vw,136px)}
-.v2 .bp-why{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(32px,5vw,96px);margin-bottom:clamp(88px,8.4vw,136px);font:400 clamp(21px,1.8vw,28px)/1.3 var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.v2 section.bp-sec{padding:clamp(64px,6.4vw,100px) 0 0}
+.v2 section.bp-last{padding-bottom:clamp(64px,6.4vw,100px)}
+.v2 .bp-why{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(32px,5vw,96px);margin-bottom:clamp(64px,6.4vw,100px);font:400 clamp(21px,1.8vw,28px)/1.3 var(--disp);letter-spacing:-.02em;color:var(--ink)}
 .v2 .bp-why p+p{color:var(--ink2)}
 .v2 .bp-list{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(32px,5vw,96px);border-top:1px solid var(--line);counter-reset:none}
 .v2 .bp-list li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--line)}

@@ -75,7 +75,7 @@ export function WorkSlides() {
           return (
             <article className="wsl" key={s.key} style={{ '--c': s.bg, '--w': s.width, '--mp': s.focus, '--tw': s.text } as React.CSSProperties}>
               <div className="im">
-                <Image src={`/home/slides/${s.key}.jpg`} alt={s.alt} width={s.w} height={s.h} sizes="(max-width: 760px) 820px, 120vw" loading={near ? 'eager' : 'lazy'} />
+                <Image src={s.img} alt={s.alt} width={s.w} height={s.h} sizes="(max-width: 760px) 820px, 120vw" loading={near ? 'eager' : 'lazy'} />
               </div>
               <div className="txt">
                 <h3>{name}</h3>

@@ -53,7 +53,7 @@ export function Reels() {
   )
 
   return (
-    <section ref={ref} className="blk" id="reels" aria-labelledby="r-t" style={{ paddingTop: 0 }}>
+    <section ref={ref} className="blk band ink" id="reels" aria-labelledby="r-t">
       <div className="wrap ph">
         <div>
           <p className="eyebrow">Follow along</p>
@@ -61,7 +61,7 @@ export function Reels() {
             Short films from the studio.
           </h2>
         </div>
-        <a className="btn btn-ink" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn-wh" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
           Follow on Instagram
         </a>
       </div>

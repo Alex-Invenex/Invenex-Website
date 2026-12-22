@@ -15,8 +15,7 @@ export function Products() {
       const E = 'expo.out'
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo('.cf .shot img', { yPercent: 14 }, { yPercent: -3, ease: 'none', scrollTrigger: { trigger: '.cf', start: 'top bottom', end: 'bottom 30%', scrub: true } })
-        gsap.from('.metric', { y: 30, scale: 0.9, autoAlpha: 0, duration: 1, ease: 'back.out(1.7)', scrollTrigger: { trigger: '.cf .shot', start: 'top 62%', once: true } })
+        gsap.fromTo('.cf .shot img:not(.lg)', { scale: 1.08, yPercent: 3 }, { scale: 1, yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.cf', start: 'top bottom', end: 'bottom 30%', scrub: true } })
         gsap.fromTo('.nc .shot img', { scale: 1.14, yPercent: 5 }, { scale: 1.02, yPercent: -2, ease: 'none', scrollTrigger: { trigger: '.nc', start: 'top bottom', end: 'bottom 30%', scrub: true } })
         gsap.from('.nc .chips span', { y: 16, autoAlpha: 0, duration: 0.7, ease: E, stagger: 0.06, scrollTrigger: { trigger: '.nc .chips', start: 'top 92%', once: true } })
       })
@@ -52,11 +51,8 @@ export function Products() {
               </a>
             </div>
             <div className="shot">
-              <Image src="/home/brand/caterflow-app.jpg" alt="CaterFlow dashboard showing today's events and an action queue" width={818} height={610} sizes="(max-width: 900px) 100vw, 50vw" />
-              <div className="metric m2">
-                <b>Quotes to payroll</b>
-                <span>Kitchen, inventory, delivery and payments in one system</span>
-              </div>
+              <Image src="/home/products/caterflow-bg.jpg" alt="An evening banquet table set with brass serving dishes" fill sizes="(max-width: 900px) 100vw, 50vw" />
+              <Image className="lg" src="/home/logos/caterflow-white.png" alt="CaterFlow" width={900} height={155} sizes="420px" />
             </div>
           </article>
           <article className="nc rv">
