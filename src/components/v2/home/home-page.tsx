@@ -96,8 +96,12 @@ export function HomePage() {
           // the full-screen sections fill the window from its top edge; the rest clear the nav
           const y = pin ? pin.start : el.getBoundingClientRect().top + window.scrollY - (el.matches('.wslides,.sv') ? 0 : 90)
           const l = getLenis()
-          if (l) l.scrollTo(y, { immediate: true, force: true })
-          else window.scrollTo(0, y)
+          if (l) {
+            // Lenis measures the page a moment late and never scrolls past its last
+            // measurement, so a lower section would be cut short without this
+            l.resize()
+            l.scrollTo(y, { immediate: true, force: true })
+          } else window.scrollTo(0, y)
         }
         let timer = 0
         const ro = new ResizeObserver(() => {

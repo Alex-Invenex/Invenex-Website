@@ -36,6 +36,27 @@ test.describe('v2 hero', () => {
     expect(set).toBe('#0C3A88')
   })
 
+  test('a tap on the phones brings the next client, a drag does not', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'mouse only')
+    test.slow()
+    await page.goto('/')
+    await expect(page.locator('#pre')).toBeHidden({ timeout: 15000 })
+    await page.waitForTimeout(500)
+    test.skip((await page.locator('.nojs').count()) > 0, 'this browser has no WebGL')
+    const box = (await page.locator('#gl').boundingBox())!
+    const x = box.x + box.width * 0.64
+    const y = box.y + box.height * 0.5
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 90, y, { steps: 6 })
+    await page.mouse.up()
+    await expect(page.locator('#frame')).toHaveClass(/held/)
+    await page.waitForTimeout(2500)
+    await expect(page.locator('#cap b')).toHaveText('GrabToGo')
+    await page.mouse.click(x, y)
+    await expect(page.locator('#cap b')).toHaveText('La Mirage', { timeout: 15000 })
+  })
+
   test('still loads when WebGL is unavailable', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))

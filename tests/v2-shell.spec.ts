@@ -152,6 +152,15 @@ test.describe('v2 frame across client-side navigation', () => {
     expect(top).toBeGreaterThan(-10)
     expect(top).toBeLessThan(vh * 0.4)
   })
+
+  for (const id of ['products', 'voices', 'contact']) {
+    test(`a link to #${id} lands at that section`, async ({ page }) => {
+      await page.addInitScript(() => sessionStorage.setItem('inx-pre', '1'))
+      await page.goto(`/#${id}`)
+      const top = () => page.locator(`#${id}`).evaluate((el) => Math.abs(el.getBoundingClientRect().top - 90))
+      await expect.poll(top, { timeout: 8000 }).toBeLessThan(120)
+    })
+  }
 })
 
 test('the hero menu button reports the menu closed again after Escape', async ({ page, isMobile }) => {

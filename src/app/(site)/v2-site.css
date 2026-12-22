@@ -118,3 +118,11 @@ html,body{background:#fff;color-scheme:light}
 .v2 .trust b{font-weight:600}
 .v2 .sky .trust{color:#24365E}
 @media (hover:hover){.v2 .trust:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}}
+
+/* the hero phones can be dragged round: sideways drags are ours, up and down still scrolls the page */
+.v2 #gl{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* a quiet hint for the mouse, gone once the phones have been taken */
+.v2 .foot .hint{display:none}
+@media (min-width:901px) and (hover:hover) and (pointer:fine){.v2 .foot .hint{display:block;margin-right:auto;font-size:14px;opacity:.8;transition:opacity .5s}
+.v2 .frame.held .hint{opacity:0}}
+@media (prefers-reduced-motion:reduce){.v2 .foot .hint{transition:none}}

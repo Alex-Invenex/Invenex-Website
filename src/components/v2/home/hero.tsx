@@ -28,6 +28,8 @@ export function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const segs = useRef<HTMLDivElement>(null)
   const intro = useRef<gsap.core.Timeline | null>(null)
+  const shownRef = useRef(0)
+  const goRef = useRef<(j: number) => void>(() => {})
   const [client, setShown] = useState(0)
   const [noGL, setNoGL] = useState(false)
 
@@ -98,6 +100,7 @@ export function Hero() {
     const onClient = (i: number, dark: boolean) => {
       setClient(i)
       setShown(i)
+      shownRef.current = i
       fr.classList.toggle('dark', dark)
       fr.style.setProperty('--fg', dark ? '#fff' : '#0E0E0E')
       nav?.classList.toggle('on-dark', dark)
@@ -111,6 +114,8 @@ export function Hero() {
         segs: bars,
         reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         onClient,
+        // after the last client a tap starts again from the first
+        onTap: () => goRef.current((shownRef.current + 1) % N),
         onVisible: setHeroOnScreen,
         onProgress: reportProgress,
         onLoaded: markReady,
@@ -156,6 +161,9 @@ export function Hero() {
     if (l) l.scrollTo(y, { duration: 1.6 })
     else window.scrollTo({ top: y, behavior: 'smooth' })
   }
+  useEffect(() => {
+    goRef.current = goTo
+  })
 
   // the work section fills the window, so it lands on its top edge instead of the
   // nav offset Lenis gives other in-page links; touch keeps the native jump
@@ -206,6 +214,11 @@ export function Hero() {
                 Visit site <OutIcon />
               </a>
             </p>
+            {!noGL && (
+              <p className="hint" aria-hidden="true">
+                Drag the phones, or click for the next project
+              </p>
+            )}
             <div ref={segs} className="seg" id="seg" role="group" aria-label="Go to a project">
               {HERO_SETS.map((s, j) => (
                 <button type="button" key={s.key} aria-label={`Go to ${workByKey(s.key).name}`} onClick={() => goTo(j)}>

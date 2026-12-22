@@ -7,6 +7,10 @@ import { HERO_SETS } from '@/lib/v2/home-data'
  * on a photographer's sweep lit in each client's colours. As the pinned hero
  * scrolls, the front phone turns edge-on, swaps to the next client's mobile
  * site and turns back; the backdrop, frame metal and site colour follow.
+ * Behind the phones is a photo of the client's world: it shifts with the
+ * pointer, ripples where the pointer moves, and the next one spreads out from
+ * the phones as they turn. The phones can be dragged round, and a tap on them
+ * asks for the next client.
  * Framework-free; the hero component owns the DOM and calls destroy().
  */
 
@@ -17,19 +21,27 @@ export type HeroSceneOptions = {
   segs: HTMLElement[]
   reduce: boolean
   onClient: (i: number, dark: boolean) => void
+  onTap: () => void
   onVisible: (on: boolean) => void
   onProgress: (f: number) => void
   onLoaded: () => void
 }
 
 const N = HERO_SETS.length
+// where each photo is centred when it is cropped to a phone screen (0 left, 1 right)
+const FOCUS: Record<string, number> = { grabtogo: 0.7, lamirage: 0.72, alshahama: 0.7, sebans: 0.75, ziera: 0.7 }
 
-const BG_FRAG = `uniform vec3 uBg,uAcc;uniform float uT,uAsp,uCau,uHz,uMo;uniform vec2 uC,uM;varying vec2 vUv;
+const BG_FRAG = `uniform vec3 uBg,uAcc;uniform float uT,uAsp,uCau,uHz,uMo;uniform vec2 uC,uM,uP,uV;uniform sampler2D uA,uB;uniform vec2 uOn,uF;uniform float uR,uMob;varying vec2 vUv;
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+17.1;a*=.5;}return v;}
   float caus(vec2 p,float t){vec2 q=p*6.;float c=0.;for(int i=0;i<3;i++){float k=float(i);
     q+=vec2(sin(q.y*1.3+t*.8+k),cos(q.x*1.1-t*.6+k*1.7))*.55;c+=1./(1.+18.*abs(sin(q.x)*sin(q.y)));}return c/3.;}
+  // the photo, cropped to cover the frame, zoomed a little so it has room to shift
+  vec3 pic(sampler2D t,float z,float fx){vec2 u=vUv-.5;float ia=16./9.;u*=uAsp>ia?vec2(1.,ia/uAsp):vec2(uAsp/ia,1.);
+    float sp=.5-.5*min(1.,uAsp/ia);u/=z;
+    vec2 d=(vUv-uP)*vec2(uAsp,1.);u-=uV*exp(-dot(d,d)*9.)*.5;u+=uM*vec2(-.05,.035);
+    return texture2D(t,clamp(vec2(.5+clamp(fx-.5,-sp,sp),.5)+u,.001,.999)).rgb;}
   void main(){vec2 p=vec2((vUv.x-.5)*uAsp,vUv.y-.5);
     float L=dot(uBg,vec3(.2126,.7152,.0722)),lb=smoothstep(.08,.45,L);
     vec3 lite=mix(uBg*2.3+uAcc*.05,uBg+(1.-uBg)*.36,lb);
@@ -48,7 +60,17 @@ const BG_FRAG = `uniform vec3 uBg,uAcc;uniform float uT,uAsp,uCau,uHz,uMo;unifor
     col=mix(col,lite,pool*.32);
     if(uCau>.01)col+=mix(uAcc,vec3(1.),.35)*pow(caus(p*vec2(1.,2.4)+vec2(0.,uT*.015),uT),1.6)*uCau*.34*(.2+.8*fl);
     float sd=p.x*.85+p.y*.5-(mod(uT*.13,3.4)-1.7);col=mix(col,lite,exp(-sd*sd*20.)*.11*uMo);
-    col*=1.-.3*pow(length(p/vec2(uAsp*.5+.2,.78)),2.2);
+    float e=length(p-uC)+(fbm(p*3.+uT*.05)-.5)*.3;
+    float rad=uR*(uAsp*.5+1.05);
+    float m=smoothstep(rad,rad-.22,e)*step(.001,uR);
+    vec3 pa=mix(col,pic(uA,1.1+uR*.12,uF.x),uOn.x);
+    vec3 pb=mix(col,pic(uB,1.24-uR*.14,uF.y),uOn.y);
+    vec3 ph=mix(pa,pb,m);
+    // keep the client's colour under the words: from the left on wide screens, from the top on phones
+    float sc=mix(smoothstep(.66,.2,vUv.x)*.9,max(smoothstep(.37,.49,vUv.y)*.93,smoothstep(.27,.12,vUv.y)*.85),uMob);
+    sc=max(sc,smoothstep(.17,.03,vUv.y)*.7);
+    col=mix(ph,mix(uBg,lite,.18*key),sc);
+    col*=1.-.16*pow(length(p/vec2(uAsp*.5+.2,.78)),2.2);
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
     gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(uT*7.)*311.)-.5)*.03;}`
@@ -117,11 +139,17 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     return null
   }
 
+  let later = false
   const manager = new THREE.LoadingManager(
     () => {
       // upload every screen to the GPU now, under the loader, not mid-hand-off
       Object.values(tex).forEach((t) => renderer.initTexture(t))
       window.setTimeout(o.onLoaded, 250)
+      if (!later) {
+        later = true
+        const l = new THREE.TextureLoader()
+        for (let i = 1; i < N; i++) world(i, l)
+      }
     },
     (_u, loaded, total) => o.onProgress(loaded / total),
   )
@@ -159,6 +187,14 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
       uC: { value: new THREE.Vector2(0.3, 0) },
       uM: { value: new THREE.Vector2() },
       uMo: { value: 1 },
+      uP: { value: new THREE.Vector2(0.7, 0.5) },
+      uV: { value: new THREE.Vector2() },
+      uA: { value: null as THREE.Texture | null },
+      uB: { value: null as THREE.Texture | null },
+      uOn: { value: new THREE.Vector2() },
+      uF: { value: new THREE.Vector2(0.5, 0.5) },
+      uR: { value: 0 },
+      uMob: { value: 0 },
     },
     vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: BG_FRAG,
@@ -216,6 +252,33 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     T(s.key + '-b')
   })
 
+  // the photos behind the phones: the first with the phones, the rest once the page is up
+  const worlds: (THREE.Texture | null)[] = HERO_SETS.map(() => null)
+  const on = HERO_SETS.map(() => 0)
+  let dead = false
+  const world = (i: number, l: THREE.TextureLoader) => {
+    const small = window.innerWidth < 900
+    l.load(`/home/hero3d/world-${HERO_SETS[i].key}${small ? '-m' : ''}.jpg`, (t) => {
+      if (dead) return t.dispose()
+      t.colorSpace = THREE.SRGBColorSpace
+      t.generateMipmaps = false
+      t.minFilter = THREE.LinearFilter
+      renderer.initTexture(t)
+      worlds[i] = t
+      // the first arrives under the loader, so it is simply there
+      if (!i) on[i] = 1
+    })
+  }
+  world(0, loader)
+
+  const lensGeo = new THREE.CylinderGeometry(0.055, 0.058, 0.024, 40)
+  lensGeo.rotateX(Math.PI / 2)
+  const glassGeo = new THREE.CircleGeometry(0.043, 40)
+  const lensRim = new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.9, roughness: 0.25 })
+  const lensGlass = new THREE.MeshPhysicalMaterial({ color: 0x0a0d18, metalness: 0.2, roughness: 0.05, clearcoat: 1 })
+  const markRatio = 138 / 264
+  const markMat = new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('/home/brand/logo-white.png'), transparent: true, opacity: 0.85, depthWrite: false })
+
   type PhoneData = { metal: THREE.MeshPhysicalMaterial; back: THREE.MeshPhysicalMaterial; btn: THREE.MeshPhysicalMaterial; scr: THREE.MeshBasicMaterial }
   const phone = () => {
     const g = new THREE.Group()
@@ -225,11 +288,33 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     const scr = new THREE.MeshBasicMaterial({ toneMapped: false })
     g.add(flat(0.696, 1.488, 0.093, scr, FZ + 0.0016, true))
     g.add(flat(0.742, 1.522, 0.118, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.07, envMapIntensity: 2 }), FZ + 0.0024))
+    const btnMat = new THREE.MeshPhysicalMaterial({ color: 0xe3906b, metalness: 0.78, roughness: 0.3 })
     const back = new THREE.MeshPhysicalMaterial({ color: 0xe3906b, metalness: 0.3, roughness: 0.45 })
     const b = flat(0.742, 1.522, 0.118, back, -FZ - 0.0008)
     b.rotation.y = Math.PI
     g.add(b)
-    const btn = new THREE.MeshPhysicalMaterial({ color: 0xe3906b, metalness: 0.78, roughness: 0.3 })
+    // the camera plate and the studio's mark, seen when a phone is turned round
+    const plate = flat(0.3, 0.32, 0.08, btnMat, -FZ - 0.012)
+    plate.rotation.y = Math.PI
+    plate.position.set(0.18, 0.55, -FZ - 0.012)
+    g.add(plate)
+    ;[
+      [0.245, 0.62],
+      [0.245, 0.48],
+      [0.115, 0.55],
+    ].forEach(([x, y]) => {
+      const rim = new THREE.Mesh(lensGeo, lensRim)
+      rim.position.set(x, y, -FZ - 0.018)
+      const glass = new THREE.Mesh(glassGeo, lensGlass)
+      glass.position.set(x, y, -FZ - 0.0305)
+      glass.rotation.y = Math.PI
+      g.add(rim, glass)
+    })
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2 * markRatio), markMat)
+    mark.rotation.y = Math.PI
+    mark.position.set(0, -0.02, -FZ - 0.003)
+    g.add(mark)
+    const btn = btnMat
     ;[
       [0.381, 0.28, 0.16],
       [-0.381, 0.36, 0.09],
@@ -292,6 +377,7 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
       bgMat.uniforms.uC.value.set(0.2 * cam.aspect, 0)
     }
     bgMat.uniforms.uAsp.value = cam.aspect
+    bgMat.uniforms.uMob.value = mob ? 1 : 0
     bgMat.uniforms.uHz.value = (rig.position.y - 0.82 * rig.scale.y) / vh
     dustMat.uniforms.uPx.value = renderer.getPixelRatio()
     shadow.position.set(0.05, -0.93, 0)
@@ -312,8 +398,66 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
   const onPointer = (e: PointerEvent) => {
     tx = e.clientX / window.innerWidth - 0.5
     ty = e.clientY / window.innerHeight - 0.5
+    const r = o.canvas.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width
+    const y = 1 - (e.clientY - r.top) / r.height
+    if (e.pointerType === 'mouse' || held) {
+      push.x += (x - at.x) * 0.5
+      push.y += (y - at.y) * 0.5
+    }
+    at.set(x, y)
+    if (held) {
+      const dx = e.clientX - held.x
+      held.moved += Math.abs(dx) + Math.abs(e.clientY - held.y)
+      vel = dx * 0.011
+      spin += vel
+      tip = Math.max(-0.5, Math.min(0.5, tip + (e.clientY - held.y) * 0.004))
+      held.x = e.clientX
+      held.y = e.clientY
+    } else if (e.pointerType === 'mouse') o.canvas.style.cursor = e.target === o.canvas && hit() ? 'grab' : ''
   }
   window.addEventListener('pointermove', onPointer)
+
+  // the phones can be taken by hand: a sideways drag turns them, letting go
+  // carries on and settles face-on; a tap without a drag asks for the next client
+  const ray = new THREE.Raycaster()
+  const at = new THREE.Vector2(0.7, 0.5)
+  const push = new THREE.Vector2()
+  const ndc = new THREE.Vector2()
+  let held: { x: number; y: number; moved: number; t: number } | null = null
+  let spin = 0
+  let vel = 0
+  let tip = 0
+  let rest = 0
+  let touched = false
+  const hit = () => {
+    ray.setFromCamera(ndc.set(at.x * 2 - 1, at.y * 2 - 1), cam)
+    return ray.intersectObjects([P1, P2], true).length > 0
+  }
+  const onDown = (e: PointerEvent) => {
+    if (e.button) return
+    const r = o.canvas.getBoundingClientRect()
+    at.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height)
+    if (!hit()) return
+    held = { x: e.clientX, y: e.clientY, moved: 0, t: performance.now() }
+    vel = 0
+    touched = true
+    o.frame.classList.add('held')
+    o.canvas.setPointerCapture(e.pointerId)
+    o.canvas.style.cursor = 'grabbing'
+  }
+  const onUp = (e: PointerEvent) => {
+    if (!held) return
+    const tap = e.type === 'pointerup' && held.moved < 8 && performance.now() - held.t < 500
+    held = null
+    o.canvas.style.cursor = ''
+    // settle on the full turn that the throw would reach
+    rest = Math.round((spin + vel * 14) / (Math.PI * 2)) * Math.PI * 2
+    if (tap) o.onTap()
+  }
+  o.canvas.addEventListener('pointerdown', onDown)
+  o.canvas.addEventListener('pointerup', onUp)
+  o.canvas.addEventListener('pointercancel', onUp)
   const prog = () => {
     const r = o.pin.getBoundingClientRect()
     const run = o.pin.offsetHeight - window.innerHeight
@@ -336,6 +480,8 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
   })
   io.observe(o.pin)
 
+  let lag = 0
+  let nudged = false
   let raf = 0
   const frameLoop = (now: number) => {
     raf = requestAnimationFrame(frameLoop)
@@ -353,14 +499,39 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     const U = bgMat.uniforms
     const mo = c0.mo + (c1.mo - c0.mo) * s1.u
     // the motion clock runs at each client's pace and stops on a still set
-    mt += o.reduce ? 0 : Math.min(0.05, (now - lastNow) / 1000) * mo
+    const dt = Math.min(0.05, (now - lastNow) / 1000)
+    mt += o.reduce ? 0 : dt * mo
     lastNow = now
     U.uMo.value = mo
     U.uBg.value.copy(col)
     U.uAcc.value.copy(c0.acc).lerp(c1.acc, s1.u)
     U.uCau.value = c0.cau + (c1.cau - c0.cau) * s1.u
     U.uT.value = mt
-    U.uM.value.set(mx * mo, my * mo)
+    U.uM.value.set(mx, my)
+    if (o.reduce) U.uM.value.set(0, 0)
+    // the photos fade in over the colour as each one arrives
+    for (let i = 0; i < N; i++) if (worlds[i] && on[i] < 1) on[i] = Math.min(1, on[i] + dt * 2)
+    U.uA.value = worlds[s1.b]
+    U.uB.value = worlds[nb]
+    U.uOn.value.set(on[s1.b], on[nb])
+    U.uF.value.set(FOCUS[HERO_SETS[s1.b].key], FOCUS[HERO_SETS[nb].key])
+    U.uR.value = nb === s1.b ? 0 : s1.u
+    push.multiplyScalar(0.92)
+    U.uV.value.copy(push).clampLength(0, 0.12)
+    if (o.reduce) U.uV.value.set(0, 0)
+    U.uP.value.lerp(at, 0.2)
+    // one small swing after a few seconds shows the phones can be moved
+    if (!o.reduce && !touched && !nudged && t > 5 && p < 0.05) {
+      nudged = true
+      vel = 0.05
+    }
+    if (!held) {
+      vel += (rest - spin) * 0.012
+      vel *= 0.9
+      spin += vel
+      tip *= 0.92
+    }
+    lag += (spin - lag) * 0.14
     const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b
     dustMat.uniforms.uT.value = mt
     dustMat.uniforms.uCol.value.copy(U.uAcc.value).lerp(white, 0.55)
@@ -382,10 +553,11 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
     mx += (tx - mx) * 0.05
     my += (ty - my) * 0.05
     const fl = o.reduce ? 0 : Math.sin(t * 0.8) * 0.035
+    const sway = o.reduce ? 0 : Math.sin(t * 0.5) * 0.05
     P1.position.set(-0.42, -0.04 + fl, 0.35)
-    P1.rotation.set(0.1 + my * 0.12, -0.32 + a1 + mx * 0.35, 0.13)
+    P1.rotation.set(0.1 + my * 0.3 + tip, -0.32 + a1 + mx * 0.6 + spin + sway, 0.13)
     P2.position.set(0.5, 0.2 - fl * 0.7, -0.45)
-    P2.rotation.set(0.06 + my * 0.1, -0.42 + a2 + mx * 0.3, -0.06)
+    P2.rotation.set(0.06 + my * 0.24 + tip * 0.8, -0.42 + a2 + mx * 0.5 + lag - sway, -0.06)
     rig.rotation.y = (p / (N - 1)) * 0.25 - 0.1
     renderer.render(scene, cam)
   }
@@ -396,7 +568,12 @@ export function createHeroScene(o: HeroSceneOptions): { destroy(): void } | null
       cancelAnimationFrame(raf)
       io.disconnect()
       window.removeEventListener('resize', layout)
+      dead = true
       window.removeEventListener('pointermove', onPointer)
+      o.canvas.removeEventListener('pointerdown', onDown)
+      o.canvas.removeEventListener('pointerup', onUp)
+      o.canvas.removeEventListener('pointercancel', onUp)
+      worlds.forEach((t) => t?.dispose())
       scene.traverse((obj) => {
         const m = obj as THREE.Mesh
         m.geometry?.dispose()
