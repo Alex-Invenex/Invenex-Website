@@ -9,6 +9,7 @@ import { Hero } from './hero'
 import { ClientWall } from './client-wall'
 import { Statement } from './statement'
 import { WorkSlides } from './work-slides'
+import { ZieraLights } from './ziera-lights'
 import { Services } from './services'
 import { Products } from './products'
 import { Process } from './process'
@@ -144,6 +145,7 @@ export function HomePage() {
       <ClientWall />
       <Statement />
       <WorkSlides />
+      <ZieraLights />
       <Services />
       <Products />
       <Process />

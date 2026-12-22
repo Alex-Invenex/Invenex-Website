@@ -49,6 +49,25 @@ test.describe('v2 homepage, first half', () => {
     await expect.poll(() => page.locator('#work').evaluate((e) => Math.round(Math.abs(e.getBoundingClientRect().top))), { timeout: 8000 }).toBeLessThan(3)
   })
 
+  test('the Ziera house lights up room by room', async ({ page }) => {
+    await open(page)
+    const sec = page.locator('.zlights')
+    await expect(sec.getByRole('link', { name: 'See the project: Ziera Inc' })).toHaveAttribute('href', '/portfolio/ziera-inc')
+    await page.waitForFunction(() => document.documentElement.classList.contains('gs'))
+    const at = (f: number) =>
+      page.evaluate((f) => {
+        const el = document.querySelector<HTMLElement>('.zlights')!
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - innerHeight) * f, behavior: 'instant' })
+      }, f)
+    const lit = () => page.evaluate(() => [...document.querySelectorAll('.zl')].filter((e) => Number(getComputedStyle(e).opacity) > 0.9).length)
+    await at(0.02)
+    await expect.poll(lit).toBe(0)
+    await at(0.58)
+    await expect.poll(lit).toBe(4)
+    await at(1)
+    await expect.poll(lit).toBe(8)
+  })
+
   test('the client wall links to live sites', async ({ page }) => {
     await open(page)
     const hrefs = await page.locator('#names a:not([aria-hidden])').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
